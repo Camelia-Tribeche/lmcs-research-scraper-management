@@ -2,66 +2,70 @@ import requests
 from bs4 import BeautifulSoup
 import pandas as pd
 
-# 🔹 Remplace avec l'URL DBLP du chercheur
-profile_url = "https://dblp.org/pid/25/6743.html"
+def get_dblp_publications(dblp_id):
+    url = f"https://dblp.org/pid/{dblp_id}.html"
+    headers = {'User-Agent': 'Mozilla/5.0'}
 
-def scrape_researcher_data(profile_url):
-    """Récupère les informations du chercheur et ses publications depuis DBLP"""
-    headers = {"User-Agent": "Mozilla/5.0"}
-    response = requests.get(profile_url, headers=headers)
-    
+    response = requests.get(url, headers=headers)
     if response.status_code != 200:
-        print("❌ Erreur lors de l'accès à la page DBLP.")
-        return None, None
+        print(f"❌ Erreur {response.status_code} : Impossible d'accéder à {url}")
+        return None
 
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = BeautifulSoup(response.text, 'html.parser')
 
-    # 🔹 Récupération du nom complet
-    full_name = soup.find("h1").text.strip() if soup.find("h1") else "Inconnu"
+    # ✅ Trouver la section contenant les publications
+    publ_section = soup.find('div', id='publ-section', class_='section')
+    if not publ_section:
+        print("❌ Aucune publication trouvée.")
+        return None
 
-    # Séparer nom & prénom intelligemment
-    name_parts = full_name.split()
-    last_name = name_parts[-1] if len(name_parts) > 1 else full_name
-    first_name = " ".join(name_parts[:-1]) if len(name_parts) > 1 else ""
-
-    # 🔹 Récupération des publications
     publications = []
-    for i, entry in enumerate(soup.find_all("li", class_="entry")):  # Prendre toutes les publications
-        title = entry.find("span", class_="title").text.strip()
-        
-        year = entry.find("span", class_="year")
-        year = year.text.strip() if year else "N/A"
 
-        venue = entry.find("span", class_="venue")
-        venue = venue.text.strip() if venue else "N/A"
+    # ✅ Trouver toutes les publications dans la section
+    for pub in publ_section.find_all('li', class_='entry'):
 
-        link_tag = entry.find("a", class_="drop-down")
-        link = link_tag["href"] if link_tag else "N/A"
-        
-        # Déterminer si c'est un article de journal ou une conférence
-        pub_type = "Journal" if "journal" in venue.lower() else "Conférence"
+        # ✅ Récupérer les informations de la publication
+        title_tag = pub.find('span', class_='title')
+        venue_tag = pub.find('cite', class_='data') or pub.find('span', class_='publ-venue') or pub.find('span', class_='venue')
+        year_tag = pub.find('li', class_='year')
+        link_tag = pub.find('a', href=True)
 
-        publications.append([i + 1, pub_type, title, venue, year, link])
+        # ✅ Extraire le texte proprement
+        title = title_tag.text.strip() if title_tag else "Titre inconnu"
+        venue = venue_tag.text.strip() if venue_tag else "Revue inconnue"
+        year = year_tag.text.strip() if year_tag else "Année inconnue"
+        link = link_tag['href'] if link_tag else "Pas de lien"
 
-    return (full_name, first_name, last_name, profile_url, publications)
+        # ✅ Déterminer le type de publication avec les classes CSS
+        pub_class = pub.get('class', [])  
+        if "inproceedings" in pub_class:
+            pub_type = "Conférence"
+        elif "article" in pub_class:
+            pub_type = "Journal"
+        elif "book" in pub_class or "bookchapter" in pub_class:
+            pub_type = "Livre"
+        elif "phdthesis" in pub_class or "mastersthesis" in pub_class:
+            pub_type = "Thèse"
+        else:
+            pub_type = "Autre"
 
-# 🔍 Scraper les données DBLP
-full_name, first_name, last_name, profile_url, publications = scrape_researcher_data(profile_url)
+        # ✅ Ajouter la publication à la liste
+        publications.append({
+            'Type': pub_type,
+            'Intitulé': title,
+            'Revue': venue,
+            'Date': year,
+            'Lien': link
+        })
 
-# ✅ Création des DataFrames avec la structure de la base de données
-chercheurs_df = pd.DataFrame([[1, last_name, first_name, "", "", "", ""]],
-                             columns=["id", "nom", "prénom", "établissement", "grade", "email", "numéro"])
+    return publications
 
-publications_df = pd.DataFrame(publications,
-                               columns=["id", "type", "intitulé", "revue", "date", "lien"])
+# ✅ Test avec un chercheur DBLP
+dblp_id = "160/6929"  # Remplace avec un vrai ID
+publications = get_dblp_publications(dblp_id)
 
-chercheurs_publications_df = pd.DataFrame([[1, pub[0]] for pub in publications],
-                                          columns=["chercheur_id", "publication_id"])
-
-# 📥 Sauvegarde des données dans Excel
-with pd.ExcelWriter("dblp_researcher_data.xlsx") as writer:
-    chercheurs_df.to_excel(writer, sheet_name="chercheurs", index=False)
-    publications_df.to_excel(writer, sheet_name="publications", index=False)
-    chercheurs_publications_df.to_excel(writer, sheet_name="chercheurs_publications", index=False)
-
-print("✅ Données sauvegardées dans 'dblp_researcher_data.xlsx' avec succès !")
+# ✅ Enregistrer dans un fichier Excel
+if publications:
+    df = pd.DataFrame(publications)
+    df.to_excel("publications.xlsx", index=False)
+    print("✅ Données enregistrées dans 'publications.xlsx' avec succès !")
