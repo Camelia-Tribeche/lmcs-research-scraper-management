@@ -38,6 +38,16 @@ def get_researcher_publications(name):
         return None
 
     soup = BeautifulSoup(response.text, 'html.parser')
+
+    # Step 2.1: Extract ORCID ID
+    orcid_li = soup.find('li', class_='orcid drop-down')
+    orcid_id = "Not Available"
+    if orcid_li:
+        orcid_link = orcid_li.find('a', itemprop='sameAs')
+        if orcid_link and 'href' in orcid_link.attrs:
+            orcid_id = orcid_link.text.strip()
+    print(f"🔹 ORCID ID: {orcid_id}")
+
     publ_section = soup.find('div', id='publ-section', class_='section')
     if not publ_section:
         print("❌ No 'publ-section' found.")
@@ -79,7 +89,7 @@ def get_researcher_publications(name):
 
             # Extract publication details (conference/journal)
             details_tag = element.find('cite')
-            details_publication = details_tag.text.strip() if details_tag else "Unknown"
+            journal_name = details_tag.text.strip() if details_tag else "Unknown"
 
             # Extract number of citations (if available)
             citations_tag = element.find('span', class_='citations')
@@ -88,14 +98,6 @@ def get_researcher_publications(name):
             # Extract publication date (if available)
             date_tag = element.find('span', class_='date')
             date_issue = date_tag.text.strip() if date_tag else "Unknown"
-
-            # Extract Journal / Conference Name
-            venue_name = "Unknown"
-            venue_tag = element.find('span', itemprop='itemListElement')
-            if venue_tag:
-                venue_link = venue_tag.find('a', itemprop='item')
-                if venue_link:
-                    venue_name = venue_link.find('span', itemprop='name').text.strip()
 
             # Identify publication type
             pub_class = element.get('class', [])
@@ -112,13 +114,14 @@ def get_researcher_publications(name):
 
             publications.append({
                 'Researcher': name,
+                'ORCID': orcid_id,
                 'Title': title,
                 'Publication Type': pub_type,
                 'Pages': num_pages,
                 'Year': current_year,
                 'Co-Authors': co_authors,
                 'Link': link,
-                'Venue': venue_name,  
+                'Venue': journal_name, 
                 'Number of Citations': nombre_citations,
                 'Date Issue': date_issue
             })
