@@ -13,7 +13,7 @@ def get_researcher_publications(name):
     search_url = f"https://dblp.org/search?q={name.replace(' ', '%20')}"
     response = requests.get(search_url, headers=headers)
     if response.status_code != 200:
-        print(f"❌ Error {response.status_code}: Cannot access DBLP search.")
+        print(f"❌ Error {response.status_code}: Cannot access DBLP search.") 
         return []
 
     soup = BeautifulSoup(response.text, 'html.parser')
@@ -66,8 +66,7 @@ def get_researcher_publications(name):
             num_pages = "Unknown"
             if "-" in pages:
                 try:
-                    start_page, end_page = map(int, pages.split("-"))
-                    num_pages = f"{pages} ({end_page - start_page + 1} pages)"
+                    num_pages = f"{pages}"
                 except ValueError:
                     num_pages = pages
 
@@ -111,24 +110,24 @@ def get_researcher_publications(name):
                 v_tag = element.find('span', itemprop='volumeNumber')
                 volume_number = v_tag.text.strip() if v_tag else "Unknown"
 
-            publications.append({
-                'Chercheur': name,
+            publications.append(
+            {
+                'Auteur': name,
                 'Titre': title,
-                'Type de Publication': pub_type,
-                'Nombre de Pages': num_pages,
-                'Année': current_year,
+                'Type_Publication': pub_type,
+                'Nombre_Pages': num_pages,
+                'Année_Publication': current_year,
                 'Co-auteurs': co_authors,
-                'Lien de la Publication': link,
-                'Nom de Journal/Conférence': venue_name,
-                'Lien du Journal/Conférence': venue_link,
                 'Numéro de Parution': number_issue,
-                'Volume': volume_number
+                'Source': venue_name,
+                'Volume': volume_number,
+                'Lien de la Publication': link
             })
 
     return publications
 
-# ---- Tester plusieurs chercheurs et enregistrer dans un seul fichier Excel ----
-researchers = ["koudil Mouloud", "Artabaz Saliha", "si tayeb Fatima", "Loudini Malik"]  # Liste des chercheurs
+# ---- Tester plusieurs chercheurs et enregistrer dans un seul fichier Excel ----- 
+researchers = ["Koudil Mouloud", "Artabaz Saliha", "Si tayeb Fatima", "Loudini Malik"]  # Liste des chercheurs
 all_publications = []
 
 for researcher_name in researchers:
