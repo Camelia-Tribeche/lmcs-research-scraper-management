@@ -14,7 +14,7 @@ keys = ['auteur', 'titre', 'type_publication', 'source', 'volume', 'nombre_pages
         'nombre_citations', 'annee_publication', 'éditeur', 'lien']
 
 # Define Excel file name
-excel_file = 'publications_GS.xlsx'
+excel_file = 'publications.xlsx'
 
 # Load existing data if file exists
 if os.path.exists(excel_file):
@@ -50,22 +50,22 @@ for author_name in author_names:
                 pub = scholarly.fill(pub)
                 time.sleep(2)  # Delay between requests
 
-                title = pub['bib'].get('title', 'non_disponible') or 'non_disponible'
+                title = pub['bib'].get('title', 'N/A') or 'N/A'
                 if title in existing_titles:
                     continue  # Skip already saved publications
 
                 # Extract source and determine publication type
-                source = pub['bib'].get('journal', 'non_disponible') or pub['bib'].get('conference', 'non_disponible') or 'non_disponible'
+                source = pub['bib'].get('journal', 'N/A') or pub['bib'].get('conference', 'N/A') or 'N/A'
                 if "Revue" in source:
                     pub_type = "Journal"
                 elif "Conférence" in source:
                     pub_type = "Conférence"
                 else:
-                    pub_type = "non_disponible"
+                    pub_type = "N/A"
 
                 # Extract volume and page details
-                volume = pub['bib'].get('volume', 'non_disponible') or 'non_disponible'
-                nombre_pages = pub['bib'].get('pages', 'non_disponible') or 'non_disponible'
+                volume = pub['bib'].get('volume', 'N/A') or 'N/A'
+                nombre_pages = pub['bib'].get('pages', 'N/A') or 'N/A'
 
                 # Extract other publication details
                 pub_res = {
@@ -75,10 +75,10 @@ for author_name in author_names:
                     "source": source,
                     "volume": volume,
                     "nombre_pages": nombre_pages,
-                    "nombre_citations": pub.get('num_citations', 'non_disponible') or 'non_disponible',
-                    "annee_publication": pub['bib'].get('pub_year', 'non_disponible') or 'non_disponible',
-                    "éditeur": pub['bib'].get('publisher', 'non_disponible') or 'non_disponible',
-                    "lien": pub.get('pub_url', 'non_disponible') or pub.get('eprint_url', 'non_disponible') or 'non_disponible'
+                    "nombre_citations": pub.get('num_citations', 'N/A') or 'N/A',
+                    "annee_publication": pub['bib'].get('pub_year', 'N/A') or 'N/A',
+                    "éditeur": pub['bib'].get('publisher', 'N/A') or 'N/A',
+                    "lien": pub.get('pub_url', 'N/A') or pub.get('eprint_url', 'N/A') or 'N/A'
                 }
 
                 new_pubs.append(pub_res)
@@ -91,8 +91,8 @@ for author_name in author_names:
         # Append new data and save to Excel
         if new_pubs:
             df = pd.concat([df, pd.DataFrame(new_pubs)], ignore_index=True)
-            df.fillna("non_disponible", inplace=True)  # Ensure no empty cells
-            df.replace("", "non_disponible", inplace=True)  # Replace empty strings with 'non_disponible'
+            df.fillna("N/A", inplace=True)  # Ensure no empty cells
+            df.replace("", "N/A", inplace=True)  # Replace empty strings with 'N/A'
             df.to_excel(excel_file, index=False)
             print(f"{len(new_pubs)} nouvelles publications ajoutées pour {author_name}")
 

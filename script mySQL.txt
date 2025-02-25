@@ -1,0 +1,39 @@
+CREATE DATABASE publications_bdd;
+USE publications_bdd;
+
+CREATE TABLE chercheurs (
+    id_chercheur INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(255),
+    prenom VARCHAR(255),
+    etablissement VARCHAR(255),
+    grade VARCHAR(100),
+    email VARCHAR(255) UNIQUE,
+    numero VARCHAR(20)
+);
+CREATE TABLE publications (
+    id_publication INT AUTO_INCREMENT PRIMARY KEY,
+    titre TEXT,
+    type_publication VARCHAR(50),
+    source VARCHAR(255),
+    volume VARCHAR(50),
+    nombre_pages VARCHAR(50),
+    nombre_citations VARCHAR(50),
+    annee_publication VARCHAR(20),
+    editeur VARCHAR(255),
+    lien TEXT
+);
+
+CREATE TABLE chercheurs_publications (
+    id_chercheur INT,
+    id_publication INT,
+    role VARCHAR(100),
+    PRIMARY KEY (id_chercheur, id_publication),
+    FOREIGN KEY (id_chercheur) REFERENCES chercheurs(id_chercheur) ON DELETE CASCADE,
+    FOREIGN KEY (id_publication) REFERENCES publications(id_publication) ON DELETE CASCADE
+);
+
+INSERT INTO chercheurs (nom, prenom, etablissement, grade, email, numero) 
+VALUES 
+('Koudil', 'Mouloud', 'ESI', 'Professeur', 'koudilmouloud@esi.dz', '0000'),
+('Artabaz', 'Saliha', 'ESI', 'Professeur', 'Salihaartabaz@esi.dz', '1245'),
+('Loudini', 'Malik', 'ESI', 'Professeur', 'LoudiniMalik@esi.dz', '1267');

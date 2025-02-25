@@ -126,14 +126,14 @@ def get_researcher_publications(name):
                 'nombre_pages': num_pages,
                 'nombre_citations': "non_disponible",
                 'annee_publication': current_year,
-                'éditeur': "non_disponible",
+                'editeur': "non_disponible",
                 'lien': link
             })
 
     return publications
 
 # ---- Tester plusieurs chercheurs et enregistrer dans un seul fichier Excel ----
-researchers = ["Fatima benbouzid-si tayeb"]  # Liste des chercheurs
+researchers = ["koudil Mouloud", "Artabaz Saliha", "Loudini Malik"]  # Liste des chercheurs
 all_publications = []
 
 for researcher_name in researchers:
@@ -157,9 +157,9 @@ pg = ProxyGenerator()
 scholarly.use_proxy(pg, pg)
 
 # Define author(s) and column keys
-author_names = ['Fatima benbouzid-si tayeb']  # Modify this list with new authors
+author_names = ["koudil Mouloud", "Artabaz Saliha", "Loudini Malik"]  # Modify this list with new authors
 keys = ['auteur', 'titre', 'type_publication', 'source', 'volume', 'nombre_pages',
-        'nombre_citations', 'annee_publication', 'éditeur', 'lien']
+        'nombre_citations', 'annee_publication', 'editeur', 'lien']
 
 # Define Excel file name
 excel_file = 'publications_GS.xlsx'
@@ -225,7 +225,7 @@ for author_name in author_names:
                     "nombre_pages": nombre_pages,
                     "nombre_citations": pub.get('num_citations', 'non_disponible') or 'non_disponible',
                     "annee_publication": pub['bib'].get('pub_year', 'non_disponible') or 'non_disponible',
-                    "éditeur": pub['bib'].get('publisher', 'non_disponible') or 'non_disponible',
+                    "editeur": pub['bib'].get('publisher', 'non_disponible') or 'non_disponible',
                     "lien": pub.get('pub_url', 'non_disponible') or pub.get('eprint_url', 'non_disponible') or 'non_disponible'
                 }
 
@@ -274,7 +274,7 @@ def merge_excels(file1, file2, output_file):
 
     # Définir l'ordre des colonnes
     column_order = ['auteur', 'titre', 'type_publication', 'source', 'volume', 'nombre_pages',
-                    'nombre_citations', 'annee_publication', 'éditeur', 'lien']
+                    'nombre_citations', 'annee_publication', 'editeur', 'lien']
 
     # Réorganiser les colonnes dans l'ordre souhaité (en ajoutant celles qui peuvent manquer)
     for col in column_order:
