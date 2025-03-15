@@ -34,7 +34,11 @@ class Chercheur(models.Model):
     url_google_scholar = models.URLField(max_length=255, blank=True, null=True)
     url_researchgate = models.URLField(max_length=255, blank=True, null=True)
     url_personnel = models.URLField(max_length=255, blank=True, null=True)
-    
+    class Meta:
+     db_table = 'chercheur'  
+
+
+
     def __str__(self):
         return f"{self.chercheur_id} - {self.nom_complet}"
 
@@ -77,7 +81,9 @@ class Utilisateur(AbstractUser):
     
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
-    
+    class Meta:
+      db_table = 'utilisateur'  # Lowercase is recommended
+
     objects = CustomUserManager()
     
     def __str__(self):
@@ -106,7 +112,9 @@ class Publication(models.Model):
     volumes = models.CharField(max_length=50, blank=True, null=True)
     lien = models.URLField(max_length=255, blank=True, null=True)
     annee = models.IntegerField()
-    
+    class Meta:
+     db_table = 'publication'  # Lowercase is recommended
+
     class Meta:
         unique_together = ('publication_id', 'chercheur', 'annee')
     
@@ -117,7 +125,9 @@ class Chercheur_Publication(models.Model):
     chercheur = models.ForeignKey(Chercheur, on_delete=models.CASCADE)
     publication = models.ForeignKey(Publication, on_delete=models.CASCADE)
     annee = models.IntegerField()
-    
+    class Meta:
+      db_table = 'chercheur_publication'  # Lowercase is recommended
+
     class Meta:
         unique_together = ('chercheur', 'publication', 'annee')
     
@@ -136,6 +146,9 @@ class Conf_Journal(models.Model):
         ('Biannuel', 'Biannuel'),
         ('autre', 'Autre'),
     ]
+    class Meta:
+      db_table = 'conf_jounal'  # Lowercase is recommended
+
     publication_id = models.CharField(max_length=50)  # acronyme
     venue_id = models.CharField(max_length=50, primary_key=True)  # Acronyme
     nom = models.CharField(max_length=100)
@@ -163,7 +176,9 @@ class Classement(models.Model):
         ('Conférence', 'Conférence'),
         ('Journal', 'Journal'),
     ]
-    
+    class Meta:
+      db_table = 'classement'  # Lowercase is recommended
+
     class_id = models.AutoField(primary_key=True)
     nom = models.CharField(max_length=20, choices=NOM_CHOICES)
     type = models.CharField(max_length=20, choices=TYPE_CHOICES)
@@ -176,7 +191,9 @@ class Pub_Classement(models.Model):
     class_id = models.ForeignKey(Classement, on_delete=models.CASCADE, related_name='publications')
     classement = models.CharField(max_length=10)  # A, B, etc.
     lien_classement = models.URLField(max_length=255, blank=True, null=True)
-    
+    class Meta:
+     db_table = 'pub_classement'  # Lowercase is recommended
+
     class Meta:
         unique_together = ('pub', 'class_id')
     

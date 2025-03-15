@@ -37,22 +37,18 @@ class CustomAuthToken(ObtainAuthToken):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register_api(request):
-    """
-    API endpoint for user registration.
-    """
     serializer = UtilisateurSerializer(data=request.data)
     if serializer.is_valid():
-        validated_data = serializer.validated_data  # ✅ Get validated data
-        user = Utilisateur(**validated_data)  # ✅ Create user instance
-
-        # ✅ Ensure password is hashed before saving
+        # Create user with serializer.save() instead of manual creation
+        user = serializer.save()
+        
+        # Set password properly
         password = request.data.get("password")
         if password:
-            user.set_password(password)  # Hash password
-
-        user.save()  # ✅ Save user
-
-        # If chercheur_id is provided, link it
+            user.set_password(password)
+            user.save()
+        
+        # Handle chercheur_id
         chercheur_id = request.data.get('chercheur_id')
         if chercheur_id:
             try:
@@ -62,12 +58,12 @@ def register_api(request):
                 user.save()
             except Chercheur.DoesNotExist:
                 pass
-
+        
         return Response(
             {"message": "Utilisateur créé avec succès!"},
             status=status.HTTP_201_CREATED
         )
-
+    
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
