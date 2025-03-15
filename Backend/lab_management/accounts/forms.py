@@ -1,0 +1,55 @@
+from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from .models import Utilisateur, Chercheur
+
+class UserRegistrationForm(UserCreationForm):
+    chercheur_id = forms.CharField(max_length=50, required=False, help_text="ID du chercheur si applicable")
+    
+    class Meta:
+        model = Utilisateur
+        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role', 'chercheur_id', 'password1', 'password2')
+    
+    def __init__(self, *args, **kwargs):
+        self.is_admin_or_director = kwargs.pop('is_admin_or_director', False)
+        super(UserRegistrationForm, self).__init__(*args, **kwargs)
+        # Only admin and director can set roles
+        if self.is_admin_or_director:
+            self.fields['role'].disabled = False
+        else:
+            self.fields['role'].disabled = True
+            self.fields['role'].initial = 'etranger'
+    
+    def clean_chercheur_id(self):
+        chercheur_id = self.cleaned_data.get('chercheur_id')
+        if chercheur_id:
+            try:
+                Chercheur.objects.get(chercheur_id=chercheur_id)
+            except Chercheur.DoesNotExist:
+                raise forms.ValidationError("Ce chercheur n'existe pas.")
+        return chercheur_id
+
+class UserUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Utilisateur
+        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role')
+    
+    def __init__(self, *args, **kwargs):
+        super(UserUpdateForm, self).__init__(*args, **kwargs)
+        # Only admin and director can change roles
+        user = kwargs.get('instance')
+        if not user or not user.is_admin() and not user.is_directeur():
+            self.fields['role'].disabled = True
+
+class ChercheurForm(forms.ModelForm):
+    class Meta:
+        model = Chercheur
+        fields = '__all__'
+        widgets = {
+            'equipe': forms.Select(choices=[
+                ('Intelligence Artificielle', 'Intelligence Artificielle'),
+                ('Sécurité Informatique', 'Sécurité Informatique'),
+                ('Réseau', 'Réseau'),
+                ('Big Data', 'Big Data'),
+                ('Systèmes Embarqués', 'Systèmes Embarqués'),
+            ])
+        }

@@ -1,0 +1,36 @@
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from . import api_views
+
+# Set up API router
+router = DefaultRouter()
+router.register(r'users', api_views.UtilisateurViewSet)
+router.register(r'chercheurs', api_views.ChercheurViewSet)
+router.register(r'publications', api_views.PublicationViewSet)
+router.register(r'conf-journals', api_views.ConfJournalViewSet)
+router.register(r'classements', api_views.ClassementViewSet)
+
+urlpatterns = [
+    # 🔑 Authentication (Using JWT)
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),  # ✅ Login (Returns JWT tokens)
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),  # ✅ Refresh token
+    path('api/register/', api_views.register_api, name='api_register'),  # ✅ API-based user registration
+
+    # 👥 User Management
+    path('api/users/', api_views.UserListView.as_view(), name='user_list'),  # List users
+    path('api/users/create/', api_views.UserCreateView.as_view(), name='user_create'),  # Create user
+    path('api/users/<int:pk>/', api_views.UserDetailView.as_view(), name='user_detail'),  # View user
+    path('api/users/<int:pk>/edit/', api_views.UserUpdateView.as_view(), name='user_update'),  # Edit user
+    path('api/users/<int:pk>/delete/', api_views.UserDeleteView.as_view(), name='user_delete'),  # Delete user
+
+    # 🔬 Researcher Management
+    path('api/chercheurs/', api_views.ChercheurListView.as_view(), name='chercheur_list'),
+    path('api/chercheurs/create/', api_views.ChercheurCreateView.as_view(), name='chercheur_create'),
+    path('api/chercheurs/<str:chercheur_id>/', api_views.ChercheurDetailView.as_view(), name='chercheur_detail'),
+    path('api/chercheurs/<str:chercheur_id>/edit/', api_views.ChercheurUpdateView.as_view(), name='chercheur_update'),
+    path('api/chercheurs/<str:chercheur_id>/delete/', api_views.ChercheurDeleteView.as_view(), name='chercheur_delete'),
+
+    # 🛠 API Endpoints
+    path('api/', include(router.urls)),  # DRF ViewSets (Users, Researchers, Publications, etc.)
+]
