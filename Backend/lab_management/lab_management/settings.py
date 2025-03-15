@@ -32,11 +32,6 @@ ALLOWED_HOSTS = []
 
 # Application definition
 
-# JWT settings
-SIMPLE_JWT = {
-    'AUTH_HEADER_TYPES': ('Bearer',),
-    'BLACKLIST_AFTER_ROTATION': True,
-}
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -151,7 +146,6 @@ SIMPLE_JWT = {
     'USER_ID_FIELD': 'id',
     'USER_ID_CLAIM': 'user_id',
 }
-
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
 
