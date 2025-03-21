@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
-from accounts.models import Utilisateur, Chercheur, Publication, Conf_Journal, Classement
+from accounts.models import Utilisateur, Chercheur, Publication, Conf_journal, Classement
 import json
 
 class UtilisateurModelTest(TestCase):
