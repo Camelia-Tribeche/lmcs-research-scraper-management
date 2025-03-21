@@ -102,7 +102,7 @@ WSGI_APPLICATION = 'lab_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'mydb',
+        'NAME': 'bdd_lmcs',
         'USER': 'root',
         'PASSWORD': 'team@20project2cp',
         'HOST': 'localhost',

@@ -1,0 +1,416 @@
+{
+    "info": {
+      "name": "Lab Management API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+      {
+        "name": "1. Authentication",
+        "item": [
+          {
+            "name": "1.1 Login (Get Token)",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/token/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "token", ""]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n    \"email\": \"cameliatribeche@gmail.com\",\n    \"password\": \"team@20\"\n}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var jsonData = pm.response.json();",
+                      "pm.environment.set(\"token\", jsonData.access);",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test(\"Token is received\", function () {",
+                      "    pm.expect(jsonData.access).to.exist;",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "2. Researcher Management",
+        "item": [
+          {
+            "name": "2.1 Create Researcher",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/chercheurs/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "chercheurs", ""]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n    \"nom_complet\": \"John Doe\",\n    \"mail\": \"john.doe@example.com\",\n    \"tel\": \"+1234567890\",\n    \"diplome\": \"PhD\",\n    \"etablissement_origine\": \"University of Example\",\n    \"qualite\": \"Professor\",\n    \"grade_recherche\": \"Senior Researcher\",\n    \"statut\": \"Active\",\n    \"hindex\": \"15\",\n    \"equipe\": \"Research Team A\",\n    \"url_dblp\": \"https://dblp.org/pid/j/JohnDoe\",\n    \"url_scholar\": \"https://scholar.google.com/citations?user=JohnDoe\",\n    \"url_researchgate\": \"https://www.researchgate.net/profile/JohnDoe\",\n    \"url_personnel\": \"https://example.com/johndoe\"\n}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var jsonData = pm.response.json();",
+                      "pm.environment.set(\"chercheur_id\", jsonData.chercheur_id);",
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "2.2 List All Researchers",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/chercheurs/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "chercheurs", ""]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "2.3 Get Researcher Details",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/chercheurs/{{chercheur_id}}/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "chercheurs", "{{chercheur_id}}", ""]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "2.4 Update Researcher",
+            "request": {
+              "method": "PUT",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/chercheurs/{{chercheur_id}}/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "chercheurs", "{{chercheur_id}}", ""]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n    \"nom_complet\": \"John Doe Updated\",\n    \"mail\": \"john.doe.updated@example.com\",\n    \"tel\": \"+1234567891\",\n    \"diplome\": \"PhD\",\n    \"etablissement_origine\": \"University of Example\",\n    \"qualite\": \"Professor\",\n    \"grade_recherche\": \"Senior Researcher\",\n    \"statut\": \"Active\",\n    \"hindex\": \"16\",\n    \"equipe\": \"Research Team A\",\n    \"url_dblp\": \"https://dblp.org/pid/j/JohnDoe\",\n    \"url_scholar\": \"https://scholar.google.com/citations?user=JohnDoe\",\n    \"url_researchgate\": \"https://www.researchgate.net/profile/JohnDoe\",\n    \"url_personnel\": \"https://example.com/johndoe\"\n}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "2.5 Delete Researcher",
+            "request": {
+              "method": "DELETE",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/chercheurs/{{chercheur_id}}/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "chercheurs", "{{chercheur_id}}", ""]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 204\", function () {",
+                      "    pm.response.to.have.status(204);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "3. User Management",
+        "item": [
+          {
+            "name": "3.1 Create User",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/users/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "users", ""]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n    \"utilisateur_id\": \"user1\",\n    \"email\": \"newuser@example.com\",\n    \"password\": \"password123\",\n    \"password2\": \"password123\",\n    \"role\": \"chercheur\",\n    \"num_tel\": \"+1234567890\",\n    \"chercheur\": \"{{chercheur_id}}\"\n}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var jsonData = pm.response.json();",
+                      "pm.environment.set(\"user_id\", jsonData.utilisateur_id);",
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "3.2 List All Users",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/users/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "users", ""]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "3.3 Get User Details",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/users/{{user_id}}/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "users", "{{user_id}}", ""]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "3.4 Update User",
+            "request": {
+              "method": "PUT",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/users/{{user_id}}/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "users", "{{user_id}}", ""]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n    \"email\": \"updateduser@example.com\",\n    \"role\": \"chercheur\",\n    \"num_tel\": \"+1234567891\",\n    \"chercheur\": \"{{chercheur_id}}\"\n}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "3.5 Delete User",
+            "request": {
+              "method": "DELETE",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/users/{{user_id}}/",
+                "host": ["{{base_url}}"],
+                "path": ["api", "users", "{{user_id}}", ""]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 204\", function () {",
+                      "    pm.response.to.have.status(204);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "variable": [
+      {
+        "key": "base_url",
+        "value": "http://localhost:8000"
+      },
+      {
+        "key": "token",
+        "value": ""
+      },
+      {
+        "key": "chercheur_id",
+        "value": ""
+      },
+      {
+        "key": "user_id",
+        "value": ""
+      }
+    ]
+  }

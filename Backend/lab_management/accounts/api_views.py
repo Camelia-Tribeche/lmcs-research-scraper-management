@@ -8,7 +8,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.contrib.auth import authenticate
 from django.db import transaction
 
-from .models import Utilisateur, Chercheur, Publication, Conf_Journal, Classement
+from .models import Utilisateur, Chercheur, Publication, Conf_journal, Classement
 from .serializers import (
     UtilisateurSerializer, ChercheurSerializer, PublicationSerializer,
     ConfJournalSerializer, ClassementSerializer
@@ -234,7 +234,7 @@ class ConfJournalViewSet(viewsets.ModelViewSet):
     """
     API endpoint for managing conferences and journals.
     """
-    queryset = Conf_Journal.objects.all()
+    queryset = Conf_journal.objects.all()
     serializer_class = ConfJournalSerializer
     
     def get_permissions(self):
