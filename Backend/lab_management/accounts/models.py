@@ -74,13 +74,13 @@ class Classement(models.Model):
 
 class Pub_classement(models.Model):
     pub_id = models.ForeignKey(Publication, on_delete=models.CASCADE, db_column='pub_id')
-    class_id = models.ForeignKey(Classement, on_delete=models.CASCADE, db_column='class_id')
+    class_id = models.ForeignKey(Classement, on_delete=models.CASCADE, db_column='class_id', primary_key=True)  # Set class_id as primary key
     classement = models.CharField(max_length=100)
     lien_classement = models.CharField(max_length=500, blank=True, null=True)
 
     class Meta:
         db_table = 'pub_classement'
-        unique_together = ('pub_id', 'class_id')
+        unique_together = ('pub_id', 'class_id')  # Optional: Ensures uniqueness for the combination
 
     def __str__(self):
         return f"{self.pub_id.titre_publication} - {self.class_id.nom}: {self.classement}"
@@ -98,7 +98,7 @@ class CustomUserManager(BaseUserManager):
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
-        extra_fields.setdefault('role', 'administrateur')
+        extra_fields.setdefault('role', 'directeur')
         
         if extra_fields.get('is_staff') is not True:
             raise ValueError('Superuser must have is_staff=True.')
@@ -109,20 +109,21 @@ class CustomUserManager(BaseUserManager):
 
 class Utilisateur(AbstractUser):
     ROLE_CHOICES = [
-        ('administrateur', 'Administrateur'),
-        ('chercheur', 'Chercheur'),
-        ('assistant', 'Assistant'),
         ('directeur', 'Directeur'),
-        ('etranger', 'Personne étrangère au labo'),
+        ('administrateur', 'Administrateur'),
+        ('assistant_niveau_1', 'Assistant Niveau 1'),
+        ('assistant_niveau_2', 'Assistant Niveau 2'),
+        ('chercheur', 'Chercheur'),
     ]
     
+  
     username = None
-    utilisateur_id = models.CharField(max_length=255, primary_key=True)
+    utilisateur_id = models.AutoField(primary_key=True)  # Changed to AutoField for auto-generation
     email = models.CharField(max_length=255, unique=True, null=False)
     password = models.CharField(max_length=255, null=False)
     num_tel = models.CharField(max_length=20, blank=True, null=True)
     chercheur_id = models.ForeignKey(Chercheur, on_delete=models.SET_NULL, blank=True, null=True, db_column='chercheur_id')
-    role = models.CharField(max_length=50, default='etranger')
+    role = models.CharField(max_length=50, choices=ROLE_CHOICES, default='etranger')
     
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
@@ -144,8 +145,24 @@ class Utilisateur(AbstractUser):
     def is_assistant(self):
         return self.role == 'assistant'
     
+    def is_assistant_level_1(self):
+        return self.role == 'assistant' and self.assistant_level == 1
+    
+    def is_assistant_level_2(self):
+        return self.role == 'assistant' and self.assistant_level == 2
+    
     def is_chercheur(self):
         return self.role == 'chercheur'
     
-    def is_etranger(self):
-        return self.role == 'etranger'
+    
+    
+    def save(self, *args, **kwargs):
+        # Ensure assistant level is set properly
+        if self.role == 'assistant' and not self.assistant_level:
+            # Default to level 1 if not specified
+            self.assistant_level = 1
+        elif self.role != 'assistant':
+            # Clear assistant level if not an assistant
+            self.assistant_level = None
+            
+        super().save(*args, **kwargs)

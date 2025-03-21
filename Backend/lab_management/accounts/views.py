@@ -12,24 +12,22 @@ import logging
 logger = logging.getLogger(__name__)
 
 def login_view(request):
-    """
-    User login view.
-    """
     if request.method == 'POST':
         email = request.POST.get('email')
         password = request.POST.get('password')
-        logger.info(f"Attempting login with email: {email}")
-        
-        # Authenticate the user
         user = authenticate(request, email=email, password=password)
+        
         if user is not None:
-            logger.info(f"Login successful for email: {email}")
-            login(request, user)
-            messages.info(request, f"Vous êtes connecté comme {email}")
-            return redirect('dashboard')
+            # Allow login for director, admin, researchers, and assistants
+            if user.role in ['directeur', 'administrateur', 'chercheur', 'assistant_niveau_1','assistant_niveau_2']:
+                login(request, user)
+                messages.info(request, f"Vous êtes connecté comme {email}")
+                return redirect('dashboard')
+            else:
+                messages.error(request, "Seuls les utilisateurs autorisés peuvent se connecter.")
         else:
-            logger.error(f"Login failed for email: {email}")
             messages.error(request, "Email ou mot de passe invalide.")
+    
     return render(request, "accounts/login.html")
 
 def logout_view(request):
@@ -40,34 +38,6 @@ def logout_view(request):
     messages.info(request, "Vous avez été déconnecté.")
     return redirect('login')
 
-def register_view(request):
-    """
-    User registration view.
-    """
-    if request.method == 'POST':
-        form = UserRegistrationForm(request.POST)
-        if form.is_valid():
-            user = form.save(commit=False)
-            # If chercheur_id is provided, link it
-            chercheur_id = form.cleaned_data.get('chercheur_id')
-            if chercheur_id:
-                try:
-                    chercheur = Chercheur.objects.get(chercheur_id=chercheur_id)
-                    user.chercheur = chercheur
-                    user.role = 'chercheur'
-                except Chercheur.DoesNotExist:
-                    messages.warning(request, "ID chercheur non trouvé. Compte créé sans lien chercheur.")
-            
-            user.save()
-            messages.success(request, "Inscription réussie! Veuillez attendre l'approbation d'un administrateur.")
-            return redirect('login')
-        else:
-            for error in form.errors.values():
-                messages.error(request, error)
-    else:
-        form = UserRegistrationForm()
-    
-    return render(request, "accounts/register.html", {"form": form})
 
 @login_required
 def dashboard_view(request):
@@ -129,10 +99,6 @@ def user_detail(request, user_id):
         messages.error(request, "Vous n'avez pas les droits pour voir ce profil")
         return redirect('dashboard')
     
-    if request.user.role == 'etranger':
-        messages.error(request, "Vous n'avez pas les droits pour voir ce profil")
-        return redirect('dashboard')
-    
     return render(request, 'accounts/user_detail.html', {'user': user})
 
 @login_required
@@ -144,10 +110,6 @@ def user_update(request, user_id):
     
     # Access control
     if request.user.role == 'chercheur' and request.user.id != user_id:
-        messages.error(request, "Vous n'avez pas les droits pour modifier ce profil")
-        return redirect('dashboard')
-    
-    if request.user.role == 'etranger':
         messages.error(request, "Vous n'avez pas les droits pour modifier ce profil")
         return redirect('dashboard')
     
@@ -186,7 +148,7 @@ def chercheur_list(request):
     return render(request, 'accounts/chercheur_list.html', {'chercheurs': chercheurs})
 
 @login_required
-@role_required(['administrateur', 'directeur', 'assistant'])
+@role_required(['administrateur', 'directeur', 'assistant_niveau_1','assistant_niveau_2'])
 def chercheur_create(request):
     """
     Create a new researcher - restricted to admin, director, and assistant.
@@ -220,10 +182,7 @@ def chercheur_update(request, chercheur_id):
     if request.user.role == 'chercheur' and (not request.user.chercheur or request.user.chercheur.chercheur_id != chercheur_id):
         messages.error(request, "Vous n'avez pas les droits pour modifier ce chercheur")
         return redirect('dashboard')
-    
-    if request.user.role == 'etranger':
-        messages.error(request, "Vous n'avez pas les droits pour modifier ce chercheur")
-        return redirect('dashboard')
+   
     
     if request.method == 'POST':
         form = ChercheurForm(request.POST, instance=chercheur)

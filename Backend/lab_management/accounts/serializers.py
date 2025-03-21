@@ -7,11 +7,12 @@ class ChercheurSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class UtilisateurSerializer(serializers.ModelSerializer):
-    chercheur_details = ChercheurSerializer(source='chercheur', read_only=True)
+    chercheur_details = ChercheurSerializer(source='chercheur_id', read_only=True)
     
     class Meta:
         model = Utilisateur
-        fields = ('id', 'email', 'first_name', 'last_name', 'num_tel', 'role', 'chercheur', 'chercheur_details')
+        fields = ('utilisateur_id', 'email', 'first_name', 'last_name', 'num_tel', 'role', 
+                 'chercheur_id', 'chercheur_details')
         extra_kwargs = {
             'password': {'write_only': True}
         }

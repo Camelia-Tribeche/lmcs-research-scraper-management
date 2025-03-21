@@ -1,5 +1,5 @@
 from rest_framework import viewsets, status, generics
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, action
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
@@ -13,7 +13,11 @@ from .serializers import (
     UtilisateurSerializer, ChercheurSerializer, PublicationSerializer,
     ConfJournalSerializer, ClassementSerializer
 )
-from .permissions import IsDirector, IsAdministrator, IsAssistant, IsResearcher, IsOwnerOrStaff
+from .permissions import (
+    IsDirector, IsAdministrator, IsAssistantNiveau1,IsAssistantNiveau2,
+    IsAnyAssistant, IsResearcher, IsOwnerOrStaff, CanSynchronizePublications,
+    CanModifyPublications
+)
 
 class CustomAuthToken(ObtainAuthToken):
     """
@@ -25,46 +29,22 @@ class CustomAuthToken(ObtainAuthToken):
         user = serializer.validated_data['user']
         token, created = Token.objects.get_or_create(user=user)
         
-        return Response({
+        response_data = {
             'token': token.key,
             'user_id': user.pk,
             'email': user.email,
             'role': user.role,
             'first_name': user.first_name,
             'last_name': user.last_name
-        })
+        }
+        
+        # Add assistant level if applicable
+        if user.role == 'assistant' and user.assistant_level:
+            response_data['assistant_level'] = user.assistant_level
+        
+        return Response(response_data)
 
-@api_view(['POST'])
-@permission_classes([AllowAny])
-def register_api(request):
-    serializer = UtilisateurSerializer(data=request.data)
-    if serializer.is_valid():
-        # Create user with serializer.save() instead of manual creation
-        user = serializer.save()
-        
-        # Set password properly
-        password = request.data.get("password")
-        if password:
-            user.set_password(password)
-            user.save()
-        
-        # Handle chercheur_id
-        chercheur_id = request.data.get('chercheur_id')
-        if chercheur_id:
-            try:
-                chercheur = Chercheur.objects.get(chercheur_id=chercheur_id)
-                user.chercheur = chercheur
-                user.role = 'chercheur'
-                user.save()
-            except Chercheur.DoesNotExist:
-                pass
-        
-        return Response(
-            {"message": "Utilisateur créé avec succès!"},
-            status=status.HTTP_201_CREATED
-        )
-    
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 
 # Class-based API views for User
@@ -124,7 +104,7 @@ class ChercheurListView(generics.ListAPIView):
 class ChercheurCreateView(generics.CreateAPIView):
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
-    permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator | IsAssistant)]
+    permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator)]
 
 class ChercheurDetailView(generics.RetrieveAPIView):
     queryset = Chercheur.objects.all()
@@ -135,13 +115,13 @@ class ChercheurDetailView(generics.RetrieveAPIView):
 class ChercheurUpdateView(generics.UpdateAPIView):
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
-    permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator | IsAssistant | IsOwnerOrStaff)]
+    permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2 | IsOwnerOrStaff)]
     lookup_field = 'chercheur_id'
 
 class ChercheurDeleteView(generics.DestroyAPIView):
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
-    permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator)]
+    permission_classes = [IsAuthenticated & IsDirector]
     lookup_field = 'chercheur_id'
 
 # ViewSets for model-based APIs
@@ -199,12 +179,20 @@ class ChercheurViewSet(viewsets.ModelViewSet):
         """
         Override permissions based on action:
         - list/retrieve: anyone can view researcher profiles
-        - create/update/delete: only admin, director, or assistant
+        - create: only admin and director 
+        - update: director, level 2 assistant, or owner
+        - delete: only director
         """
         if self.action in ['list', 'retrieve']:
             permission_classes = [AllowAny]
+        elif self.action == 'create':
+            permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator)]
+        elif self.action in ['update', 'partial_update']:
+            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2| IsOwnerOrStaff)]
+        elif self.action == 'destroy':
+            permission_classes = [IsAuthenticated & IsDirector]
         else:
-            permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator | IsAssistant)]
+            permission_classes = [IsAuthenticated & IsDirector]
         return [permission() for permission in permission_classes]
 
 class PublicationViewSet(viewsets.ModelViewSet):
@@ -218,17 +206,31 @@ class PublicationViewSet(viewsets.ModelViewSet):
         """
         Override permissions based on action:
         - list/retrieve: anyone can view publications
-        - create/update/delete: authenticated users (with object-level permissions)
+        - create/update/delete: director, level 2 assistant, or researcher (their own)
         """
         if self.action in ['list', 'retrieve']:
             permission_classes = [AllowAny]
         else:
-            permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator | IsAssistant | IsResearcher)]
+            permission_classes = [IsAuthenticated & CanModifyPublications]
         return [permission() for permission in permission_classes]
     
     def perform_create(self, serializer):
         """Custom create to handle related objects"""
         serializer.save()
+        
+    @action(detail=False, methods=['post'], permission_classes=[IsAuthenticated & CanSynchronizePublications])
+    def synchronize(self, request):
+        """Endpoint to trigger publication synchronization"""
+        # Get specific researcher ID if provided
+        chercheur_id = request.data.get('chercheur_id')
+        
+        # Logic for synchronization would go here
+        if chercheur_id:
+            message = f"Synchronisation des publications démarrée pour le chercheur {chercheur_id}."
+        else:
+            message = "Synchronisation globale des publications démarrée."
+        
+        return Response({"message": message, "status": "started"})
 
 class ConfJournalViewSet(viewsets.ModelViewSet):
     """
@@ -241,12 +243,12 @@ class ConfJournalViewSet(viewsets.ModelViewSet):
         """
         Override permissions based on action:
         - list/retrieve: anyone can view conferences/journals
-        - create/update/delete: only admin, director, or assistant
+        - create/update/delete: only director or level 2 assistant
         """
         if self.action in ['list', 'retrieve']:
             permission_classes = [AllowAny]
         else:
-            permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator | IsAssistant)]
+            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2)]
         return [permission() for permission in permission_classes]
 
 class ClassementViewSet(viewsets.ModelViewSet):
@@ -260,11 +262,10 @@ class ClassementViewSet(viewsets.ModelViewSet):
         """
         Override permissions based on action:
         - list/retrieve: anyone can view rankings
-        - create/update/delete: only admin, director, or assistant
+        - create/update/delete: only director or level 2 assistant
         """
         if self.action in ['list', 'retrieve']:
             permission_classes = [AllowAny]
         else:
-            permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator | IsAssistant)]
+            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2)]
         return [permission() for permission in permission_classes]
-        

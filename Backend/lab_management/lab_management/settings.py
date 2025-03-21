@@ -143,8 +143,9 @@ SIMPLE_JWT = {
     'ALGORITHM': 'HS256',
     'SIGNING_KEY': SECRET_KEY,
     'AUTH_HEADER_TYPES': ('Bearer',),
-    'USER_ID_FIELD': 'id',
+   'USER_ID_FIELD': 'utilisateur_id',
     'USER_ID_CLAIM': 'user_id',
+    
 }
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/

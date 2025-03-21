@@ -15,7 +15,7 @@ urlpatterns = [
     # 🔑 Authentication (Using JWT)
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),  # ✅ Login (Returns JWT tokens)
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),  # ✅ Refresh token
-    path('api/register/', api_views.register_api, name='api_register'),  # ✅ API-based user registration
+    
 
     # 👥 User Management
     path('api/users/', api_views.UserListView.as_view(), name='user_list'),  # List users
@@ -30,6 +30,9 @@ urlpatterns = [
     path('api/chercheurs/<str:chercheur_id>/', api_views.ChercheurDetailView.as_view(), name='chercheur_detail'),
     path('api/chercheurs/<str:chercheur_id>/edit/', api_views.ChercheurUpdateView.as_view(), name='chercheur_update'),
     path('api/chercheurs/<str:chercheur_id>/delete/', api_views.ChercheurDeleteView.as_view(), name='chercheur_delete'),
+    
+    # 🔄 Publication Synchronization
+    path('api/publications/synchronize/', api_views.PublicationViewSet.as_view({'post': 'synchronize'}), name='synchronize_publications'),
 
     # 🛠 API Endpoints
     path('api/', include(router.urls)),  # DRF ViewSets (Users, Researchers, Publications, etc.)
