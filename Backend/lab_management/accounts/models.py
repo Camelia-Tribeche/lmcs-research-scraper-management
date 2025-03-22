@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 
 class Chercheur(models.Model):
-    chercheur_id = models.AutoField(primary_key=True)
+    chercheur_id = models.IntegerField(primary_key=True) 
     nom_complet = models.CharField(max_length=255, null=False)
     mail = models.CharField(max_length=255, blank=True, null=True)  # Not EmailField to match SQL schema exactly
     tel = models.CharField(max_length=50, blank=True, null=True)
@@ -72,18 +72,18 @@ class Classement(models.Model):
     def __str__(self):
         return self.nom
 
+from django.db import models
+
 class Pub_classement(models.Model):
-    pub_id = models.ForeignKey(Publication, on_delete=models.CASCADE, db_column='pub_id')
-    class_id = models.ForeignKey(Classement, on_delete=models.CASCADE, db_column='class_id', primary_key=True)  # Set class_id as primary key
+    pub_id = models.ForeignKey('Publication', on_delete=models.CASCADE, db_column='pub_id')
+    class_id = models.ForeignKey('Classement', on_delete=models.CASCADE, db_column='class_id')
     classement = models.CharField(max_length=100)
     lien_classement = models.CharField(max_length=500, blank=True, null=True)
 
     class Meta:
         db_table = 'pub_classement'
-        unique_together = ('pub_id', 'class_id')  # Optional: Ensures uniqueness for the combination
-
-    def __str__(self):
-        return f"{self.pub_id.titre_publication} - {self.class_id.nom}: {self.classement}"
+        unique_together = (('pub_id', 'class_id'),)
+        managed = False  # Tell Django not to manage the table schema
 
 class CustomUserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):

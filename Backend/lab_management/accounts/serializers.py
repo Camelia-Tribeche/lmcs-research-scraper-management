@@ -5,7 +5,20 @@ class ChercheurSerializer(serializers.ModelSerializer):
     class Meta:
         model = Chercheur
         fields = '__all__'
-
+    
+    def validate_chercheur_id(self, value):
+        """
+        Validate the chercheur_id field.
+        """
+        # If this is an update (instance exists), skip this validation
+        if self.instance and self.instance.chercheur_id == value:
+            return value
+            
+        # Check if a chercheur with this ID already exists
+        if Chercheur.objects.filter(chercheur_id=value).exists():
+            raise serializers.ValidationError("A researcher with this ID already exists.")
+            
+        return value
 class UtilisateurSerializer(serializers.ModelSerializer):
     chercheur_details = ChercheurSerializer(source='chercheur_id', read_only=True)
     
