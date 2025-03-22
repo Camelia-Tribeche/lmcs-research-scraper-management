@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.exceptions import ValidationError
 
 from django.contrib.auth import authenticate
 from django.db import transaction
@@ -89,6 +90,16 @@ class UserUpdateView(generics.UpdateAPIView):
     queryset = Utilisateur.objects.all()
     serializer_class = UtilisateurSerializer
     permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator | IsOwnerOrStaff)]
+    
+    def perform_update(self, serializer):
+        with transaction.atomic():
+            user = serializer.save()
+            
+            # Set password if provided
+            password = self.request.data.get('password')
+            if password:
+                user.set_password(password)
+                user.save()
 
 class UserDeleteView(generics.DestroyAPIView):
     queryset = Utilisateur.objects.all()
@@ -117,6 +128,41 @@ class ChercheurUpdateView(generics.UpdateAPIView):
     serializer_class = ChercheurSerializer
     permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2 | IsOwnerOrStaff)]
     lookup_field = 'chercheur_id'
+    
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=kwargs.get('partial', False))
+        serializer.is_valid(raise_exception=True)
+        
+        # Check if chercheur_id is being changed
+        new_chercheur_id = serializer.validated_data.get('chercheur_id')
+        if new_chercheur_id and instance.chercheur_id != new_chercheur_id:
+            # Keep all the old data except the ID
+            old_data = {field: getattr(instance, field) for field in serializer.fields 
+                       if field != 'chercheur_id' and hasattr(instance, field)}
+            
+            # Delete the old instance
+            old_id = instance.chercheur_id
+            instance.delete()
+            
+            # Create a new instance with the new ID
+            new_instance = Chercheur(chercheur_id=new_chercheur_id, **old_data)
+            new_instance.save()
+            
+            # Update any related users
+            users = Utilisateur.objects.filter(chercheur_id=old_id)
+            for user in users:
+                user.chercheur_id = new_instance
+                user.save()
+            
+            # Return the updated serializer data with the new instance
+            updated_serializer = self.get_serializer(new_instance)
+            return Response(updated_serializer.data)
+        else:
+            # Normal update if ID isn't being changed
+            self.perform_update(serializer)
+            return Response(serializer.data)
+        
 
 class ChercheurDeleteView(generics.DestroyAPIView):
     queryset = Chercheur.objects.all()
@@ -143,29 +189,43 @@ class UtilisateurViewSet(viewsets.ModelViewSet):
         else:
             permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator)]
         return [permission() for permission in permission_classes]
-    
     def perform_create(self, serializer):
-        """Custom create to handle password and potential chercheur link"""
-        with transaction.atomic():
-            user = serializer.save()
+     with transaction.atomic():
+        # Ensure role is provided and not 'etranger'
+        role = self.request.data.get('role')
+        if not role:
+                 raise ValidationError({"role": "Ce champ est obligatoire."})
+        if role == 'etranger':
+                raise ValidationError({"role": "Le rôle 'etranger' n'est pas autorisé."})
             
-            # Set password if provided
-            password = self.request.data.get('password')
-            if password:
-                user.set_password(password)
+        user = serializer.save()
+        
+        # Set password if provided
+        password = self.request.data.get('password')
+        if password:
+            user.set_password(password)
+            user.save()
+        
+        # Handle chercheur_id if provided
+        chercheur_id = self.request.data.get('chercheur_id')
+        if chercheur_id:
+            try:
+                chercheur = Chercheur.objects.get(chercheur_id=chercheur_id)
+                user.chercheur_id = chercheur
                 user.save()
-            
-            # Handle chercheur_id if provided
-            chercheur_id = self.request.data.get('chercheur_id')
-            if chercheur_id:
-                try:
-                    chercheur = Chercheur.objects.get(chercheur_id=chercheur_id)
-                    user.chercheur = chercheur
-                    if not user.role:
-                        user.role = 'chercheur'
-                    user.save()
-                except Chercheur.DoesNotExist:
-                    pass
+            except Chercheur.DoesNotExist:
+                pass
+    
+def perform_update(self, serializer):
+    """Custom update to handle password changes"""
+    with transaction.atomic():
+        user = serializer.save()
+        
+        # Set password if provided
+        password = self.request.data.get('password')
+        if password:
+            user.set_password(password)
+            user.save()
 
 class ChercheurViewSet(viewsets.ModelViewSet):
     """
@@ -194,6 +254,35 @@ class ChercheurViewSet(viewsets.ModelViewSet):
         else:
             permission_classes = [IsAuthenticated & IsDirector]
         return [permission() for permission in permission_classes]
+    
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=kwargs.get('partial', False))
+        serializer.is_valid(raise_exception=True)
+        
+        # Check if chercheur_id is being changed
+        new_chercheur_id = serializer.validated_data.get('chercheur_id')
+        if new_chercheur_id and instance.chercheur_id != new_chercheur_id:
+            # Keep all the old data except the ID
+            old_data = {field: getattr(instance, field) for field in serializer.fields 
+                       if field != 'chercheur_id' and hasattr(instance, field)}
+            
+            # Delete the old instance
+            old_id = instance.chercheur_id
+            instance.delete()
+            
+            # Create a new instance with the new ID
+            new_instance = Chercheur(chercheur_id=new_chercheur_id, **old_data)
+            new_instance.save()
+            
+            # Update any related users
+            Utilisateur.objects.filter(chercheur_id=old_id).update(chercheur_id=new_instance)
+            
+            return Response(serializer.data)
+        else:
+            # Normal update if ID isn't being changed
+            self.perform_update(serializer)
+            return Response(serializer.data)
 
 class PublicationViewSet(viewsets.ModelViewSet):
     """

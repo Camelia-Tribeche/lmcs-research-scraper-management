@@ -80,16 +80,3 @@ class UserUpdateForm(forms.ModelForm):
         if not user or not user.is_admin() and not user.is_directeur():
             self.fields['role'].disabled = True
 
-class ChercheurForm(forms.ModelForm):
-    class Meta:
-        model = Chercheur
-        fields = '__all__'
-        widgets = {
-            'equipe': forms.Select(choices=[
-                ('Intelligence Artificielle', 'Intelligence Artificielle'),
-                ('Sécurité Informatique', 'Sécurité Informatique'),
-                ('Réseau', 'Réseau'),
-                ('Big Data', 'Big Data'),
-                ('Systèmes Embarqués', 'Systèmes Embarqués'),
-            ])
-        }

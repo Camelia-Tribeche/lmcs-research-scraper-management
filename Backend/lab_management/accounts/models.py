@@ -107,6 +107,8 @@ class CustomUserManager(BaseUserManager):
         
         return self.create_user(email, password, **extra_fields)
 
+# Update in models.py - Fix the Utilisateur class methods
+
 class Utilisateur(AbstractUser):
     ROLE_CHOICES = [
         ('directeur', 'Directeur'),
@@ -116,14 +118,13 @@ class Utilisateur(AbstractUser):
         ('chercheur', 'Chercheur'),
     ]
     
-  
     username = None
-    utilisateur_id = models.AutoField(primary_key=True)  # Changed to AutoField for auto-generation
+    utilisateur_id = models.AutoField(primary_key=True)
     email = models.CharField(max_length=255, unique=True, null=False)
     password = models.CharField(max_length=255, null=False)
     num_tel = models.CharField(max_length=20, blank=True, null=True)
     chercheur_id = models.ForeignKey(Chercheur, on_delete=models.SET_NULL, blank=True, null=True, db_column='chercheur_id')
-    role = models.CharField(max_length=50, choices=ROLE_CHOICES, default='etranger')
+    role = models.CharField(max_length=50, choices=ROLE_CHOICES, null=False, blank=False)
     
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
@@ -143,26 +144,17 @@ class Utilisateur(AbstractUser):
         return self.role == 'directeur'
     
     def is_assistant(self):
-        return self.role == 'assistant'
+        return self.role.startswith('assistant_niveau')
     
     def is_assistant_level_1(self):
-        return self.role == 'assistant' and self.assistant_level == 1
+        return self.role == 'assistant_niveau_1'
     
     def is_assistant_level_2(self):
-        return self.role == 'assistant' and self.assistant_level == 2
+        return self.role == 'assistant_niveau_2'
     
     def is_chercheur(self):
         return self.role == 'chercheur'
     
-    
-    
     def save(self, *args, **kwargs):
-        # Ensure assistant level is set properly
-        if self.role == 'assistant' and not self.assistant_level:
-            # Default to level 1 if not specified
-            self.assistant_level = 1
-        elif self.role != 'assistant':
-            # Clear assistant level if not an assistant
-            self.assistant_level = None
-            
+        # Remove the assistant level handling since it's now part of the role
         super().save(*args, **kwargs)

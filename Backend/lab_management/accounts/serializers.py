@@ -21,15 +21,24 @@ class ChercheurSerializer(serializers.ModelSerializer):
         return value
 class UtilisateurSerializer(serializers.ModelSerializer):
     chercheur_details = ChercheurSerializer(source='chercheur_id', read_only=True)
+    password = serializers.CharField(write_only=True, required=True)
     
     class Meta:
         model = Utilisateur
         fields = ('utilisateur_id', 'email', 'first_name', 'last_name', 'num_tel', 'role', 
-                 'chercheur_id', 'chercheur_details')
-        extra_kwargs = {
-            'password': {'write_only': True}
-        }
-
+                 'chercheur_id', 'chercheur_details', 'password')
+    
+    def validate_role(self, value):
+        """Validate that the role is not 'etranger'"""
+        if value == 'etranger':
+            raise serializers.ValidationError("Le rôle 'etranger' n'est pas autorisé.")
+        return value
+    
+    def validate(self, data):
+        """Validate that role is provided"""
+        if 'role' not in data or not data['role']:
+            raise serializers.ValidationError({"role": "Ce champ est obligatoire."})
+        return data
 class PublicationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Publication

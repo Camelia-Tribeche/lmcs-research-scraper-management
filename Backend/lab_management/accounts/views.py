@@ -183,18 +183,41 @@ def chercheur_update(request, chercheur_id):
         messages.error(request, "Vous n'avez pas les droits pour modifier ce chercheur")
         return redirect('dashboard')
    
-    
     if request.method == 'POST':
         form = ChercheurForm(request.POST, instance=chercheur)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Chercheur mis à jour avec succès!")
-            return redirect('chercheur_detail', chercheur_id=chercheur.chercheur_id)
+            # Get the new chercheur_id
+            new_chercheur_id = form.cleaned_data.get('chercheur_id')
+            
+            # If chercheur_id has changed, we need special handling
+            if chercheur.chercheur_id != new_chercheur_id:
+                # Keep the original values
+                old_data = {field: getattr(chercheur, field) for field in form.fields if field != 'chercheur_id'}
+                
+                # Delete the old record
+                chercheur.delete()
+                
+                # Create a new record with the new ID and old data
+                new_chercheur = Chercheur(chercheur_id=new_chercheur_id, **old_data)
+                new_chercheur.save()
+                
+                # Update any related users
+                users_to_update = Utilisateur.objects.filter(chercheur_id=chercheur_id)
+                for user in users_to_update:
+                    user.chercheur_id = new_chercheur
+                    user.save()
+                
+                messages.success(request, "Chercheur mis à jour avec succès!")
+                return redirect('chercheur_detail', chercheur_id=new_chercheur_id)
+            else:
+                # If ID hasn't changed, just save normally
+                form.save()
+                messages.success(request, "Chercheur mis à jour avec succès!")
+                return redirect('chercheur_detail', chercheur_id=chercheur.chercheur_id)
     else:
         form = ChercheurForm(instance=chercheur)
     
     return render(request, 'accounts/chercheur_form.html', {'form': form, 'chercheur': chercheur})
-
 @login_required
 @role_required(['administrateur', 'directeur'])
 def chercheur_delete(request, chercheur_id):
