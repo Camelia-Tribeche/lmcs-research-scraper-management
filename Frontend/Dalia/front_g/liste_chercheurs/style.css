@@ -1,0 +1,218 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #D8E1F0;
+    margin: 0;
+    padding: 0;
+}
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #233C9B;
+    padding: 10px 20px;
+    color: white;
+    height: 40px;
+}
+
+.header-left .logo-lmcs {
+    padding-top: 25px;
+    width: 110px;
+    height: auto;
+}
+
+.profile-info {
+    padding-right: 25px;
+    display: flex;
+    align-items: center;
+}
+
+.profile-picture {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 15px;
+}
+
+.profile-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.profile-name {
+    font-size: 12px;
+    font-weight: bold;
+    margin: 0;
+    color: white;
+}
+
+.profile-email {
+    font-size: 9px;
+    margin: 0;
+    color: #D8E1F0;
+}
+
+
+/*main*/
+.search-container {
+    position: relative;
+    width: 80%;
+    max-width: 400px;
+    margin: 20px 0 20px auto;
+    display: flex;
+    align-items: center;
+    right: 120px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px 40px 10px 15px; /* Espace pour l'icône */
+    border: none;
+    border-radius: 20px;
+    outline: none;
+}
+
+.search-icon {
+    position: absolute;
+    right: 15px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.search-icon:hover {
+    opacity: 1;
+    transform: scale(1.2); /* Agrandit légèrement l'icône */
+    filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.3)); /* Ajoute une lueur */
+}
+.section2 {
+    width: 80%;
+    background-color: #E6ECF5;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 20px auto;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    transition: max-height 0.5s ease-in-out;
+    overflow: visible ;
+    z-index: 1;
+    position: relative; /* Pour que le bouton se positionne correctement */
+    padding-bottom: 40px; 
+}
+.section2 h2 {
+    font-size: 20px;
+    font-weight: bold;
+    color: #233C9B;
+    text-align: left;
+    margin-bottom: 15px;
+    padding-left: 20px;
+    text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    padding-bottom: 10px;
+}
+.chercheur-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chercheur-item {
+    background-color: white;
+    padding: 10px 20px;
+    margin-bottom: 2px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
+}
+
+.chercheur-picture {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 15px;
+}
+
+.chercheur-name {
+    font-weight: bold;
+    font-size: 13px;
+    color: black;
+    flex: 2;
+    padding-left: 20px;
+    margin-right: 0px;
+}
+
+.chercheur-email {
+    font-size: 12px;
+    color: gray;
+    flex: 2;
+    text-align: left;
+    padding-left: 20px;
+}
+
+.chercheur-more {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #233C9B;
+    justify-content: flex-end;
+    padding-right: 13px;
+    font-size: 12px;
+}
+
+.chercheur-more .icon {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.3s ease;
+}
+
+.chercheur-more:hover {
+    text-decoration: underline;
+}
+
+/*Footer*/
+.footer {
+    background-color: #D8E1F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    font-size: 14px;
+}
+.footer-left {
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    padding-left:60px; ;
+}
+.footer-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #233C9B;
+    font-weight: bold;
+}
+.footer-icon {
+    width: 20px;
+    height: 20px;
+}
+.footer-link:hover {
+    text-decoration: underline;
+}
+.footer-link:hover .footer-icon {
+    transition: filter 0.3s ease-in-out;
+    filter: brightness(0) saturate(100%) invert(29%) sepia(98%) saturate(746%) hue-rotate(215deg) brightness(89%) contrast(91%);
+    /* Change la couleur de l'icône au survol (si c'est un PNG en noir) */
+}
+.footer-right {
+    color: gray;
+    padding-right: 50px;
+}

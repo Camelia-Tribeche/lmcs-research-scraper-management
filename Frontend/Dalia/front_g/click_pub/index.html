@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails de la publication</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Fond de la page -->
+    <div class="background">
+        <img src="../../image/fond.png" alt="Fond de la page" class="background-image">
+    </div>
+
+    <!-- Contenu principal -->
+    <main class="publication-container">
+        <!-- Titre de la publication -->
+        <div class="publication-header">
+            <h1 class="publication-title">Titre de la publication</h1>
+            
+            <div class="action-icons">
+                <img src="../../image/pdf.svg" alt="PDF" class="pdf-icon">
+                <img src="../../image/Share.svg" alt="Partager" class="action-icon">
+                <img src="../../image/Download.svg" alt="Télécharger" class="action-icon">
+                <img src="../../image/Bell.svg" alt="Notifier" class="action-icon">
+                 <!-- Bouton "Modifier la publication" -->
+        <button onclick="window.location.href='../modifier_info_pub/index.html'" class="edit-button">Modifier la publication</button>
+            </div>
+        </div>
+
+        <!-- Sections -->
+        <div class="sections">
+            <!-- Section gauche : Informations de la publication -->
+            <div class="section-left">
+                <div class="info-item">
+                    <img src="../../image/pagevide.svg" alt="Pages" class="info-icon">
+                    <span class="info-label">Nombre de pages :</span>
+                    <span class="info-value">50</span>
+                </div>
+                <div class="info-item">
+                    <img src="../../image/volume.svg" alt="Volume" class="info-icon">
+                    <span class="info-label">Volume :</span>
+                    <span class="info-value">12</span>
+                </div>
+                <div class="info-item">
+                    <img src="../../image/Link.svg" alt="Lien" class="info-icon">
+                    <span class="info-label">Lien :</span>
+                    <a href="#" class="info-link">Lien vers la publication</a>
+                </div>
+                <div class="info-item">
+                    <img src="../../image/Calendar.svg" alt="Année" class="info-icon">
+                    <span class="info-label">Année :</span>
+                    <span class="info-value">2023</span>
+                </div>
+                <div class="info-item">
+                    <img src="../../image/Users.svg" alt="Co-auteurs" class="info-icon">
+                    <span class="info-label">Co-auteurs :</span>
+                    <span class="info-value">Auteur 1, Auteur 2</span>
+                </div>
+                <div class="info-item">
+                    <img src="../../image/citation.svg" alt="Citations" class="info-icon">
+                    <span class="info-label">Nombre de citations :</span>
+                    <span class="info-value">120</span>
+                </div>
+                <div class="info-item">
+                    <img src="../../image/User.svg" alt="Éditeur" class="info-icon">
+                    <span class="info-label">Éditeur :</span>
+                    <span class="info-value">Éditeur XYZ</span>
+                </div>
+                <div class="info-item">
+                    <img src="../../image/Document.svg" alt="Numéro de parution" class="info-icon">
+                    <span class="info-label">Numéro de parution :</span>
+                    <span class="info-value">123</span>
+                </div>
+                <div class="info-item">
+                    <img src="../../image/Link.svg" alt="Source" class="info-icon">
+                    <span class="info-label">Source :</span>
+                    <a href="#" class="info-link">Lien vers la source</a>
+                </div>
+            </div>
+
+            <!-- Section droite : À propos de l'auteur -->
+            <div class="section-right">
+                <h2 class="section-title">À propos de l’auteur</h2>
+                <div class="author-info">
+                    <p>Profil de l'auteur</p>
+                    <p>Publications récentes</p>
+                    <p>Notifications</p>
+                </div>
+            </div>
+
+            <!-- Section droite : À lire aussi -->
+            <div class="section-right">
+                <h2 class="section-title">À lire aussi</h2>
+                <div class="related-publication">
+                    <p>Titre de la publication</p>
+                    <p>Auteur 1, Auteur 2</p>
+                    <p>Source, Année, Nombre de pages</p>
+                    <a href="#">Voir plus</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

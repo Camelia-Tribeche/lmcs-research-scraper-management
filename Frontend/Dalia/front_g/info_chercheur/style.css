@@ -1,0 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #D8E1F0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #233C9B;
+    padding: 10px 20px;
+    color: white;
+    height: 30px;
+}
+
+.header-left .logo-lmcs {
+    padding-top: 25px;
+    width: 110px;
+    height: auto;
+    
+}
+
+.profile-info {
+    padding-right: 25px;
+    display: flex;
+    align-items: center;
+}
+
+.profile-picture {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 15px;
+}
+
+.profile-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.profile-name {
+    font-size: 12px;
+    font-weight: bold;
+    margin: 0;
+    color: white;
+}
+
+.profile-email {
+    font-size: 9px;
+    margin: 0;
+    color: #D8E1F0;
+}
+/*main*/
+main {
+    display: flex;
+    align-items: flex-start; /* Alignement en haut */
+    justify-content: flex-start; /* Alignement à gauche */
+    padding: 20px;
+}
+/* Conteneur principal */
+.container {
+    display: flex;
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    max-width: 1000px; /* Augmentez cette valeur pour élargir le conteneur */
+    width: 100%;
+    margin: 0 auto;
+    height: 100%;
+}
+
+/* Photo de profil à gauche */
+.profile-sidebar {
+    text-align: center;
+    padding: 20px;
+    background: #E6ECF5;
+    border-radius: 20px;
+    flex: 1;
+    margin-right: 20px;
+}
+
+.profile-pic {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-top: 10px;
+    border: 3px solid #233C9B;
+}
+
+/* Contenu à droite */
+.profile-content {
+    flex: 3;
+    display: flex;
+    gap: 20px; /* Espace entre les colonnes */
+}
+
+/* Colonnes */
+.column {
+    flex: 1;
+}
+
+/* Sections */
+.section {
+    background: white;
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    margin-bottom: 15px;
+    opacity: 0.9;
+}
+
+.section:hover {
+    transform: scale(1.02);
+    transition: 0.3s ease-in-out;
+}
+
+/* Titres */
+h2 {
+    color: #233C9B;
+    margin-top: 10px;
+}
+
+h3 {
+    color: #233C9B;
+    margin-bottom: 10px;
+}
+
+/* Liens */
+a {
+    color: #233C9B;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+.section:hover {
+    transform: scale(1.02);
+    transition: 0.3s ease-in-out;
+}
+/*Modifier profile*/
+.custom-link {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 1px;
+    background-color: #55B685; /* Couleur verte */
+    color: white;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 14px;
+    text-align: center;
+    transition: background-color 0.3s ease;
+    width: 90%; /* Prend toute la largeur disponible */
+}
+
+.custom-link:hover {
+    background-color: #449C6F; /* Couleur verte plus foncée au survol */
+}
+/*publication list*/
+.publications {
+    position: absolute;
+    right: 20px; /* Décale la liste des publications à droite du conteneur */
+    top: 0;
+    width: 250px;
+    background: #E6ECF5;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+.publications h3{
+    color: 55B685;
+}
+.publication-list {
+    list-style: none;
+    padding: 0;
+}
+.publication-list li {
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.15);
+    margin-bottom: 10px;
+    transition: transform 0.2s;
+}
+
+.publication-list li:hover {
+    transform: scale(1.05);
+}
+/*Footer*/
+.footer {
+    background-color: #D8E1F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    font-size: 14px;
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier la publication</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Fond de la page -->
+    <div class="background">
+        <img src="../../image/fond.png" alt="Fond de la page" class="background-image">
+    </div>
+
+    <!-- Contenu principal -->
+    <main class="edit-publication-container">
+        <!-- Titre de la page -->
+        <h1 class="edit-publication-title">Modifier les informations de la publication</h1>
+
+        <!-- Formulaire de modification -->
+        <form action="#" method="post" class="edit-form">
+            <!-- Champ : Titre de la publication -->
+            <div class="form-group">
+                <label for="title">Titre de la publication :</label>
+                <input type="text" id="title" name="title" value="Titre de la publication">
+            </div>
+
+            <!-- Champ : Nombre de pages -->
+            <div class="form-group">
+                <label for="pages">Nombre de pages :</label>
+                <input type="number" id="pages" name="pages" value="50">
+            </div>
+
+            <!-- Champ : Volume -->
+            <div class="form-group">
+                <label for="volume">Volume :</label>
+                <input type="text" id="volume" name="volume" value="12">
+            </div>
+
+            <!-- Champ : Lien -->
+            <div class="form-group">
+                <label for="link">Lien :</label>
+                <input type="url" id="link" name="link" value="https://exemple.com/publication">
+            </div>
+
+            <!-- Champ : Année -->
+            <div class="form-group">
+                <label for="year">Année :</label>
+                <input type="number" id="year" name="year" value="2023">
+            </div>
+
+            <!-- Champ : Co-auteurs -->
+            <div class="form-group">
+                <label for="co-authors">Co-auteurs :</label>
+                <input type="text" id="co-authors" name="co-authors" value="Auteur 1, Auteur 2">
+            </div>
+
+            <!-- Champ : Nombre de citations -->
+            <div class="form-group">
+                <label for="citations">Nombre de citations :</label>
+                <input type="number" id="citations" name="citations" value="120">
+            </div>
+
+            <!-- Champ : Éditeur -->
+            <div class="form-group">
+                <label for="publisher">Éditeur :</label>
+                <input type="text" id="publisher" name="publisher" value="Éditeur XYZ">
+            </div>
+
+            <!-- Champ : Numéro de parution -->
+            <div class="form-group">
+                <label for="issue">Numéro de parution :</label>
+                <input type="text" id="issue" name="issue" value="123">
+            </div>
+
+            <!-- Champ : Source -->
+            <div class="form-group">
+                <label for="source">Source :</label>
+                <input type="url" id="source" name="source" value="https://exemple.com/source">
+            </div>
+
+            <!-- Boutons -->
+            <div class="form-buttons">
+                <button type="button" class="cancel-button" onclick="window.location.href='../click_pub/index.html'">Annuler</button>
+                <button type="submit" class="save-button" >Enregistrer les modifications</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

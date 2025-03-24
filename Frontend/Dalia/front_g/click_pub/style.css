@@ -1,0 +1,199 @@
+/* Fond de la page */
+body {
+    background-color: #D8E1F0;
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+.background-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Conteneur principal */
+.publication-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    margin-left: 70px; 
+    margin-right: 70px; 
+}
+
+/* Titre de la publication */
+.publication-header {
+    display: flex;
+    align-items: center; /* Alignement vertical */
+    justify-content: space-between; /* Espacement entre les éléments */
+    gap: 40px; /* Espace entre le titre et les icônes/bouton */
+    margin-bottom: 20px;
+    padding: 0 20px; /* Ajouter un padding pour aligner avec les sections */
+}
+
+.publication-title {
+    color: #000;
+    font-size: 48px;
+    font-weight: 600;
+    margin-right: 10px;
+    margin-left: 30px;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.pdf-icon, .action-icon {
+    width: 29px; /* Même taille pour toutes les icônes */
+    height: 29px; /* Même taille pour toutes les icônes */
+    cursor: pointer;
+    transition: transform 0.3s ease; /* Animation au survol */
+}
+.pdf-icon:hover, .action-icon:hover{
+    transform: scale(1.5);
+    
+}
+
+.action-icons {
+    display: flex;
+    align-items: center; /* Alignement vertical */
+    gap: 15px; /* Espace entre les icônes et le bouton */
+}
+.action-icon {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+}
+
+
+/* Bouton "Modifier la publication" */
+.edit-button {
+    padding: 10px 20px;
+    background-color: #55B685; /* Couleur verte */
+    color: white;
+    border: none;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    height: 40px; /* Hauteur fixe pour aligner avec les icônes */
+    display: flex;
+    align-items: center; /* Alignement vertical du texte */
+}
+
+.edit-button:hover {
+    background-color: #449C6F; /* Couleur plus foncée au survol */
+}
+/* Sections */
+.sections {
+    display: flex;
+    gap: 20px;
+}
+
+.section-left {
+    flex: 1.5;
+    background: white;
+    padding: 30px;
+    padding-top: 40px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.1);
+}
+
+.section-right {
+    flex: 0.5;
+    background: white;
+    padding: 40px;
+    padding-top: 20px;
+    height:auto;
+    border-radius: 10px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.1);
+}
+.section-right:hover,.section-left:hover {
+    transform: scale(1.02);
+    transition: 0.3s ease-in-out;
+}
+
+/* Informations de la publication */
+.info-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    color: #717171;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: normal;
+}
+
+.info-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 10px;
+}
+
+.info-label {
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.info-value {
+    flex: 1;
+}
+.info-link {
+    color: #55B685; /* Couleur verte */
+    text-decoration: none; /* Supprime le soulignement par défaut */
+    font-weight: lighter; /* Texte en gras */
+    display: inline-flex; /* Pour aligner l'icône et le texte */
+    align-items: center; /* Alignement vertical */
+    gap: 5px; /* Espace entre l'icône et le texte */
+    transition: color 0.3s ease; /* Transition fluide pour le survol */
+}
+
+.info-link:hover {
+    color: #449C6F; /* Couleur plus foncée au survol */
+    text-decoration: underline; /* Soulignement au survol */
+}
+
+/* Ajout d'une icône à droite du lien */
+
+/* Titres des sections */
+.section-title {
+    color: #55B685;
+    font-size: 26px;
+    font-weight: 600;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    margin-bottom: 20px;
+}
+
+/* À propos de l'auteur */
+.author-info p {
+    margin-bottom: 10px;
+    color: #717171;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: normal;
+}
+
+/* À lire aussi */
+.related-publication p {
+    margin-bottom: 10px;
+    color: #717171;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: normal;
+}
+
+.related-publication a {
+    color: #55B685;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.related-publication a:hover {
+    text-decoration: underline;
+}

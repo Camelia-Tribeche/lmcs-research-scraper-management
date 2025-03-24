@@ -104,7 +104,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'bdd_lmcs',
         'USER': 'root',
-        'PASSWORD': 'team@20project2cp',
+        'PASSWORD': 'dmmysql135@',
         'HOST': 'localhost',
         'PORT': '3306',
     }

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Chercheur</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <script defer src="profil_chercheur.js"></script>
+    
+</head>
+
+    
+  
+<body>
+    <header class="header">
+        <div class="profile-info">
+            <img src="../../image/profile_default.png" alt="Photo de profil" class="profile-picture">
+            <div class="profile-text">
+                <p class="profile-name">Nom du Chercheur</p>
+                <p class="profile-email">email@exemple.com</p>
+            </div>
+        </div>
+        <div class="header-buttons">
+            <button id="openModal" class="button">
+                <img src="../../image/modifier.svg" alt="Icône Déconnexion" class="logout-icon">
+                Modifier Profil
+            </button>
+            <button class="button logout">
+                <img src="../../image/logout.svg" alt="Icône Déconnexion" class="logout-icon">
+                Déconnexion
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <div id="profileModal" class="modal">
+            
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                    <div class="scrollable-content">  <!-- Ajout d'un conteneur scrollable -->
+                        <h1>Informations Personnelles</h1>
+                        <div class="image-upload">
+                            <label for="profilePicture" class="image-label">
+                                <img id="imagePreview" src="../../image/profile_default.png" alt="Photo de profil" class="profile-img">
+                                <span class="upload-text">Cliquez pour choisir une image</span>
+                            </label>
+                            <input type="file" id="profilePicture" accept="image/*" style="display: none;">
+                        </div>
+                
+                        <div class="separator"></div> <!-- Trait de séparation -->
+                
+                        <section class="profile-container">
+                            
+                            <form id="profileForm" class="info">
+                                <div>
+                                    <label>Nom :</label>
+                                    <input type="text" id="lastName" value="Shaw">
+                                </div>
+                                <div>
+                                    <label>Prénom :</label>
+                                    <input type="text" id="firstName" value="Rahul">
+                                </div>
+                                <div>
+                                    <label>Email :</label>
+                                    <input type="email" id="email" value="rahul.shaw@example.com">
+                                </div>
+                                <div>
+                                    <label>Téléphone :</label>
+                                    <input type="text" id="phone" value="+1234567890">
+                                </div>
+                                <div>
+                                    <label>Diplôme :</label>
+                                    <input type="text" id="degree" value="Doctorat en Informatique">
+                                </div>
+                                <div>
+                                    <label>Établissement :</label>
+                                    <input type="text" id="university" value="Université XYZ">
+                                </div>
+                                <div>
+                                    <label>Qualité :</label>
+                                    <input type="text" id="quality" value="Chercheur Senior">
+                                </div>
+                                <div>
+                                    <label>Grade Recherche :</label>
+                                    <input type="text" id="grade" value="Directeur de Recherche">
+                                </div>
+                                <div>
+                                    <label>Statut :</label>
+                                    <select id="status">
+                                        <option>Actif</option>
+                                        <option>Inactif</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label>H-Index :</label>
+                                    <input type="number" id="hindex" value="20">
+                                </div>
+                                <div>
+                                    <label>Équipe de Recherche :</label>
+                                    <input type="text" id="team" value="IA et Big Data">
+                                </div>
+                                <button type="button" class="save-button" id="saveProfile" onclick="window.location.href='../modifier_info_chercheur/index.html'">Sauvegarder</button>
+                            </form>
+                        </section>
+                    </div> <!-- Fin du scrollable-content -->
+           </div>
+        </div>   
+        <section class="section1">
+            <div class="stat-block publications">
+                <p class="stat-number">68</p>
+                <p class="stat-label">Publications</p>
+            </div>
+            <div class="stat-block citations">
+                <p class="stat-number">1200</p>
+                <p class="stat-label">Citations</p>
+            </div>
+            <div class="stat-block hindex">
+                
+                <p class="stat-label">HIndex</p>
+                <p class="stat-number">20</p>
+            </div>
+        </section>
+
+
+        <section class="section section2">
+            <h2>Mes publications</h2>
+            <div class="publication-list" id="publicationList">
+                <div class="publication-item"> 
+                    <p class="publication-title">Titre de la publication 1</p> 
+                    <p class="publication-date">Dernière modif: 2024-03-10</p> 
+                    <a href="#" class="publication-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                    </a> 
+                </div>
+                <div class="publication-item"> 
+                    <p class="publication-title">Titre de la publication 2</p> 
+                    <p class="publication-date">Dernière modif: 2024-02-25</p> 
+                    <a href="#" class="publication-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                    </a> 
+                </div>
+                <div class="publication-item hidden"> 
+                    <p class="publication-title">Titre de la publication 3</p> 
+                    <p class="publication-date">Dernière modif: 2024-01-15</p> 
+                    <a href="#" class="publication-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                    </a> 
+                </div>
+                <div class="publication-item hidden"> 
+                    <p class="publication-title">Titre de la publication 4</p> 
+                    <p class="publication-date">Dernière modif: 2024-01-10</p> 
+                    <a href="#" class="publication-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                    </a> 
+                </div>
+                <div class="publication-item hidden"> 
+                    <p class="publication-title">Titre de la publication 5</p> 
+                    <p class="publication-date">Dernière modif: 2023-12-20</p> 
+                    <a href="#" class="publication-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+
+                    </a> 
+                </div>
+                <!-- Ajouter d'autres publications ici -->
+            </div>
+            <a href="#" class="voir-plus" id="toggleButton">
+                Voir plus
+                <img src="../../image/voirplus.svg" alt="Icône Voir Plus" class="toggle-icon">
+                
+           </a>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-left">
+            <a href="#" class="footer-link">
+                <img src="../../image/contact.svg" alt="Icône Contact" class="footer-icon">
+                Contact
+            </a>
+            <a href="#" class="footer-link">Mentions légales</a>
+        </div>
+        <div class="footer-right">
+            <p>2025 Profil LMCS. Tous droits réservés.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

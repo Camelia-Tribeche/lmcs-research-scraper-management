@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Chercheurs</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <script defer src="liste_chercheurs.js"></script>
+    
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <img src="../../image/logolmcs.png" alt="Logo LMCS" class="logo-lmcs">
+        </div>
+        <div class="profile-info">
+            <img src="../../image/profile_default.png" alt="Photo de profil" class="profile-picture">
+            <div class="profile-text">
+                <p class="profile-name">Nom du Chercheur</p>
+                <p class="profile-email">email@exemple.com</p>
+            </div>
+        </div>
+    </header>  
+    
+    <main>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Rechercher..." class="search-input">
+            <img src="../../image/search.svg" alt="Rechercher" class="search-icon" onclick="searchFunction()">
+        </div>
+        <section class="section section2">
+            <h2>Chercheurs</h2>
+            <div class="chercheur-list" id="chercheurList">
+                <div class="chercheur-item"> 
+                    <img src="../../image/profile_default.png" alt="Photo de profil" class="chercheur-picture">
+                    <p class="chercheur-name">Nom Prénom</p> 
+                    <p class="chercheur-email">email@exemple.com</p> 
+                    <a href="../info_chercheur/index.html" class="chercheur-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                    </a> 
+                </div>
+                <div class="chercheur-item"> 
+                    <img src="../../image/profile_default.png" alt="Photo de profil" class="chercheur-picture">
+                    <p class="chercheur-name">Nom Prénom</p> 
+                    <p class="chercheur-email">email@exemple.com</p> 
+                    <a href="../info_chercheur/index.html" class="chercheur-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                    </a> 
+                </div>
+                <div class="chercheur-item hidden"> 
+                    <img src="../../image/profile_default.png" alt="Photo de profil" class="chercheur-picture">
+                    <p class="chercheur-name">Nom Prénom</p> 
+                    <p class="chercheur-email">email@exemple.com</p> 
+                    <a href="../info_chercheur/index.html" class="chercheur-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                    </a> 
+                </div>
+                <!-- Ajouter d'autres chercheurs ici -->
+            </div>
+            
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="footer-left">
+            <a href="#" class="footer-link">
+                <img src="../../image/contact.svg" alt="Icône Contact" class="footer-icon">
+                Contact
+            </a>
+            <a href="#" class="footer-link">Mentions légales</a>
+        </div>
+        <div class="footer-right">
+            <p>2025 Profil LMCS. Tous droits réservés.</p>
+        </div>
+    </footer>
+</body>
