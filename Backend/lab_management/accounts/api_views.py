@@ -116,9 +116,9 @@ class ChercheurListView(generics.ListAPIView):
     
     # Add filter backends
     filter_backends = [
-    DjangoFilterBackend, 
-    filters.SearchFilter, 
-    filters.OrderingFilter
+        DjangoFilterBackend, 
+        filters.SearchFilter, 
+        filters.OrderingFilter
     ]
     
     # Define filterable fields
@@ -127,7 +127,8 @@ class ChercheurListView(generics.ListAPIView):
         'qualite', 
         'grade_recherche', 
         'hindex', 
-        'equipe'
+        'equipe',
+        'nom_complet'  # Add this line to explicitly allow filtering by name
     ]
     
     # Add search fields for more flexible searching
@@ -136,7 +137,8 @@ class ChercheurListView(generics.ListAPIView):
         'etablissement_origine', 
         'qualite', 
         'grade_recherche', 
-        'equipe'
+        'equipe',
+        '^nom_complet'  # Adds prefix matching
     ]
     
     # Allow ordering by various fields
@@ -145,7 +147,6 @@ class ChercheurListView(generics.ListAPIView):
         'etablissement_origine', 
         'hindex'
     ]
-
 class ChercheurCreateView(generics.CreateAPIView):
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
