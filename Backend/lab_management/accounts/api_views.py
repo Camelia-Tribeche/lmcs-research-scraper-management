@@ -5,6 +5,8 @@ from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.exceptions import ValidationError
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import generics, filters
 
 from django.contrib.auth import authenticate
 from django.db import transaction
@@ -111,6 +113,38 @@ class ChercheurListView(generics.ListAPIView):
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
     permission_classes = [AllowAny]
+    
+    # Add filter backends
+    filter_backends = [
+    DjangoFilterBackend, 
+    filters.SearchFilter, 
+    filters.OrderingFilter
+    ]
+    
+    # Define filterable fields
+    filterset_fields = [
+        'etablissement_origine', 
+        'qualite', 
+        'grade_recherche', 
+        'hindex', 
+        'equipe'
+    ]
+    
+    # Add search fields for more flexible searching
+    search_fields = [
+        'nom_complet', 
+        'etablissement_origine', 
+        'qualite', 
+        'grade_recherche', 
+        'equipe'
+    ]
+    
+    # Allow ordering by various fields
+    ordering_fields = [
+        'nom_complet', 
+        'etablissement_origine', 
+        'hindex'
+    ]
 
 class ChercheurCreateView(generics.CreateAPIView):
     queryset = Chercheur.objects.all()

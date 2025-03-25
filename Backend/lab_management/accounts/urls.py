@@ -2,6 +2,8 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from . import api_views
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import settings
 
 # Set up API router
 router = DefaultRouter()
@@ -37,3 +39,8 @@ urlpatterns = [
     # 🛠 API Endpoints
     path('api/', include(router.urls)),  # DRF ViewSets (Users, Researchers, Publications, etc.)
 ]
+REST_FRAMEWORK = {
+    'DEFAULT_FILTER_BACKENDS': [
+        'django_filters.rest_framework.DjangoFilterBackend',
+    ],
+}

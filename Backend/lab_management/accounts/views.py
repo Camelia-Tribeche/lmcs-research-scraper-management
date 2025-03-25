@@ -142,10 +142,51 @@ def user_delete(request, user_id):
 # Chercheur Management
 def chercheur_list(request):
     """
-    List all researchers - public view.
+    List all researchers with filtering options.
     """
+    # Start with all researchers
     chercheurs = Chercheur.objects.all()
-    return render(request, 'accounts/chercheur_list.html', {'chercheurs': chercheurs})
+    
+    # Filtering logic
+    etablissement = request.GET.get('etablissement')
+    qualite = request.GET.get('qualite')
+    grade = request.GET.get('grade')
+    hindex = request.GET.get('hindex')
+    equipe = request.GET.get('equipe')
+    
+    # Apply filters if provided
+    if etablissement:
+        chercheurs = chercheurs.filter(etablissement_origine__icontains=etablissement)
+    if qualite:
+        chercheurs = chercheurs.filter(qualite__icontains=qualite)
+    if grade:
+        chercheurs = chercheurs.filter(grade_recherche__icontains=grade)
+    if hindex:
+        chercheurs = chercheurs.filter(hindex__icontains=hindex)
+    if equipe:
+        chercheurs = chercheurs.filter(equipe__icontains=equipe)
+    
+    # Prepare filter choices for the template
+    filter_choices = {
+        'etablissements': Chercheur.objects.values_list('etablissement_origine', flat=True).distinct(),
+        'qualites': Chercheur.objects.values_list('qualite', flat=True).distinct(),
+        'grades': Chercheur.objects.values_list('grade_recherche', flat=True).distinct(),
+        'equipes': Chercheur.objects.values_list('equipe', flat=True).distinct(),
+    }
+    
+    context = {
+        'chercheurs': chercheurs,
+        'filter_choices': filter_choices,
+        'current_filters': {
+            'etablissement': etablissement,
+            'qualite': qualite,
+            'grade': grade,
+            'hindex': hindex,
+            'equipe': equipe,
+        }
+    }
+    
+    return render(request, 'accounts/chercheur_list.html', context)
 
 @login_required
 @role_required(['administrateur', 'directeur', 'assistant_niveau_1','assistant_niveau_2'])
