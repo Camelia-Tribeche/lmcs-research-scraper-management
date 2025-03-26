@@ -24,13 +24,7 @@ class IsAssistantNiveau1(permissions.BasePermission):
     def has_permission(self, request, view):
         return request.user.is_authenticated and request.user.role == 'assistant_niveau_1'
 
-class IsAssistantNiveau2(permissions.BasePermission):
-    """
-    Permission for Level 2 Assistant (edit privileges).
-    Can edit researcher profiles, manage publications, and trigger synchronization.
-    """
-    def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.role == 'assistant_niveau_2'
+
 
 class IsAnyAssistant(permissions.BasePermission):
     """
@@ -93,27 +87,55 @@ class CanSynchronizePublications(permissions.BasePermission):
                (request.user.role == 'assistant' and 
                 getattr(request.user, 'assistant_level', 1) == 2))
 
+
+class IsAssistantNiveau2(permissions.BasePermission):
+   
+     def has_permission(self, request, view):
+        # Ensure user is authenticated and has level 2 assistant role
+        is_assistant_level_2 = (
+            request.user.is_authenticated and 
+            request.user.role == 'assistant_niveau_2'
+        )
+        
+        # Comprehensive permissions for Level 2 Assistant
+        if not is_assistant_level_2:
+            return False
+        
+        # Allow all actions for safe methods (GET, HEAD, OPTIONS)
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        
+        # Write methods with granular control
+        write_actions = [
+            'create',    # Creating publications
+            'update',    # Updating researcher profiles and publications
+            'partial_update',  # Partial updates
+            'destroy',   # Deleting publications
+            'synchronize'  # Synchronizing publications
+        ]
+        
+        return view.action in write_actions or request.method not in ['GET', 'HEAD', 'OPTIONS']
+
+# Update CanModifyPublications to include more granular assistant level 2 permissions
 class CanModifyPublications(permissions.BasePermission):
     """
-    Permission to allow modification of publications.
-    Director, level 2 assistants, and researchers (their own) can modify.
+    Enhanced publication modification permissions.
+    Allows Level 2 Assistants more granular control over publications.
     """
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
             return False
             
-        return (request.user.role in ['directeur', 'chercheur'] or 
-               (request.user.role == 'assistant' and 
-                getattr(request.user, 'assistant_level', 1) == 2))
+        return (request.user.role in ['directeur', 'chercheur', 'assistant_niveau_2'])
                 
     def has_object_permission(self, request, view, obj):
+        # Allow read access to all
         if request.method in permissions.SAFE_METHODS:
             return True
             
         # Director and level 2 assistant can modify any publication
         if (request.user.role == 'directeur' or 
-           (request.user.role == 'assistant' and 
-            getattr(request.user, 'assistant_level', 1) == 2)):
+            request.user.role == 'assistant_niveau_2'):
             return True
             
         # Researchers can only modify their own publications
