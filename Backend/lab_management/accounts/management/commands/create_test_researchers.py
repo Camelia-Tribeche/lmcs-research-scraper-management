@@ -7,10 +7,10 @@ class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         # Create test researchers
         test_researchers = [
-            {"chercheur_id": "RES001", "nom_complet": "Alice Researcher", "qualite": "Chercheur", "statut": "Actif", "equipe": "Intelligence Artificielle"},
-            {"chercheur_id": "RES002", "nom_complet": "Bob Researcher", "qualite": "Enseignant-Chercheur", "statut": "Actif", "equipe": "Sécurité Informatique"},
-            {"chercheur_id": "RES003", "nom_complet": "Carol Researcher", "qualite": "Chercheur", "statut": "Actif", "equipe": "Data Science"},
-            {"chercheur_id": "RES004", "nom_complet": "David Researcher", "qualite": "Chercheur", "statut": "Inactif", "equipe": "Intelligence Artificielle"},
+            {"chercheur_id": "001", "nom_complet": "Alice Researcher", "qualite": "Chercheur", "statut": "Actif", "equipe": "Intelligence Artificielle"},
+            {"chercheur_id": "002", "nom_complet": "Bob Researcher", "qualite": "Enseignant-Chercheur", "statut": "Actif", "equipe": "Sécurité Informatique"},
+            {"chercheur_id": "003", "nom_complet": "Carol Researcher", "qualite": "Chercheur", "statut": "Actif", "equipe": "Data Science"},
+            {"chercheur_id": "004", "nom_complet": "David Researcher", "qualite": "Chercheur", "statut": "Inactif", "equipe": "Intelligence Artificielle"},
         ]
         
         for researcher_data in test_researchers:

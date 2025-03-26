@@ -1,3 +1,4 @@
+
 from django.core.management.base import BaseCommand
 from accounts.models import Utilisateur
 
@@ -8,6 +9,8 @@ class Command(BaseCommand):
         test_users = [
             {"email": "admin@example.com", "password": "adminpass", "role": "administrateur"},
             {"email": "chercheur@example.com", "password": "chercheurpass", "role": "chercheur"},
+            {"email": "assistant1@example.com", "password": "assistant1pass", "role": "assistant_niveau_1"},
+            {"email": "assistant2@example.com", "password": "assistant2pass", "role": "assistant_niveau_2"},
         ]
 
         for user_data in test_users:
@@ -19,5 +22,4 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS(f"User {user.email} created successfully"))
             else:
                 self.stdout.write(self.style.WARNING(f"User {user.email} already exists"))
-
 
