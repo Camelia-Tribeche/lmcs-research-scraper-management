@@ -83,7 +83,7 @@ class Pub_classement(models.Model):
     class Meta:
         db_table = 'pub_classement'
         unique_together = (('pub_id', 'class_id'),)
-        managed = False  # Tell Django not to manage the table schema
+        managed = True  #Tell Django not to manage the table schema , I CHANGEDIT TO TRUE 
 
 class CustomUserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):

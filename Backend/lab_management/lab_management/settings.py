@@ -50,6 +50,7 @@ INSTALLED_APPS = [
      'rest_framework_simplejwt',
     # Local apps
     'accounts',
+    'publications'
 ]
 
 # Add custom user model
@@ -107,9 +108,9 @@ WSGI_APPLICATION = 'lab_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'bdd_lmcs',
+        'NAME': 'project_db',
         'USER': 'root',
-        'PASSWORD': 'team@20project2cp',
+        'PASSWORD': 'plzwork',
         'HOST': 'localhost',
         'PORT': '3306',
     }

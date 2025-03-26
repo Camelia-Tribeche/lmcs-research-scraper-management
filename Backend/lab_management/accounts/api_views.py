@@ -325,6 +325,28 @@ class PublicationViewSet(viewsets.ModelViewSet):
     """
     queryset = Publication.objects.all()
     serializer_class = PublicationSerializer
+    # The queries logic 
+    def get_queryset(self):
+        queryset = Publication.objects.all()
+        titre = self.request.query_params.get('titre_publication')
+        annee = self.request.query_params.get('annee')
+        editeur = self.request.query_params.get('editeur')
+        chercheur_nom = self.request.query_params.get('chercheur_nom')
+        chercheur_id = self.request.query_params.get('chercheur_id')
+        
+        if titre:
+            queryset = queryset.filter(titre_publication__icontains=titre)
+        if annee:
+            queryset = queryset.filter(annee=annee)
+        if editeur:
+            queryset = queryset.filter(editeur__icontains=editeur)
+        if chercheur_id:
+            queryset = queryset.filter(chercheur_id__chercheur_id=chercheur_id)
+        if chercheur_nom:
+            queryset = queryset.filter(chercheur_id__nom_complet__icontains=chercheur_nom)
+            
+        return queryset
+    # end of queries logic 
     
     def get_permissions(self):
         """
