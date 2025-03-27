@@ -4,6 +4,8 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from . import api_views
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import settings
+from .views import statistics_labo
+from .views import chercheur_statistics
 
 # Set up API router
 router = DefaultRouter()
@@ -38,6 +40,11 @@ urlpatterns = [
 
     # 🛠 API Endpoints
     path('api/', include(router.urls)),  # DRF ViewSets (Users, Researchers, Publications, etc.)
+   
+    #Statistiques
+    path('statistiques/', statistics_labo, name='statistiques'),
+    path("chercheur/statistiques/", chercheur_statistics, name="chercheur-statistiques"),
+    
 ]
 REST_FRAMEWORK = {
     'DEFAULT_FILTER_BACKENDS': [

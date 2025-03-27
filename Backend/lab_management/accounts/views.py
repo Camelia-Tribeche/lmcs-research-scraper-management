@@ -273,3 +273,177 @@ def chercheur_delete(request, chercheur_id):
         return redirect('chercheur_list')
     
     return render(request, 'accounts/chercheur_confirm_delete.html', {'chercheur': chercheur})
+
+
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.db.models import Count,Min
+import json
+from .models import Chercheur, Publication, Conf_journal, Pub_classement,Utilisateur
+from datetime import datetime
+from django.contrib.auth.decorators import login_required
+from rest_framework_simplejwt.authentication import JWTAuthentication
+
+@csrf_exempt
+def statistics_labo(request):
+    # Authentification via JWT
+    jwt_auth = JWTAuthentication()
+    try:
+        user_auth = jwt_auth.authenticate(request)
+        if user_auth is None:
+            return JsonResponse({"error": "Authentification échouée : token manquant ou invalide."}, status=401)
+        user, _ = user_auth
+    except Exception as e:
+        return JsonResponse({"error": "Erreur d'authentification : token invalide ou expiré."}, status=401)
+
+    # Vérification des rôles autorisés
+    if user.role not in ['directeur', 'administrateur', 'assistant_niveau_1', 'assistant_niveau_2']:
+        return JsonResponse({"error": "Accès refusé : vous n'avez pas les autorisations nécessaires."}, status=403)
+
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            critere = data.get("critere")
+            date_debut = data.get("date_debut")
+            date_fin = data.get("date_fin")
+
+            if not critere:
+                return JsonResponse({"error": "Veuillez spécifier un critère d'analyse (ex: 'chercheur', 'publication')."}, status=400)
+
+            stats = {}
+
+            if critere == "chercheur":
+                stats["total_chercheurs"] = Chercheur.objects.count()
+                stats["actifs"] = Chercheur.objects.filter(statut="actif").count()
+                stats["inactifs"] = Chercheur.objects.filter(statut="inactif").count()
+                stats["par_qualite"] = list(Chercheur.objects.values("qualite").annotate(total=Count("chercheur_id")))
+                stats["par_grade"] = list(Chercheur.objects.values("grade_recherche").annotate(total=Count("chercheur_id")))
+                stats["top_hindex"] = list(Chercheur.objects.exclude(hindex=None).order_by("-hindex").values("nom_complet", "hindex")[:5])
+                stats["top_publications"] = list(Chercheur.objects.annotate(nb_pub=Count("publication")).order_by("-nb_pub").values("nom_complet", "nb_pub")[:5])
+
+            elif critere == "publication":
+                if not date_debut or not date_fin:
+                    return JsonResponse({"error": "Les champs 'date_debut' et 'date_fin' sont requis pour les publications."}, status=400)
+
+                try:
+                    format_date = "%Y"
+                    date_debut_obj = datetime.strptime(date_debut, format_date)
+                    date_fin_obj = datetime.strptime(date_fin, format_date)
+                    if date_debut_obj > date_fin_obj:
+                        return JsonResponse({"error": "La date de début doit précéder ou être égale à la date de fin."}, status=400)
+                except ValueError:
+                    return JsonResponse({"error": "Format de date invalide. Utilisez le format : 'AAAA' (ex : 2024)."}, status=400)
+
+                stats["total_publications"] = Publication.objects.filter(annee__range=[date_debut, date_fin]).count()
+                stats["par_annee"] = list(Publication.objects.filter(annee__range=[date_debut, date_fin]).values("annee").annotate(total=Count("publication_id")))
+                stats["par_editeur"] = list(Publication.objects.filter(annee__range=[date_debut, date_fin]).values("editeur").annotate(total=Count("publication_id")))
+                stats["classement"] = list(Pub_classement.objects.filter(pub_id__annee__range=[date_debut, date_fin]).values("classement").annotate(total=Count("pub_id")))
+                stats["par_type"] = list(Conf_journal.objects.filter(pub_id__annee__range=[date_debut, date_fin]).values("type").annotate(total=Count("pub_id")))
+
+            elif critere == "journal/conf":
+                stats["top_conf_journaux"] = list(Conf_journal.objects.values("nom").annotate(total=Count("pub_id")).order_by("-total")[:5])
+                stats["par_periodicite"] = list(Conf_journal.objects.values("periodicite").annotate(total=Count("pub_id")))
+                stats["internes"] = Conf_journal.objects.filter(lieu__in=["Algeria", "Algérie"]).count()
+                stats["externes"] = Conf_journal.objects.exclude(lieu__in=["Algeria", "Algérie"]).count()
+
+            elif critere == "utilisateur":
+                if not date_debut or not date_fin:
+                    return JsonResponse({"error": "Les dates sont requises pour les statistiques d'utilisateurs."}, status=400)
+
+                stats["total_utilisateurs"] = Utilisateur.objects.count()
+                stats["par_role"] = list(Utilisateur.objects.values("role").annotate(total=Count("utilisateur_id")))
+                stats["actifs"] = Utilisateur.objects.filter(is_active=True).count()
+                stats["inactifs"] = Utilisateur.objects.filter(is_active=False).count()
+                stats["top_connexions"] = list(Utilisateur.objects.order_by("-last_login").values("first_name","last_name", "last_login")[:5])
+                stats["ajoutés_entre_les_dates"] = Utilisateur.objects.filter(date_joined__year__gte=date_debut, date_joined__year__lte=date_fin).count()
+
+            else:
+                return JsonResponse({"error": f"Critère '{critere}' non reconnu."}, status=400)
+
+            return JsonResponse(stats, safe=False, status=200)
+
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Erreur de format : le corps de la requête doit être en JSON valide."}, status=400)
+
+    return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)
+
+@csrf_exempt
+def chercheur_statistics(request):
+    # Authentification
+    jwt_auth = JWTAuthentication()
+    try:
+        user_auth = jwt_auth.authenticate(request)
+        if user_auth is None:
+            return JsonResponse({"error": "Authentification échouée : token manquant ou invalide."}, status=401)
+        user, _ = user_auth
+    except Exception:
+        return JsonResponse({"error": "Erreur d'authentification : token invalide ou expiré."}, status=401)
+
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            chercheur_id = data.get("chercheur_id")
+
+            if not chercheur_id:
+                return JsonResponse({"error": "L'ID du chercheur est requis."}, status=400)
+
+            # Vérifier si le chercheur existe
+            chercheur = Chercheur.objects.filter(chercheur_id=chercheur_id).first()
+            if not chercheur:
+                return JsonResponse({"error": "Chercheur introuvable."}, status=404)
+
+            # Vérifier les permissions
+            roles_autorises = ['directeur', 'administrateur', 'assistant_niveau_1', 'assistant_niveau_2']
+
+            if user.role not in roles_autorises and not (user.role == 'chercheur' and user.chercheur_id == chercheur.chercheur_id):
+               return JsonResponse({"error": "Accès refusé : vous n'êtes pas autorisé à consulter ces statistiques."}, status=403)
+
+            stats = {}
+            # Nombre total de publications
+            stats["total_publications"] = Publication.objects.filter(chercheur_id=chercheur_id).count()
+
+            # Nombre de publications par année
+            stats["publications_par_annee"] = list(
+                Publication.objects.filter(chercheur_id=chercheur_id)
+                .values("annee")
+                .annotate(total=Count("publication_id"))
+            )
+
+            # Nombre de publications en conférence vs journal
+            stats["publications_par_type"] = list(
+                Conf_journal.objects.filter(pub_id__chercheur_id=chercheur_id)
+                .values("type")
+                .annotate(total=Count("pub_id"))
+            )
+
+            # H-index du chercheur
+            stats["hindex"] = chercheur.hindex
+
+            # Première année de publication
+            premiere_annee = Publication.objects.filter(chercheur_id=chercheur, annee__isnull=False).aggregate(
+                Min("annee")
+            )["annee__min"]
+            stats["premiere_annee"] = premiere_annee if premiere_annee is not None else "non disponible"
+
+            # Dernière année de publication
+            annees_valides = Publication.objects.filter(chercheur_id=chercheur).exclude(annee__isnull=True).exclude(annee="non disponible").values_list("annee", flat=True)
+            annees_valides = [int(a) for a in annees_valides if str(a).isdigit()]
+            derniere_annee = max(annees_valides) if annees_valides else "non disponible"
+            stats["derniere_annee"] = derniere_annee
+
+            # Nombre de publications sur les 5 dernières années
+            annee_actuelle = datetime.now().year
+            stats["publications_5_dernieres_annees"] = Publication.objects.filter(
+                chercheur_id=chercheur_id,
+                annee__gte=annee_actuelle - 5
+            ).count()
+
+            return JsonResponse(stats, safe=False, status=200)
+
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Données JSON invalides."}, status=400)
+    else:
+        return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)
+
+
+
