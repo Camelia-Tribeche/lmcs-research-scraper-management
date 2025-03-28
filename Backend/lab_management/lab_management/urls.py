@@ -11,4 +11,5 @@ urlpatterns = [
     
     # Custom Token Authentication
     path('api/token-auth/', CustomAuthToken.as_view(), name='api_token_auth'),
+    
 ]
