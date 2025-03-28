@@ -116,18 +116,17 @@ class IsAssistantNiveau2(permissions.BasePermission):
         
         return view.action in write_actions or request.method not in ['GET', 'HEAD', 'OPTIONS']
 
-# Update CanModifyPublications to include more granular assistant level 2 permissions
+
 class CanModifyPublications(permissions.BasePermission):
-   
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
             return False
         
-        # Prevent researchers from creating publications
+        # Prevent unauthorized users from creating publications
         if request.method == 'POST':
             return request.user.role in ['directeur', 'assistant_niveau_2']
         
-        return request.user.role in ['directeur', 'chercheur', 'assistant_niveau_2']
+        return True
                 
     def has_object_permission(self, request, view, obj):
         # Allow read access to all
@@ -139,8 +138,14 @@ class CanModifyPublications(permissions.BasePermission):
             request.user.role == 'assistant_niveau_2'):
             return True
         
-        # Researchers can only modify their own publications
-        if request.user.role == 'chercheur' and hasattr(request.user, 'chercheur'):
-            return obj.chercheur_id == request.user.chercheur
+        # Researchers can modify their own publications
+        if request.user.role == 'chercheur':
+            # More robust check for chercheur_id
+            try:
+                # Use chercheur_id foreign key comparison
+                return (obj.chercheur_id_id == request.user.chercheur_id.chercheur_id)
+            except Exception as e:
+                print(f"Permission check error: {e}")
+                return False
         
         return False
