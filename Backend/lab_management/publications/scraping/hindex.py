@@ -9,6 +9,15 @@ from webdriver_manager.chrome import ChromeDriverManager
 import time
 
 def get_h_index(full_name):
+    """
+    Function to fetch h-index for a researcher from Scopus
+    
+    Args:
+        full_name (str): The full name of the researcher
+        
+    Returns:
+        str: H-index value or "non_disponible" if not found
+    """
     parts = full_name.split(" ", 1)
     first_name = parts[0]
     last_name = parts[1] if len(parts) > 1 else ""
@@ -76,15 +85,49 @@ def get_h_index(full_name):
     driver.quit()
     return h_index
 
-# ✅ Load Excel file
-file_path = "publications_fusionnées.xlsx"
-df = pd.read_excel(file_path, sheet_name="chercheur")
+def process_h_index_data(file_path, output_path=None):
+    """
+    Process researcher data and fetch h-index for each researcher.
+    
+    Args:
+        file_path (str): Path to the input Excel file
+        output_path (str, optional): Path for the output file. If None, will use input file path
+        
+    Returns:
+        str: Path to the saved file
+    """
+    # Use provided output path or default to input path
+    if output_path is None:
+        output_path = file_path
+    
+    # Load Excel file
+    df = pd.read_excel(file_path, sheet_name="chercheur")
+    
+    # Fetch H-index for each researcher
+    df["hindex"] = df["nom_complet"].apply(get_h_index)
+    
+    # Save back to Excel
+    with pd.ExcelWriter(output_path, engine="openpyxl", mode="a", if_sheet_exists="replace") as writer:
+        df.to_excel(writer, sheet_name="chercheur", index=False)
+    
+    print(f"\n✅✅ H-index data updated in Excel file: {output_path}")
+    return output_path
 
-# ✅ Fetch H-index for each researcher
-df["hindex"] = df["nom_complet"].apply(get_h_index)
+# Function to be called from the API endpoint
+def run_hindex_process(file_path, output_path=None):
+    """
+    Entry point for the API to call
+    
+    Args:
+        file_path (str): Path to the input Excel file
+        output_path (str, optional): Path for the output file
+        
+    Returns:
+        str: Path to the output file
+    """
+    return process_h_index_data(file_path, output_path)
 
-# ✅ Save it back
-with pd.ExcelWriter(file_path, engine="openpyxl", mode="a", if_sheet_exists="replace") as writer:
-    df.to_excel(writer, sheet_name="chercheur", index=False)
-
-print("\n✅✅ H-index data updated in Excel.")
+# This is only executed when the script is run directly, not when imported
+if __name__ == "__main__":
+    # For testing/development only
+    process_h_index_data("publications_fusionnées.xlsx")

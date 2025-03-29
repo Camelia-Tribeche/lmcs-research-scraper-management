@@ -130,7 +130,17 @@ def get_core_data(conf_name, pub_id):
     driver.quit()
     return None
 
-def process_publications(file_path):
+def process_publications(file_path, output_path=None):
+    """
+    Process publications data from the Excel file.
+    
+    Args:
+        file_path (str): Path to the input Excel file
+        output_path (str, optional): Path for the output file. If None, will use input filename with '_updated' suffix
+    
+    Returns:
+        str: Path to the saved output file
+    """
     print("🚀 Processing started...")
     book = pd.ExcelFile(file_path)
     df_conf_journal = book.parse("conf_journal")
@@ -162,10 +172,12 @@ def process_publications(file_path):
             else:
                  print(f"⚠️ class_id {data[0]} already exists in classement, skipping.")
             
-
-    # 🔥 This is the only part I made safe:
-    output_file = file_path.replace('.xlsx', '_updated.xlsx')
-    with pd.ExcelWriter(output_file, engine='openpyxl', mode='w') as writer:
+    # Set default output path if not provided
+    if output_path is None:
+        output_path = file_path.replace('.xlsx', '_updated.xlsx')
+    
+    # 🔥 Save to output file
+    with pd.ExcelWriter(output_path, engine='openpyxl', mode='w') as writer:
         for sheet in book.sheet_names:
             if sheet == "conf_journal":
                 df_conf_journal.to_excel(writer, sheet_name=sheet, index=False)
@@ -176,7 +188,24 @@ def process_publications(file_path):
             else:
                 book.parse(sheet).to_excel(writer, sheet_name=sheet, index=False)
 
-    print(f"✅ File saved as: {output_file}")
+    print(f"✅ File saved as: {output_path}")
+    return output_path
 
+# This function can be called from the API endpoint
+def run_classement_process(file_path, output_path=None):
+    """
+    Entry point for the API to call
+    
+    Args:
+        file_path (str): Path to the input Excel file
+        output_path (str, optional): Path for the output file
+        
+    Returns:
+        str: Path to the output file
+    """
+    return process_publications(file_path, output_path)
+
+# This is only executed when the script is run directly, not when imported
 if __name__ == "__main__":
+    # For testing/development only
     process_publications("publications_fusionnées.xlsx")

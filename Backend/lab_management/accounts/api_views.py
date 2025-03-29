@@ -364,20 +364,6 @@ class PublicationViewSet(viewsets.ModelViewSet):
         """Custom create to handle related objects"""
         serializer.save()
         
-    @action(detail=False, methods=['post'], permission_classes=[IsAuthenticated & CanSynchronizePublications])
-    def synchronize(self, request):
-        """Endpoint to trigger publication synchronization"""
-        # Get specific researcher ID if provided
-        chercheur_id = request.data.get('chercheur_id')
-        
-        # Logic for synchronization would go here
-        if chercheur_id:
-            message = f"Synchronisation des publications démarrée pour le chercheur {chercheur_id}."
-        else:
-            message = "Synchronisation globale des publications démarrée."
-        
-        return Response({"message": message, "status": "started"})
-
 class ConfJournalViewSet(viewsets.ModelViewSet):
     """
     API endpoint for managing conferences and journals.

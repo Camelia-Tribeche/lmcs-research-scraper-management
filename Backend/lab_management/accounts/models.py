@@ -50,7 +50,7 @@ class Conf_journal(models.Model):
     nom = models.CharField(max_length=500)
     type = models.CharField(max_length=100, blank=True, null=True)
     thematique = models.CharField(max_length=255, blank=True, null=True)
-    scope = models.CharField(max_length=255, blank=True, null=True)
+    scope = models.TextField(blank=True, null=True)
     lieu = models.CharField(max_length=255, blank=True, null=True)
     periode = models.CharField(max_length=255, blank=True, null=True)
     periodicite = models.CharField(max_length=100, blank=True, null=True)

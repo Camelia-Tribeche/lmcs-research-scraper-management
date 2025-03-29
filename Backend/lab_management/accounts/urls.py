@@ -4,6 +4,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from . import api_views
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import settings
+from publications.api_views import PublicationSyncView  # Import the updated sync view
 
 # Set up API router
 router = DefaultRouter()
@@ -34,7 +35,7 @@ urlpatterns = [
     path('api/chercheurs/<str:chercheur_id>/delete/', api_views.ChercheurDeleteView.as_view(), name='chercheur_delete'),
     
     # 🔄 Publication Synchronization
-    path('api/publications/synchronize/', api_views.PublicationViewSet.as_view({'post': 'synchronize'}), name='synchronize_publications'),
+    path('api/publications/synchronize/', PublicationSyncView.as_view(), name='synchronize_publications'),
 
     # 🛠 API Endpoints
     path('api/', include(router.urls)),  # DRF ViewSets (Users, Researchers, Publications, etc.)
@@ -42,5 +43,8 @@ urlpatterns = [
 REST_FRAMEWORK = {
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
+        'DEFAULT_AUTHENTICATION_CLASSES',
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
+
 }
