@@ -1,0 +1,67 @@
+{
+    "chercheurs": {
+        "total": {
+            "actifs": 180,
+            "inactifs": 70
+        },
+        "categories": [
+            { "name": "Enseignant-Chercheur", "value": 100 },
+            { "name": "Doctorant", "value": 80 },
+            { "name": "Autres", "value": 70 }
+        ],
+        "gradeDistribution": [
+            { "name": "Attaché de recherche", "value": 50 },
+            { "name": "Chargé de recherche", "value": 100 },
+            { "name": "Directeur de recherche", "value": 100 }
+        ],
+        "topChercheurs": {
+            "mostPublications": [
+                { "name": "Dr. Alice Dupont", "publications": 50 },
+                { "name": "Prof. Jean Martin", "publications": 45 },
+                { "name": "Dr. Sarah Bernard", "publications": 40 },
+                { "name": "Dr. Karim Bensalem", "publications": 38 },
+                { "name": "Prof. Emma Laurent", "publications": 35 }
+            ],
+            "highestHIndex": [
+                { "name": "Prof. Jean Martin", "hIndex": 25 },
+                { "name": "Dr. Alice Dupont", "hIndex": 24 },
+                { "name": "Dr. Sarah Bernard", "hIndex": 23 },
+                { "name": "Dr. Karim Bensalem", "hIndex": 22 },
+                { "name": "Prof. Emma Laurent", "hIndex": 21 }
+            ]
+        }
+    },
+    "publications": {
+        "total": 1200,
+        "yearlyData": [
+            { "year": 2018, "count": 200 },
+            { "year": 2019, "count": 250 },
+            { "year": 2020, "count": 270 },
+            { "year": 2021, "count": 300 },
+            { "year": 2022, "count": 280 }
+        ],
+        "categories": [
+            { "name": "Conférences", "value": 700 },
+            { "name": "Journaux", "value": 400 },
+            { "name": "Autres", "value": 100 }
+        ],
+        "classement": [
+            { "rank": "A", "count": 500 },
+            { "rank": "B", "count": 400 },
+            { "rank": "C", "count": 300 }
+        ]
+    },
+    "conferences_journals": {
+        "topPublications": [
+            { "name": "ICML", "count": 100 },
+            { "name": "CVPR", "count": 90 },
+            { "name": "NeurIPS", "count": 85 },
+            { "name": "AAAI", "count": 80 },
+            { "name": "ECCV", "count": 75 }
+        ],
+        "periodicity": [
+            { "type": "Annuelle", "count": 200 },
+            { "type": "Biannuelle", "count": 100 }
+        ]
+    }
+}

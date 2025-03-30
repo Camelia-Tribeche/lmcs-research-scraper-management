@@ -27,6 +27,7 @@ SECRET_KEY = 'django-insecure-&bvpu+b(7g77mdx_-)h2q5au0ceo6fup$)uzdn0d#=(tmc+zh$
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+
 ALLOWED_HOSTS = []
 
 
@@ -42,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_filters',
     'rest_framework',
+    'corsheaders',
     
     # Third-party apps
   
@@ -73,6 +75,7 @@ REST_FRAMEWORK = {
 
 
 MIDDLEWARE = [
+     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -108,9 +111,9 @@ WSGI_APPLICATION = 'lab_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'lmcs_bdd',
+        'NAME': 'my-LMCS-bdd',
         'USER': 'root',
-        'PASSWORD': 'sirine.123@',
+        'PASSWORD': '#Prj2cp-20s@',
         'HOST': 'localhost',
         'PORT': '3306',
     }
@@ -187,3 +190,21 @@ LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
 
+CORS_ALLOW_ALL_ORIGINS = True  # À utiliser seulement en développement !
+
+
+
+#ajoute par asma 
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_FILTER_BACKENDS': [
+        'django_filters.rest_framework.DjangoFilterBackend',
+    ],
+    'EXCEPTION_HANDLER': 'rest_framework.views.exception_handler',  # Affiche les erreurs détaillées
+}

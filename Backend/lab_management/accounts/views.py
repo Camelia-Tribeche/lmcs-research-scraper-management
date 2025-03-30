@@ -8,6 +8,9 @@ from .forms import UserRegistrationForm, UserUpdateForm, ChercheurForm
 from .decorators import role_required
 from django.contrib import messages
 import logging
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import api_view, authentication_classes, permission_classes
 
 logger = logging.getLogger(__name__)
 
@@ -276,30 +279,21 @@ def chercheur_delete(request, chercheur_id):
 
 
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
+#from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Count,Min
 import json
 from .models import Chercheur, Publication, Conf_journal, Pub_classement,Utilisateur
 from datetime import datetime
-from django.contrib.auth.decorators import login_required
+#from django.contrib.auth.decorators import login_required
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
-@csrf_exempt
+
+@api_view(['POST'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated])
+
 def statistics_labo(request):
-    # Authentification via JWT
-    jwt_auth = JWTAuthentication()
-    try:
-        user_auth = jwt_auth.authenticate(request)
-        if user_auth is None:
-            return JsonResponse({"error": "Authentification échouée : token manquant ou invalide."}, status=401)
-        user, _ = user_auth
-    except Exception as e:
-        return JsonResponse({"error": "Erreur d'authentification : token invalide ou expiré."}, status=401)
-
-    # Vérification des rôles autorisés
-    if user.role not in ['directeur', 'administrateur', 'assistant_niveau_1', 'assistant_niveau_2']:
-        return JsonResponse({"error": "Accès refusé : vous n'avez pas les autorisations nécessaires."}, status=403)
-
+   #j'ai supprimi un code ici 
     if request.method == "POST":
         try:
             data = json.loads(request.body)
@@ -367,7 +361,7 @@ def statistics_labo(request):
 
     return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)
 
-@csrf_exempt
+#j'ai enleve un decorateur ici (asma)
 def chercheur_statistics(request):
     # Authentification
     jwt_auth = JWTAuthentication()

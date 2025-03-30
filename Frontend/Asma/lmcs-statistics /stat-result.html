@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMCS - Résultats Statistiques</title>
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="../lmcs-statistics /assets/css/result.css">
+    <!-- Poppins Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="../lmcs-statistics /assets/images/logo-no-bg copy.png" alt="LMCS Logo">
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                
+                <a href="#" class="nav-item">
+                    <i data-lucide="file-text"></i>
+                    <span>publications</span>
+                </a>
+                
+                <a href="#" class="nav-item">
+                    <i data-lucide="user"></i>
+                    <span>profile</span>
+                </a>
+                
+                <a href="#" class="nav-item active">
+                    <i data-lucide="bar-chart-2"></i>
+                    <span>statistiques</span>
+                </a>
+                
+                <a href="#" class="nav-item">
+                    <i data-lucide="clipboard-list"></i>
+                    <span>Rapports</span>
+                </a>
+                
+                <div class="nav-bottom">
+                    <a href="#" class="nav-item">
+                        <i data-lucide="settings"></i>
+                        <span>parametres</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>deconnexion</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="notification">
+                    <i data-lucide="bell"></i>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar">
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="user-info">
+                        <h4>Rahul Shaw</h4>
+                        <p>rahulshaw@gmail.com</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Statistics Results -->
+            <section class="statistics-section">
+                <div class="results-header">
+                    <h1 class="results-title">critère 1 : <span id="criterion1-value">Chercheur</span> , critère 2 : <span id="criterion2-value">Grade-enseignement</span></h1>
+                    <h2 class="results-subtitle">Statistiques filtrées</h2>
+                    <button id="backToForm" class="btn-back">
+                        <i data-lucide="arrow-left"></i>
+                        <span>Retour</span>
+                    </button>
+                </div>
+                
+                <div class="results-grid">
+                    <!-- Left Column -->
+                    <div class="results-column">
+                        <!-- Numerical Stats -->
+                        <div class="results-card">
+                            <h3 class="card-title">Numériques :</h3>
+                            <div class="numerical-stats" id="numerical-stats">
+                                <!-- Data will be dynamically inserted here -->
+                                <div id="numerical-loading" class="empty-state">
+                                    <div class="loading-indicator"></div>
+                                    <div>Chargement des données...</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Distribution Chart -->
+                        <div class="results-card">
+                            <h3 class="card-title">Distribution des chercheurs par qualité :</h3>
+                            <div class="chart-container" id="quality-chart-container">
+                                <canvas id="qualityDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column -->
+                    <div class="results-column">
+                        <!-- Total Count -->
+                        <div class="results-card total-count">
+                            <div class="count-content">
+                                <div class="count-number" id="total-count">50</div>
+                                <div class="count-label">Chercheurs</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Grade Chart -->
+                        <div class="results-card">
+                            <h3 class="card-title">Graphiques :</h3>
+                            <h4 class="chart-subtitle">Grade-enseignement des chercheurs</h4>
+                            <div class="chart-container" id="grade-chart-container">
+                                <canvas id="gradeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="../lmcs-statistics /assets/js/result.js"></script>
+</body>
+</html>
+
+

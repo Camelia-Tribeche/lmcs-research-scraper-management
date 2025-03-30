@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistiques du Laboratoire</title>
+</head>
+<body>
+    <h1>Statistiques du Laboratoire</h1>
+
+    <div>
+        <h2>Statistiques des Chercheurs</h2>
+        <button onclick="fetchChercheurStats()">Afficher les statistiques des chercheurs</button>
+        <div id="total-chercheurs"></div>
+        <div id="chercheurs-actifs"></div>
+        <div id="chercheurs-inactifs"></div>
+        <h3>Par Qualité</h3>
+        <ul id="chercheurs-par-qualite"></ul>
+        <h3>Par Grade</h3>
+        <ul id="chercheurs-par-grade"></ul>
+        <h3>Top H-Index</h3>
+        <ol id="top-hindex"></ol>
+        <h3>Top Publications (par chercheur)</h3>
+        <ol id="top-publications"></ol>
+    </div>
+
+    <hr>
+
+    <div>
+        <h2>Statistiques des Publications</h2>
+        <label for="publication-debut">Année de début:</label>
+        <input type="number" id="publication-debut" value="2020">
+        <label for="publication-fin">Année de fin:</label>
+        <input type="number" id="publication-fin" value="2024">
+        <button onclick="fetchPublicationStats()">Afficher les statistiques des publications</button>
+        <div id="total-publications"></div>
+        <h3>Par Année</h3>
+        <ul id="publications-par-annee"></ul>
+        <h3>Par Éditeur</h3>
+        <ul id="publications-par-editeur"></ul>
+        <h3>Par Classement</h3>
+        <ul id="publications-par-classement"></ul>
+        <h3>Par Type (Conférence/Journal)</h3>
+        <ul id="publications-par-type"></ul>
+    </div>
+
+    <hr>
+
+    <div>
+        <h2>Statistiques des Journaux/Conférences</h2>
+        <button onclick="fetchJournalConfStats()">Afficher les statistiques des journaux/conférences</button>
+        <h3>Top Journaux/Conférences (par nombre de publications)</h3>
+        <ol id="top-conf-journaux"></ol>
+        <h3>Par Périodicité</h3>
+        <ul id="par-periodicite"></ul>
+        <div id="internes"></div>
+        <div id="externes"></div>
+    </div>
+
+    <hr>
+
+    <div>
+        <h2>Statistiques des Utilisateurs</h2>
+        <label for="utilisateur-debut">Année de début:</label>
+        <input type="number" id="utilisateur-debut" value="2023">
+        <label for="utilisateur-fin">Année de fin:</label>
+        <input type="number" id="utilisateur-fin" value="2025">
+        <button onclick="fetchUtilisateurStats()">Afficher les statistiques des utilisateurs</button>
+        <div id="total-utilisateurs"></div>
+        <h3>Par Rôle</h3>
+        <ul id="utilisateurs-par-role"></ul>
+        <div id="utilisateurs-actifs"></div>
+        <div id="utilisateurs-inactifs"></div>
+        <h3>Top Dernières Connexions</h3>
+        <ol id="top-connexions"></ol>
+        <div id="utilisateurs-ajoutés"></div>
+    </div>
+
+    <script src="fetch.js"></script>
+</body>
+</html>

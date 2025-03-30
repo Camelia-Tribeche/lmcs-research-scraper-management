@@ -1,0 +1,206 @@
+/* 
+   LMCS Research Platform - Statistics Page Styles
+   Primary color: #233C9B
+   Font: Poppins
+*/
+
+/* ===== CSS Variables ===== */
+:root {
+    --primary-blue: #233c9b;
+    --sidebar-bg: #233c9b;
+    --sidebar-text: #c0c2c9;
+    --sidebar-active: #ffffff;
+    --sidebar-active-bg: rgba(255, 255, 255, 0.1);
+    --white: #ffffff;
+    --black: #000000;
+    --gray: #c0c2c9;
+    --light-gray: #f5f7fa;
+    --border-gray: #e5e7eb;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --border-radius: 24px;
+    --input-radius: 24px;
+    --button-radius: 24px;
+  }
+  
+  /* ===== Base Styles ===== */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+  }
+  
+  body {
+    line-height: 1.6;
+    color: var(--black);
+    background-color: #D7DEF0;
+    min-height: 100vh;
+  }
+  
+  .app-container {
+    display: flex;
+    min-height: 100vh;
+  }
+  
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+  
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  /* ===== Sidebar Styles ===== */
+  .sidebar {
+    width: 240px;
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    padding: 2rem 1rem;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    z-index: 10;
+    border-top-right-radius: 24px;
+    border-bottom-right-radius: 24px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15)
+    
+  }
+  
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start; /* Align to the left */
+    margin-bottom: 3rem;
+  }
+  
+  .logo img {
+    height: 40px;
+    width: auto;
+    transform: scale(2.5);
+    transform-origin: center;
+  }
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100% - 80px);
+  }
+  
+  .nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  
+  .nav-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    color: var(--sidebar-text);
+    font-size: 16px;
+    font-weight: 500;
+  }
+  
+  .nav-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  
+  }
+  
+  .nav-item.active {
+    background-color: var(--sidebar-active-bg);
+    color: #55B685;
+    font-weight: 500;
+  }
+  
+  .nav-item i {
+    width: 24px;
+    height: 24px;
+  }
+  
+  /* ===== Main Content Styles ===== */
+  .main-content {
+    flex: 1;
+    margin-left: 240px;
+    background-color: var(--light-gray);
+    min-height: 100vh;
+  }
+  
+  /* ===== Header Styles ===== */
+  .header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: var(--white);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    gap: 2rem;
+  }
+  
+  .notification {
+    position: relative;
+    cursor: pointer;
+  }
+  
+  .notification i {
+    color: var(--primary-blue);
+    width: 24px;
+    height: 24px;
+  }
+  
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  
+  .avatar {
+    width: 40px;
+    height: 40px;
+    background-color: #e2e8f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  
+  .status-indicator {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: #10b981;
+    border-radius: 50%;
+    border: 2px solid var(--white);
+    top: 0;
+    right: 0;
+  }
+  
+  .user-info h4 {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--black);
+    margin: 0;
+  }
+  
+  .user-info p {
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin: 0;
+  }
+  

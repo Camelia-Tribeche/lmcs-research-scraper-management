@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMCS - Statistiques</title>
+    <link rel="stylesheet" href="../lmcs-statistics /assets/css/select.css">
+    <!-- Poppins Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="../lmcs-statistics /assets/images/logo-no-bg copy.png" alt="LMCS Logo">
+            </div>
+            
+            <nav class="nav-menu">
+                
+                
+                <div class="nav-group">
+                    <a href="#" class="nav-item">
+                        <i data-lucide="file-text"></i>
+                        <span>publications</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item">
+                        <i data-lucide="user"></i>
+                        <span>profile</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item active">
+                        <i data-lucide="bar-chart-2"></i>
+                        <span>statistiques</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item">
+                        <i data-lucide="clipboard-list"></i>
+                        <span>Rapports</span>
+                    </a>
+                </div>
+                
+                <div class="nav-bottom">
+                    <a href="#" class="nav-item">
+                        <i data-lucide="settings"></i>
+                        <span>parametres</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>deconnexion</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="notification">
+                    <i data-lucide="bell"></i>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar">
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="user-info">
+                        <h4>Rahul Shaw</h4>
+                        <p>rahulshaw@gmail.com</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Statistics Form -->
+            <section id="statistics-form" class="statistics-section">
+                <div class="statistics-card">
+                    <h1 class="section-title">Statistiques</h1>
+                    
+                    <div class="form-content">
+                        <div class="form-fields">
+                            <div class="form-group">
+                                <label for="criterion1">Critère 01 :</label>
+                                <div class="custom-select">
+                                    <select id="criterion1" name="criterion1">
+                                        <option value="" disabled selected>Critère 01</option>
+                                        <option value="chercheur">Chercheurs</option>
+                                        <option value="publication">Publications</option>
+                                        <option value="journal/conf">Journaux et Conférences</option>
+                                       
+                                    </select>
+                                    <div class="select-arrow">
+                                        <i data-lucide="chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="criterion2">Critère 02 :</label>
+                                <div class="custom-select">
+                                    <select id="criterion2" name="criterion2" disabled>
+                                        <option value="" disabled selected>Critère 02</option>
+                                    </select>
+                                    <div class="select-arrow">
+                                        <i data-lucide="chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="startDate">date de début</label>
+                                <input type="text" id="startDate" name="startDate" placeholder="jj/mm/aaaa">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="endDate">date de fin</label>
+                                <input type="text" id="endDate" name="endDate" placeholder="jj/mm/aaaa">
+                            </div>
+                        </div>
+                        
+                        <div class="form-illustration">
+                            <img src="../lmcs-statistics /assets/images/Data extraction-amico.svg" alt="Statistics Illustration">
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button id="submitBtn" class="btn-primary">Valider</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../lmcs-statistics /assets/js/select.js"></script>
+</body>
+</html>
+
+
