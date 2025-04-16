@@ -7,6 +7,45 @@ from django.db import transaction
 from accounts.models import Chercheur, Publication, Conf_journal, Classement, Pub_classement
 
 logger = logging.getLogger(__name__)
+# Helper functions for conditional updates
+
+def should_update_field(current_value, new_value):
+    """
+    Returns True if we should update the field:
+      - Only update if new_value is not "non_disponible".
+    """
+    return new_value != "non_disponible"
+
+def conditional_update(instance, new_data):
+    """
+    For a given model instance and a dictionary of field:new_value pairs,
+    update each field only if new_value is not "non_disponible".
+    Returns True if any field was updated.
+    """
+    update_required = False
+    for field, new_value in new_data.items():
+        # Only update if new_value passes our condition
+        if should_update_field(getattr(instance, field), new_value):
+            setattr(instance, field, new_value)
+            update_required = True
+    if update_required:
+        instance.save()
+    return update_required
+
+def update_publication(record, new_data):
+    """
+    For a given model instance 'record' (a Publication object) and new_data dictionary,
+    update each field using the conditional logic.
+    """
+    update_required = False
+    for field, new_value in new_data.items():
+        # Only update if new_value is not "non_disponible"
+        if should_update_field(getattr(record, field), new_value):
+            setattr(record, field, new_value)
+            update_required = True
+    if update_required:
+        record.save()
+
 
 class UpdateWorkflow:
     """
@@ -463,111 +502,129 @@ class UpdateWorkflow:
             raise"""
     
     def update_database(self):
+        
         """Met à jour la base de données avec les données du fichier Excel final."""
         logger.info("[STEP 6] Mise à jour de la base de données...")
-        
-        try:
-            with transaction.atomic():
-                # 1. Synchroniser les chercheurs
-                logger.info("[DB SYNC] Synchronisation des chercheurs...")
-                df_chercheur = pd.read_excel(self.classified_file, sheet_name="chercheur")
-                for _, row in df_chercheur.iterrows():
-                    try:
-                        Chercheur.objects.update_or_create(
-                            chercheur_id=row['chercheur_id'],
-                            defaults={
-                                'nom_complet': row['nom_complet'],
-                                'mail': row.get('mail', ''),
-                                'tel': row.get('tel', ''),
-                                'etablissement_origine': row.get('etablissement_origine', ''),
-                                'hindex': row.get('hindex', '0')
-                            }
-                        )
-                    except Exception as e:
-                        logger.error(f"Erreur lors de la synchronisation du chercheur {row.get('nom_complet', 'inconnu')}: {str(e)}")
+       
 
-                # 2. Synchroniser les publications
-                logger.info("[DB SYNC] Synchronisation des publications...")
-                df_publication = pd.read_excel(self.classified_file, sheet_name="publication")
-                for _, row in df_publication.iterrows():
-                    try:
-                        Publication.objects.update_or_create(
-                            publication_id=row['publication_id'],
-                            defaults={
-                                'chercheur_id_id': row['chercheur_id'],
-                                'titre_publication': row['titre_publication'],
-                                'annee': row.get('annee', ''),
-                                'co_auteurs': row.get('co_auteurs', ''),
-                                'nombre_citations': row.get('nombre_citations', '0'),
-                                'editeur': row.get('editeur', '')
-                            }
-                        )
-                    except Exception as e:
-                        logger.error(f"Erreur lors de la synchronisation de la publication {row.get('titre_publication', 'inconnue')}: {str(e)}")
-                
-                # 3. Synchroniser les conférences/journaux
-                logger.info("[DB SYNC] Synchronisation des conférences/journaux...")
-                df_conf_journal = pd.read_excel(self.classified_file, sheet_name="conf_journal")
-                for _, row in df_conf_journal.iterrows():
-                    try:
-                        if 'id' in row:
-                            conf_id = row['id']
-                        else:
-                            # Générer un ID si aucun n'existe
-                            conf_id = str(uuid.uuid4())
-                        
-                        Conf_journal.objects.update_or_create(
-                            id=conf_id,
-                            defaults={
-                                'pub_id_id': row['pub_id'],
-                                'nom': row['nom'],
-                                'type': row['type'],
-                                'thematique': row.get('thematique', ''),
-                                'scope': row.get('scope', ''),
-                                'periode': row.get('periode', '')
-                            }
-                        )
-                    except Exception as e:
-                        logger.error(f"Erreur lors de la synchronisation de la conférence/journal {row.get('nom', 'inconnu')}: {str(e)}")
-                
-                # 4. Synchroniser les classements
-                logger.info("[DB SYNC] Synchronisation des classements...")
-                df_classement = pd.read_excel(self.classified_file, sheet_name="classement")
-                for _, row in df_classement.iterrows():
-                    try:
-                        Classement.objects.update_or_create(
-                            class_id=row['class_id'],
-                            defaults={
-                                'nom': row['nom'],
-                                'type': row['type']
-                            }
-                        )
-                    except Exception as e:
-                        logger.error(f"Erreur lors de la synchronisation du classement {row.get('class_id', 'inconnu')}: {str(e)}")
-                
-                # 5. Synchroniser les publications-classements
-                logger.info("[DB SYNC] Synchronisation des publications-classements...")
-                df_pub_classement = pd.read_excel(self.classified_file, sheet_name="pub_classement")
-                for _, row in df_pub_classement.iterrows():
-                    try:
-                        if row['class_id'] != 'non_disponible':
-                            Pub_classement.objects.update_or_create(
-                                pub_id_id=row['pub_id'],
-                                defaults={
-                                    'class_id_id': row['class_id'],
-                                    'classement': row['classement'],
-                                    'lien_classement': row['lien_classement']
-                                }
-                            )
-                    except Exception as e:
-                        logger.error(f"Erreur lors de la synchronisation de la publication-classement {row.get('pub_id', 'inconnue')}: {str(e)}")
-            
-            logger.info("[STEP 6] Mise à jour de la base de données terminée.")
-            return True
-            
-        except Exception as e:
-            logger.error(f"[ERROR] Erreur lors de la mise à jour de la base de données: {str(e)}")
-            raise
+        # Example usage in update_database() for Publications:
+
+        logger.info("[DB SYNC] Synchronisation des publications...")
+        df_publication = pd.read_excel(self.classified_file, sheet_name="publication")
+        for _, row in df_publication.iterrows():
+          # Try to get the publication; if not found then create it.
+          publication, created = Publication.objects.get_or_create(
+              publication_id=row['publication_id'],
+              defaults={
+                'chercheur_id_id': row['chercheur_id'],
+                'titre_publication': row['titre_publication'],
+                'annee': row.get('annee', ''),
+                'co_auteurs': row.get('co_auteurs', ''),
+                'nombre_citations': row.get('nombre_citations', '0'),
+                'editeur': row.get('editeur', '')
+              }
+           )
+    
+          if not created:
+            # Prepare a dictionary of new values from the file.
+            new_pub_data = {
+               'titre_publication': row['titre_publication'],
+               'annee': row.get('annee', ''),
+               'co_auteurs': row.get('co_auteurs', ''),
+               'nombre_citations': row.get('nombre_citations', '0'),
+               'editeur': row.get('editeur', '')
+            }
+            update_publication(publication, new_pub_data)
+
+     # For Conferences/Journals (similar pattern):
+
+        logger.info("[DB SYNC] Synchronisation des conférences/journaux...")
+        df_conf_journal = pd.read_excel(self.classified_file, sheet_name="conf_journal")
+        for _, row in df_conf_journal.iterrows():
+         try:
+              # Get or generate an id if not present
+              conf_id = row['id'] if 'id' in row and row['id'] else str(uuid.uuid4())
+              conf_journal, created = Conf_journal.objects.get_or_create(
+                  id=conf_id,
+                  defaults={
+                     'pub_id_id': row['pub_id'],
+                     'nom': row['nom'],
+                     'type': row['type'],
+                     'thematique': row.get('thematique', ''),
+                     'scope': row.get('scope', ''),
+                     'periode': row.get('periode', '')
+                   }
+                )
+              if not created:
+                   new_conf_data = {
+                       'pub_id_id': row['pub_id'],
+                       'nom': row['nom'],
+                       'type': row['type'],
+                       'thematique': row.get('thematique', ''),
+                       'scope': row.get('scope', ''),
+                       'periode': row.get('periode', '')
+                   }
+                   # This updates the Conf_journal record using the conditional logic.
+                   update_publication(conf_journal, new_conf_data)  # Notice: same helper works here.
+         except Exception as e:
+           logger.error(f"Erreur lors de la synchronisation de la conférence/journal {row.get('nom', 'inconnu')}: {str(e)}")
+
+        # For Classements:
+
+        logger.info("[DB SYNC] Synchronisation des classements...")
+        df_classement = pd.read_excel(self.classified_file, sheet_name="classement")
+        for _, row in df_classement.iterrows():
+              classement, created = Classement.objects.get_or_create(
+                  class_id=row['class_id'],
+                  defaults={
+                     'nom': row['nom'],
+                     'type': row['type']
+                   }
+               )
+              if not created:
+                   new_classement_data = {
+                      'nom': row['nom'],
+                      'type': row['type']
+                   }
+                   update_publication(classement, new_classement_data)
+
+        # For Publications-Classements:
+
+        logger.info("[DB SYNC] Synchronisation des publications-classements...")
+        df_pub_classement = pd.read_excel(self.classified_file, sheet_name="pub_classement")
+        for _, row in df_pub_classement.iterrows():
+           if row['class_id'] != 'non_disponible':
+              pub_classement, created = Pub_classement.objects.get_or_create(
+                  pub_id_id=row['pub_id'],
+                  defaults={
+                     'class_id_id': row['class_id'],
+                     'classement': row['classement'],
+                     'lien_classement': row['lien_classement']
+                   }
+               )
+              if not created:
+                 new_pub_class_data = {
+                      'class_id_id': row['class_id'],
+                      'classement': row['classement'],
+                      'lien_classement': row['lien_classement']
+                    }
+                 update_publication(pub_classement, new_pub_class_data)
+
+      # Finally, update the researchers table (only overwrite hindex, url_scholar, url_dblp directly):
+
+        logger.info("[DB SYNC] Synchronisation des chercheurs (mise à jour des 3 champs)...")
+        df_chercheur = pd.read_excel(self.classified_file, sheet_name="chercheur")
+        for _, row in df_chercheur.iterrows():
+            try:
+                  # Here we update the 3 fields unconditionally
+                  Chercheur.objects.filter(chercheur_id=row['chercheur_id']).update(
+                       hindex=row.get('hindex', row.get('hindex', '0')),
+                       url_scholar=row.get('url_scholar', ''),
+                       url_dblp=row.get('url_dblp', '')
+                    )
+            except Exception as e:
+                  logger.error(f"Erreur lors de la synchronisation du chercheur {row.get('nom_complet', 'inconnu')}: {str(e)}")
+
     
     def run_workflow(self):
         """Exécute le workflow complet de mise à jour."""

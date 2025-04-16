@@ -7,6 +7,12 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.exceptions import ValidationError
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics, filters
+from rest_framework import viewsets
+from rest_framework.permissions import AllowAny, IsAuthenticated
+
+# Import your models and serializers
+from .models import Publication, Conf_journal, Classement, Pub_classement
+from .serializers import PublicationSerializer, ConfJournalSerializer, ClassementSerializer, PubClassementSerializer
 
 from django.contrib.auth import authenticate
 from django.db import transaction
@@ -319,13 +325,14 @@ class ChercheurViewSet(viewsets.ModelViewSet):
             self.perform_update(serializer)
             return Response(serializer.data)
 
+
 class PublicationViewSet(viewsets.ModelViewSet):
     """
     API endpoint for managing publications.
     """
     queryset = Publication.objects.all()
     serializer_class = PublicationSerializer
-    # The queries logic 
+
     def get_queryset(self):
         queryset = Publication.objects.all()
         titre = self.request.query_params.get('titre_publication')
@@ -333,7 +340,7 @@ class PublicationViewSet(viewsets.ModelViewSet):
         editeur = self.request.query_params.get('editeur')
         chercheur_nom = self.request.query_params.get('chercheur_nom')
         chercheur_id = self.request.query_params.get('chercheur_id')
-        
+
         if titre:
             queryset = queryset.filter(titre_publication__icontains=titre)
         if annee:
@@ -344,10 +351,9 @@ class PublicationViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(chercheur_id__chercheur_id=chercheur_id)
         if chercheur_nom:
             queryset = queryset.filter(chercheur_id__nom_complet__icontains=chercheur_nom)
-            
+
         return queryset
-    # end of queries logic 
-    
+
     def get_permissions(self):
         """
         Override permissions based on action:
@@ -357,20 +363,27 @@ class PublicationViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             permission_classes = [AllowAny]
         else:
-            permission_classes = [IsAuthenticated & CanModifyPublications]
+            permission_classes = [IsAuthenticated & CanModifyPublications]  # Replace with actual permission
         return [permission() for permission in permission_classes]
-    
+
     def perform_create(self, serializer):
         """Custom create to handle related objects"""
         serializer.save()
-        
+
 class ConfJournalViewSet(viewsets.ModelViewSet):
     """
     API endpoint for managing conferences and journals.
     """
     queryset = Conf_journal.objects.all()
     serializer_class = ConfJournalSerializer
-    
+
+    def get_queryset(self):
+        queryset = Conf_journal.objects.all()
+        pub_id = self.request.query_params.get('pub_id')
+        if pub_id:
+            queryset = queryset.filter(pub_id=pub_id)
+        return queryset
+
     def get_permissions(self):
         """
         Override permissions based on action:
@@ -380,7 +393,7 @@ class ConfJournalViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             permission_classes = [AllowAny]
         else:
-            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2)]
+            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2)]  # Replace with actual permissions
         return [permission() for permission in permission_classes]
 
 class ClassementViewSet(viewsets.ModelViewSet):
@@ -389,7 +402,7 @@ class ClassementViewSet(viewsets.ModelViewSet):
     """
     queryset = Classement.objects.all()
     serializer_class = ClassementSerializer
-    
+
     def get_permissions(self):
         """
         Override permissions based on action:
@@ -399,5 +412,31 @@ class ClassementViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             permission_classes = [AllowAny]
         else:
-            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2)]
+            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2)]  # Replace with actual permissions
+        return [permission() for permission in permission_classes]
+
+class PubClassementViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint for managing publication rankings.
+    """
+    queryset = Pub_classement.objects.all()
+    serializer_class = PubClassementSerializer
+
+    def get_queryset(self):
+        queryset = Pub_classement.objects.all()
+        pub_id = self.request.query_params.get('pub_id')
+        if pub_id:
+            queryset = queryset.filter(pub_id=pub_id)
+        return queryset
+
+    def get_permissions(self):
+        """
+        Override permissions based on action:
+        - list/retrieve: anyone can view publication rankings
+        - create/update/delete: only director or level 2 assistant
+        """
+        if self.action in ['list', 'retrieve']:
+            permission_classes = [AllowAny]
+        else:
+            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2)]  # Replace with actual permissions
         return [permission() for permission in permission_classes]

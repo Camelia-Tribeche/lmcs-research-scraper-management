@@ -243,7 +243,7 @@ class PublicationSyncView(APIView):
                 else:
                     logger.info("[STEP 8] H-index update skipped as requested.")
                 
-                # 6. Synchronize with Database (if enabled)
+                # 6. Synchronize with Database (if enabled)///////////////////////////////////////////////////////////////////////////////////////
                 if sync_database:
                     logger.info("[STEP 9] Synchronizing with database...")
                     try:

@@ -13,6 +13,7 @@ router.register(r'chercheurs', api_views.ChercheurViewSet)
 router.register(r'publications', api_views.PublicationViewSet)
 router.register(r'conf-journals', api_views.ConfJournalViewSet)
 router.register(r'classements', api_views.ClassementViewSet)
+router.register(r'pubclassement', api_views.PubClassementViewSet) #Add this line
 
 urlpatterns = [
     # 🔑 Authentication (Using JWT)

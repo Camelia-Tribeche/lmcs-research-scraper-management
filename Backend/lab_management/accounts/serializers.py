@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Utilisateur, Chercheur, Publication, Conf_journal, Classement
+from .models import Utilisateur, Chercheur, Publication, Conf_journal, Classement, Pub_classement 
 
 class ChercheurSerializer(serializers.ModelSerializer):
     class Meta:
@@ -52,4 +52,9 @@ class ConfJournalSerializer(serializers.ModelSerializer):
 class ClassementSerializer(serializers.ModelSerializer):
     class Meta:
         model = Classement
+        fields = '__all__'
+
+class PubClassementSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pub_classement
         fields = '__all__'
