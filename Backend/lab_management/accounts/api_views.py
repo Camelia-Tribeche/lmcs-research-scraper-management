@@ -167,8 +167,25 @@ class ChercheurDetailView(generics.RetrieveAPIView):
 class ChercheurUpdateView(generics.UpdateAPIView):
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
-    permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2 | IsOwnerOrStaff)]
+    permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2 | IsOwnerOrStaff | IsResearcher)]
     lookup_field = 'chercheur_id'
+    
+    def get_permissions(self):
+        """
+        Personnalisation des permissions:
+        - Les chercheurs peuvent modifier leur propre profil
+        - Les directeurs et assistants niveau 2 peuvent modifier tous les profils
+        """
+        permission_classes = [IsAuthenticated]
+        
+        # Vérifier si l'utilisateur est un chercheur qui modifie son propre profil
+        if self.request.user.role == 'chercheur':
+            permission_classes.append(IsOwnerOrStaff)
+        # Sinon, vérifier les autres rôles autorisés
+        else:
+            permission_classes.append(IsDirector | IsAssistantNiveau2)
+            
+        return [permission() for permission in permission_classes]
     
     def update(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -178,6 +195,12 @@ class ChercheurUpdateView(generics.UpdateAPIView):
         # Check if chercheur_id is being changed
         new_chercheur_id = serializer.validated_data.get('chercheur_id')
         if new_chercheur_id and instance.chercheur_id != new_chercheur_id:
+            # Si l'utilisateur est un chercheur, vérifier qu'il modifie son propre profil
+            if request.user.role == 'chercheur':
+                if not hasattr(request.user, 'chercheur_id') or request.user.chercheur_id is None or request.user.chercheur_id.chercheur_id != instance.chercheur_id:
+                    return Response({"detail": "Vous n'avez pas la permission de modifier l'ID de ce chercheur."}, 
+                                   status=status.HTTP_403_FORBIDDEN)
+            
             # Keep all the old data except the ID
             old_data = {field: getattr(instance, field) for field in serializer.fields 
                        if field != 'chercheur_id' and hasattr(instance, field)}
@@ -272,6 +295,7 @@ class ChercheurViewSet(viewsets.ModelViewSet):
     """
     API endpoint for managing researcher profiles.
     """
+    
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
     lookup_field = 'chercheur_id'

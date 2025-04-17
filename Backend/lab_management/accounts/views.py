@@ -142,10 +142,13 @@ def user_delete(request, user_id):
 # Chercheur Management
 def chercheur_list(request):
     """
-    List all researchers with filtering options.
+    List all researchers with filtering options and general search.
     """
     # Start with all researchers
     chercheurs = Chercheur.objects.all()
+    
+    # General search parameter
+    search_query = request.GET.get('search_query')
     
     # Filtering logic
     etablissement = request.GET.get('etablissement')
@@ -154,13 +157,31 @@ def chercheur_list(request):
     hindex = request.GET.get('hindex')
     equipe = request.GET.get('equipe')
     
+    # Apply general search if provided
+    if search_query:
+        from django.db.models import Q
+        chercheurs = chercheurs.filter(
+            Q(nom_complet__icontains=search_query) |
+            Q(etablissement_origine__icontains=search_query) |
+            Q(qualite__icontains=search_query) |
+            Q(grade_recherche__icontains=search_query) |
+            Q(equipe__icontains=search_query) |
+            Q(diplome__icontains=search_query) |
+            Q(statut__icontains=search_query) |
+            Q(mail__icontains=search_query)
+        )
+    
     # Apply filters if provided
     if etablissement:
         chercheurs = chercheurs.filter(etablissement_origine__icontains=etablissement)
     if qualite:
         chercheurs = chercheurs.filter(qualite__icontains=qualite)
     if grade:
-        chercheurs = chercheurs.filter(grade_recherche__icontains=grade)
+        # Utiliser une requête Q pour permettre une correspondance plus flexible pour les grades
+        # Cela permet de trouver "maitre assistant classe A" et "maitre assistant classe B" 
+        # quand on recherche simplement "maitre assistant"
+        from django.db.models import Q
+        chercheurs = chercheurs.filter(Q(grade_recherche__icontains=grade))
     if hindex:
         chercheurs = chercheurs.filter(hindex__icontains=hindex)
     if equipe:
@@ -177,6 +198,7 @@ def chercheur_list(request):
     context = {
         'chercheurs': chercheurs,
         'filter_choices': filter_choices,
+        'search_query': search_query,
         'current_filters': {
             'etablissement': etablissement,
             'qualite': qualite,
@@ -220,9 +242,15 @@ def chercheur_update(request, chercheur_id):
     chercheur = get_object_or_404(Chercheur, chercheur_id=chercheur_id)
     
     # Access control
-    if request.user.role == 'chercheur' and (not request.user.chercheur or request.user.chercheur.chercheur_id != chercheur_id):
-        messages.error(request, "Vous n'avez pas les droits pour modifier ce chercheur")
-        return redirect('dashboard')
+    if request.user.role == 'chercheur':
+        # Vérifier si l'utilisateur est lié à un chercheur
+        if not hasattr(request.user, 'chercheur_id') or request.user.chercheur_id is None:
+            messages.error(request, "Votre compte n'est pas lié à un profil de chercheur")
+            return redirect('dashboard')
+        # Vérifier si l'utilisateur est le propriétaire du profil
+        if request.user.chercheur_id.chercheur_id != chercheur_id:
+            messages.error(request, "Vous n'avez pas les droits pour modifier ce chercheur")
+            return redirect('dashboard')
    
     if request.method == 'POST':
         form = ChercheurForm(request.POST, instance=chercheur)
