@@ -10,6 +10,7 @@ import hashlib
 # Configuration du proxy pour éviter les blocages
 pg = ProxyGenerator()
 scholarly.use_proxy(pg, pg)
+author_names=[]
 
 # Nom du fichier Excel principal qui contiendra toutes les tables
 excel_file = 'ScrapingGS.xlsx'
@@ -52,7 +53,7 @@ def load_or_create_table(sheet_name, columns):
             missing_columns = [col for col in columns if col not in df.columns]
             if missing_columns:
                 for col in missing_columns:
-                    df[col] = "non disponible"
+                    df[col] = "non_disponible"
             
             # Supprimer les colonnes qui ne sont plus dans le schéma
             extra_columns = [col for col in df.columns if col not in columns and col != 'Unnamed: 0']
@@ -61,7 +62,7 @@ def load_or_create_table(sheet_name, columns):
                 
             # Gérer spécifiquement la transition de periode_debut/periode_fin à periode
             if sheet_name == 'conf_journal' and 'periode_debut' in df.columns and 'periode_fin' in df.columns:
-                df['periode'] = "non disponible"
+                df['periode'] = "non_disponible"
                 df = df.drop(columns=['periode_debut', 'periode_fin'])
                 
             return df
@@ -71,12 +72,15 @@ def load_or_create_table(sheet_name, columns):
         return pd.DataFrame(columns=columns)
 
 # Fonction pour sauvegarder toutes les tables dans le fichier Excel
-def save_tables(tables_dict):
-    with pd.ExcelWriter(excel_file, engine='openpyxl') as writer:
+# Fonction pour sauvegarder toutes les tables dans le fichier Excel
+def save_tables(tables_dict, output_file=None):
+    if output_file is None:
+        output_file = excel_file  # Use the default if none provided
+        
+    with pd.ExcelWriter(output_file, engine='openpyxl') as writer:
         for sheet_name, df in tables_dict.items():
             df.to_excel(writer, sheet_name=sheet_name, index=False)
-    print(f"Données sauvegardées avec succès dans {excel_file}")
-
+    print(f"Données sauvegardées avec succès dans {output_file}")
 # Fonction pour générer un ID unique pour publication
 import re
 import hashlib
@@ -102,17 +106,12 @@ def generate_publication_id(title, year):
     return f"{title_part}_{year_part}_{hash_part}"
 
 
-# Fonction pour générer un ID unique pour conf/journal
 def generate_venue_id(pub_id):
-    """Generate a unique venue ID based on the publication ID."""
     if not pub_id or not isinstance(pub_id, str):
         return "VENUE_XXXXXX"
 
-    # Create a hash of the publication ID
     hash_part = hashlib.md5(pub_id.encode()).hexdigest()[:8].upper()
-
     return f"VENUE_{hash_part}"
-
 # Fonction pour générer un chercheur_id auto-incrémenté
 def generate_chercheur_id(counter):
     """
@@ -130,8 +129,7 @@ for table_name, columns in tables.items():
 # Initialisation du compteur pour auto-incrémenter le chercheur_id
 chercheur_counter = 1  # Initialisation ici
 
-# Liste des chercheurs à rechercher
-author_names = ['ARTABAZ Saliha','HASSINI  Sabrina' ] # Modifier cette liste avec de nouveaux auteurs
+
 
 # PARTIE 1: Extraction des données des chercheurs
 for author_name in author_names:
@@ -167,19 +165,19 @@ for author_name in author_names:
             chercheur_data = {
                 "chercheur_id": chercheur_id,  # Utiliser le chercheur_id auto-incrémenté
                 "nom_complet": author['name'],
-                "mail": "non disponible",
-                "tel": "non disponible",
-                "diplome": "non disponible",
-                "etablissement_origine": "non disponible",
+                "mail": "non_disponible",
+                "tel": "non_disponible",
+                "diplome": "non_disponible",
+                "etablissement_origine": "non_disponible",
                 "qualite": "enseignant-chercheur",  # valeur par défaut
-                "grade_recherche": "non disponible",
+                "grade_recherche": "non_disponible",
                 "statut": "actif",  # valeur par défaut
                 "hindex": "disponible",
-                "equipe": "non disponible",
-                "url_dblp": "non disponible",
+                "equipe": "non_disponible",
+                "url_dblp": "non_disponible",
                 "url_scholar": profile_url,
-                "url_researchgate": "non disponible",
-                "url_personnel": "non disponible"
+                "url_researchgate": "non_disponible",
+                "url_personnel": "non_disponible"
             }
             
             # Ajouter le chercheur à la table
@@ -214,7 +212,7 @@ for author_name in author_names:
                 time.sleep(2)  # Pause pour éviter les blocages
                 
                 # Extraire les informations de la publication
-                title = pub['bib'].get('title', 'non disponible') or 'non disponible'
+                title = pub['bib'].get('title', 'non_disponible') or 'non_disponible'
                 
                 # Vérifier si la publication existe déjà
                 if title in existing_titles:
@@ -222,28 +220,28 @@ for author_name in author_names:
                     continue
                 
                 # Extraire l'année
-                year = pub['bib'].get('pub_year', 'non disponible') or 'non disponible'
+                year = pub['bib'].get('pub_year', 'non_disponible') or 'non_disponible'
                 
                 # Générer un ID unique pour la publication
                 publication_id = generate_publication_id(title, year)
                 
                 # Extraire les autres détails
-                volume = pub['bib'].get('volume', 'non disponible') or 'non disponible'
-                nombre_pages = pub['bib'].get('pages', 'non disponible')
+                volume = pub['bib'].get('volume', 'non_disponible') or 'non_disponible'
+                nombre_pages = pub['bib'].get('pages', 'non_disponible')
                 if nombre_pages == "-" or not nombre_pages or not isinstance(nombre_pages, str) or not nombre_pages.strip():
-                    nombre_pages = "non disponible"
+                    nombre_pages = "non_disponible"
                 
                 # Extraire les co-auteurs
-                co_authors = pub['bib'].get('author', 'non disponible')
+                co_authors = pub['bib'].get('author', 'non_disponible')
                 if isinstance(co_authors, str):
                     co_authors = co_authors.replace(" and ", ", ")
                 
                 # Extraire le nombre de citations et éditeur
-                nombre_citations = pub.get('num_citations', 'non disponible')
-                editeur = pub['bib'].get('publisher', 'non disponible') or 'non disponible'
+                nombre_citations = pub.get('num_citations', 'non_disponible')
+                editeur = pub['bib'].get('publisher', 'non_disponible') or 'non_disponible'
                 
                 # Détection du nom et du type de la source pour la table conf_journal
-                source = pub['bib'].get('journal') or pub['bib'].get('conference') or pub['bib'].get('source') or "non disponible"
+                source = pub['bib'].get('journal') or pub['bib'].get('conference') or pub['bib'].get('source') or "non_disponible"
                 if pub['bib'].get('journal'):
                     type_source = "journal"
                 elif pub['bib'].get('conference'):
@@ -255,7 +253,7 @@ for author_name in author_names:
                 lien_publication = (
                     pub.get('pub_url') or  
                     pub.get('eprint_url') or  
-                    'non disponible'
+                    'non_disponible'
                 )
                 venue_id = generate_venue_id(generate_publication_id(title,year))
                 # Créer l'entrée de publication avec chercheur_id
@@ -279,14 +277,14 @@ for author_name in author_names:
                 
                 conf_journal_data = {
                     "id": venue_id,
-                    "pub_id":publication_id + "_" +venue_id ,
+                    "pub_id":publication_id +'_'+venue_id ,
                     "nom": source,
                     "type": type_source,
-                    "thematique": "non disponible",
-                    "scope": "non disponible",
-                    "lieu": "non disponible",
-                    "periode": "non disponible",  # Nouvelle colonne unique
-                    "periodicite": "non disponible"
+                    "thematique": "non_disponible",
+                    "scope": "non_disponible",
+                    "lieu": "non_disponible",
+                    "periode": "non_disponible",  # Nouvelle colonne unique
+                    "periodicite": "non_disponible"
                 }
                 
                 # Vérifier si cette venue existe déjà
@@ -304,10 +302,10 @@ for author_name in author_names:
                 # PARTIE 3: Remplir la table pub_classement avec le pub_id
                 # Par défaut, créer une entrée de base dans pub_classement
                 pub_classement_data = {
-                    "pub_id": publication_id + "+_+" +venue_id ,
-                    "class_id": "non disponible",
-                    "classement": "non disponible",
-                    "lien_classement": "non disponible"
+                    "pub_id": publication_id + "_" +venue_id ,
+                    "class_id": "non_disponible",
+                    "classement": "non_disponible",
+                    "lien_classement": "non_disponible"
                 }
                 
                 # Ajouter l'entrée à la table pub_classement
@@ -325,8 +323,8 @@ for author_name in author_names:
 
 # Remplacer les valeurs NaN et les chaînes vides par "non disponible"
 for table_name, df in dfs.items():
-    df.fillna("non disponible", inplace=True)
-    df = df.replace("", "non disponible")
+    df.fillna("non_disponible", inplace=True)
+    df = df.replace("", "non_disponible")
     # S'assurer que les colonnes sont dans le bon ordre
     df = df[tables[table_name]]
     dfs[table_name] = df

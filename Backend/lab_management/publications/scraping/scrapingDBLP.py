@@ -1,4 +1,3 @@
-
 import requests
 from bs4 import BeautifulSoup
 import pandas as pd
@@ -14,15 +13,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 sys.stdout.reconfigure(encoding='utf-8')
 
 year = datetime.now().strftime("%Y")
+researchers = []
 
 # Fonctions pour générer les IDs
-import re
-import hashlib
-from datetime import datetime
-
 def generate_publication_id(title, year):
     if title and isinstance(title, str):
-        # Extraire la première lettre de chaque mot du titre
         title_part = "".join([word[0] for word in title.split() if word]).upper()
         if not title_part:
             title_part = "XXX"
@@ -39,9 +34,6 @@ def generate_publication_id(title, year):
 
     return f"{title_part}_{year_part}_{hash_part}"
 
-
-
-
 def generate_venue_id(pub_id):
     if not pub_id or not isinstance(pub_id, str):
         return "VENUE_XXXXXX"
@@ -49,7 +41,9 @@ def generate_venue_id(pub_id):
     hash_part = hashlib.md5(pub_id.encode()).hexdigest()[:8].upper()
     return f"VENUE_{hash_part}"
 
-# Fonction pour scraper les publications d'un chercheur
+def generate_chercheur_id(counter):
+    return f"{counter:04d}"
+
 def get_researcher_publications(name, session):
     headers = {'User-Agent': 'Mozilla/5.0'}
     search_url = f"https://dblp.org/search?q={name.replace(' ', '%20')}"
@@ -141,10 +135,9 @@ def get_researcher_publications(name, session):
 
                 v_tag = element.find('span', itemprop='volumeNumber')
                 volume_number = v_tag.text.strip() if v_tag else "non_disponible"
-                
-                
+
             publications.append({
-                'publication_id':generate_publication_id(title, year)+"_"+generate_venue_id(generate_publication_id(title, year)),
+                'publication_id': generate_publication_id(title, year)+'_'+generate_venue_id(pub_id=generate_publication_id(title, year)),
                 'chercheur_id ': name,
                 'titre_publication': title,
                 'nombre_pages': num_pages,
@@ -157,9 +150,9 @@ def get_researcher_publications(name, session):
             })
 
             conf_journal.append({
-                'id':generate_venue_id(generate_publication_id(title, year)),
-                'pub_id':generate_publication_id(title, year)+"_"+generate_venue_id(generate_publication_id(title, year)),
-                'nom': 'non_disponible',
+                'id': generate_venue_id(pub_id=generate_publication_id(title, year)),
+                'pub_id':generate_publication_id(title, year)+'_'+generate_venue_id(pub_id=generate_publication_id(title, year)),
+                'nom': venue_name,
                 'type': pub_type,
                 'thematique': 'non_disponible',
                 'scope': 'non_disponible',
@@ -176,118 +169,173 @@ def get_researcher_publications(name, session):
 
     return publications, classement, conf_journal, author_url
 
-def scrape_url(url):
-    headers = {'User-Agent': 'Mozilla/5.0'}
-    response = requests.get(url, headers=headers)
-    if response.status_code != 200:
-        print(f"❌ Error {response.status_code}: Cannot access {url}.")
-        return None
-    return BeautifulSoup(response.text, 'html.parser')
-
-def get_full_name(url):
-    """Extrait le nom complet à partir du site"""
-    soup = scrape_url(url)
-    if soup:
-        headline = soup.find('header', id='headline')
-        if headline:
-            title = headline.find('h1')
-            if title:
-                return title.text.strip()
-    return "non_disponible"
-
-def extract_location(full_name):
-    """Extrait la localisation à partir du titre"""
-    if ':' in full_name:
-        return full_name.split(':')[-1].strip()
-    return "non_disponible"
+venue_cache = {}
 
 def clean_title(title):
-    """Nettoie le titre pour ne conserver que la partie avant une virgule ou un point"""
     if ',' in title:
         return title.split(',')[0].strip()
     elif '.' in title:
         return title.split('.')[0].strip()
     return title
 
-
-    
-   
-
- 
-   
+def parse_venue_from_url(url):
+    try:
+        parts = url.split('/')
+        if len(parts) >= 5:
+            db_type = parts[4]
+            venue_name = parts[5] if len(parts) > 5 else "non_disponible"
+            return venue_name.upper()
+    except:
+        pass
+    return "non_disponible"
 
 def scrape_link(link, session):
     try:
-        print(f"\n Scraping {link}...")
-
-        response = session.get(link, timeout=10)
-        if response.status_code != 200:
-            print(f"❌ Error {response.status_code}: Cannot access {link}.")
-            return None
-
-        soup = BeautifulSoup(response.text, 'html.parser')
-         # Extraire le titre de la page
-        title = soup.title.string if soup.title else "No Title"
-    
-          # Nettoyer le titre : supprimer "dblp:" s'il est présent
-        if title.startswith("dblp:"):
-               title = title.replace("dblp:", "").strip()
-    
-           # Nettoyer le titre pour ne conserver que la partie avant une virgule ou un point
-        title = clean_title(title)
-    
-            # Extraire le nom complet et le lieu
-        full_name = get_full_name(link)  # Utiliser la fonction get_full_name
-        lieu = extract_location(full_name)  # Utiliser la fonction extract_location
-    
-        return {
-            'id': generate_venue_id(pub_id=generate_publication_id(title, year)),
-            'link': link,
-            'title': title,
-            'lieu': lieu,
-              }
+        if link in venue_cache:
+            return venue_cache[link]
+        
+        if not link or link == "non_disponible":
+            venue_name = parse_venue_from_url(link)
+            return {
+                'id': generate_venue_id(pub_id=generate_publication_id(venue_name, year)),
+                'link': link,
+                'title': venue_name if venue_name != "non_disponible " else "non_disponible",
+                'lieu': "non_disponible",
+            }
+        
+        venue_name = parse_venue_from_url(link)
+        
+        if '/journals/' in link:
+            return {
+                'id': generate_venue_id(pub_id=generate_publication_id(venue_name, year)),
+                'link': link,
+                'title': venue_name if venue_name != "non_disponible " else "non_disponible",
+                'lieu': "non_disponible",
+            }
+        
+        try:
+            response = session.get(link, timeout=3, stream=True)
+            content = b""
+            for chunk in response.iter_content(chunk_size=10000):
+                content += chunk
+                if len(content) > 50000:
+                    break
+            
+            html_content = content.decode('utf-8', errors='ignore')
+            
+            title_match = re.search(r'<title>(.*?)</title>', html_content, re.IGNORECASE)
+            title = title_match.group(1) if title_match else venue_name
+            if title.startswith("dblp:"):
+                title = title.replace("dblp:", "").strip()
+            title = clean_title(title)
+            
+            location = "non_disponible"
+            header_match = re.search(r'<h1>(.*?)</h1>', html_content, re.IGNORECASE)
+            if header_match:
+                header_text = header_match.group(1)
+                header_text = re.sub(r'volume\s+\d+.*', '', header_text, flags=re.IGNORECASE)
+                header_text = re.sub(r'vol\.\s*\d+.*', '', header_text, flags=re.IGNORECASE)
+                
+                if ':' in header_text:
+                    location_part = header_text.split(':')[-1].strip()
+                    if not re.search(r'volume|vol\.', location_part, re.IGNORECASE):
+                        location = location_part
+            
+            if location == "non_disponible":
+                location_patterns = [
+                    r'location[:\s]+(.*?)(?:<|$)',
+                    r'venue[:\s]+(.*?)(?:<|$)',
+                    r'held in[:\s]+(.*?)(?:<|$)',
+                    r'takes place in[:\s]+(.*?)(?:<|$)'
+                ]
+                
+                for pattern in location_patterns:
+                    loc_match = re.search(pattern, html_content, re.IGNORECASE)
+                    if loc_match:
+                        location_text = loc_match.group(1).strip()
+                        location_text = re.sub(r'volume\s+\d+.*', '', location_text, flags=re.IGNORECASE)
+                        location_text = re.sub(r'vol\.\s*\d+.*', '', location_text, flags=re.IGNORECASE)
+                        
+                        if not re.search(r'volume|vol\.', location_text, re.IGNORECASE):
+                            location = location_text
+                            break
+            
+            if location != "non_disponible":
+                location = re.sub(r'volume\s+\d+.*', '', location, flags=re.IGNORECASE)
+                location = re.sub(r'vol\.\s*\d+.*', '', location, flags=re.IGNORECASE)
+                location = re.sub(r'\(\s*\d+\s*\)', '', location)
+                location = re.sub(r'\d+\s*\(\d+\)', '', location)
+                location = location.strip()
+                
+                if not location or location.isdigit():
+                    location = "non_disponible"
+            
+            # Nettoyage final pour supprimer "search" du lieu
+            if isinstance(location, str) and 'search' in location.lower():
+                location = "non_disponible"
+            
+            result = {
+                'id': generate_venue_id(pub_id=generate_publication_id(title, year)),
+                'link': link,
+                'title': title,
+                'lieu': location,
+            }
+            
+            venue_cache[link] = result
+            return result
+            
+        except Exception as e:
+            print(f"❌ Error scraping {link}: {str(e)[:50]}...")
+            return {
+                'id': generate_venue_id(pub_id=generate_publication_id(venue_name, year)),
+                'link': link,
+                'title': venue_name if venue_name != "non_disponible " else "non_disponible",
+                'lieu': "non_disponible",
+            }
+            
     except Exception as e:
-        print(f"❌ Error scraping {link}: {e}")
-        return None
-    
-def generate_chercheur_id(counter):
-    """
-    Génère un chercheur_id au format 0001, 0002, etc.
-    :param counter: Un entier représentant le compteur actuel.
-    :return: Un chercheur_id formaté.
-    """
-    return f"{counter:04d}"  # Format : 0001, 0002, etc.
+        print(f"❌ Error processing {link}: {str(e)[:50]}...")
+        venue_name = parse_venue_from_url(link)
+        return {
+            'id': generate_venue_id(pub_id=generate_publication_id(venue_name, year)),
+            'link': link,
+            'title': venue_name if venue_name != "non_disponible " else "non_disponible",
+            'lieu': "non_disponible",
+        }
 
 def main():
-    researchers = ['ARTABAZ Saliha','HASSINI  Sabrina']
+   
+
     all_publications = []
     all_classement = []
     all_conf_journal = []
-    all_researchers_data = []  # Liste pour accumuler les données des chercheurs
-
-    # Initialisation du compteur pour auto-incrémenter le chercheur_id
-    chercheur_counter = 1  # Initialisation ici
-
-    # Dictionnaire pour mapper le nom du chercheur à son chercheur_id
+    all_researchers_data = []
+    chercheur_counter = 1
     chercheur_name_to_id = {}
 
+
     with requests.Session() as session:
+        session.headers.update({'User-Agent': 'Mozilla/5.0'})
+        adapter = requests.adapters.HTTPAdapter(
+            pool_connections=30,
+            pool_maxsize=30,
+            max_retries=2
+        )
+        session.mount('http://', adapter)
+        session.mount('https://', adapter)
+        
         for researcher_name in researchers:
             publications, classement, conf_journal, author_url = get_researcher_publications(researcher_name, session)
             all_publications.extend(publications)
             all_classement.extend(classement)
             all_conf_journal.extend(conf_journal)
 
-            # Générer le chercheur_id auto-incrémenté avec des zéros non significatifs
-            chercheur_id = generate_chercheur_id(chercheur_counter)  # Appel de la fonction
-            chercheur_counter += 1  # Incrémenter le compteur
-
-            # Ajouter le mapping nom du chercheur -> chercheur_id
+            chercheur_id = generate_chercheur_id(chercheur_counter)
+            chercheur_counter += 1
             chercheur_name_to_id[researcher_name] = chercheur_id
 
-            # Ajouter les données du chercheur à la liste
             all_researchers_data.append({
-                'chercheur_id': chercheur_id,  # Utiliser le chercheur_id auto-incrémenté
+                'chercheur_id': chercheur_id,
                 'nom_complet': researcher_name,
                 'mail': 'non_disponible',
                 'tel': 'non_disponible',
@@ -305,20 +353,14 @@ def main():
             })
 
         if all_publications:
-            # Créer un DataFrame pour les publications
             df_publications = pd.DataFrame(all_publications)
             df_publications = df_publications.astype(str)
-
-            # Remplacer le nom du chercheur par le chercheur_id dans la feuille Publications
             df_publications['chercheur_id '] = df_publications['chercheur_id '].map(chercheur_name_to_id)
 
-            # Créer un DataFrame pour les autres feuilles
             df_classement = pd.DataFrame(all_classement)
             df_classement = df_classement.astype(str)
             df_conf_journal = pd.DataFrame(all_conf_journal)
             df_conf_journal = df_conf_journal.astype(str)
-
-            # Créer un DataFrame unique pour les chercheurs
             df_researchers = pd.DataFrame(all_researchers_data)
 
             df_utilisateur = pd.DataFrame({
@@ -326,7 +368,7 @@ def main():
                 'email': 'non_disponible',
                 'password': 'non_disponible',
                 'num_tel': 'non_disponible',
-                'chercheur_id': [researcher['chercheur_id'] for researcher in all_researchers_data],  # Utiliser le chercheur_id auto-incrémenté
+                'chercheur_id': [researcher['chercheur_id'] for researcher in all_researchers_data],
                 'role': 'non_disponible',
             })
 
@@ -345,35 +387,82 @@ def main():
                 df_utilisateur.to_excel(writer, sheet_name='Utilisateur', index=False)
                 df_pub_classement.to_excel(writer, sheet_name='Pub_Classement', index=False)
 
-            print("- Toutes les publications ont été enregistrées dans publications_DBLP.xlsx avec les feuilles 'Publications', 'Chercheurs', 'conf_journal', 'Classement', 'Utilisateur' et 'Pub_Classement'.")
+            print("- Toutes les publications ont été enregistrées dans publications_DBLP.xlsx")
+
+            # Part 2: Scrape additional venue information
+            excel_file = "publications_DBLP.xlsx"
+            df_publications = pd.read_excel(excel_file, sheet_name='Publications')
+            df_conf_journal = pd.read_excel(excel_file, sheet_name='conf_journal')
+
+            valid_links = [row['source_link'] for index, row in df_publications.iterrows() 
+                          if row['source_link'] and row['source_link'] != "non_disponible"]
+            
+            unique_links = list(set(valid_links))
+            total_links = len(unique_links)
+            print(f"- Scraping {total_links} unique venue links...")
+            
+            link_to_pub_id = {}
+            for index, row in df_publications.iterrows():
+                if row['source_link'] and row['source_link'] != "non_disponible":
+                    link_to_pub_id[row['source_link']] = row['publication_id']
+            
+            start_time = time.time()
+            scraped_data = []
+            completed_count = 0
+            
+            with ThreadPoolExecutor(max_workers=30) as executor:
+                future_to_link = {executor.submit(scrape_link, link, session): link for link in unique_links}
+                
+                for future in as_completed(future_to_link):
+                    link = future_to_link[future]
+                    completed_count += 1
+                    progress = (completed_count / total_links) * 100
+                    elapsed = time.time() - start_time
+                    print(f"Progress: {completed_count}/{total_links} ({progress:.1f}%) - Elapsed: {elapsed:.1f}s", end="\r")
+                    
+                    try:
+                        scraped_info = future.result()
+                        if scraped_info:
+                            scraped_data.append(scraped_info)
+                            
+                            pub_ids = [link_to_pub_id[link]] if link in link_to_pub_id else []
+                            for pub_id in pub_ids:
+                                source_indices = df_conf_journal[df_conf_journal['pub_id'] == pub_id].index
+                                for idx in source_indices:
+                                    pub_type = df_conf_journal.at[idx, 'type']
+                                    scraped_title = scraped_info['title']
+                                    scraped_lieu = scraped_info['lieu']
+                                    
+                                    # Nettoyage final pour supprimer "search" du lieu
+                                    if isinstance(scraped_lieu, str) and 'search' in scraped_lieu.lower():
+                                        scraped_lieu = "non_disponible"
+                                    
+                                    if pub_type == "Journal":
+                                        df_conf_journal.at[idx, 'nom'] = scraped_title
+                                        df_conf_journal.at[idx, 'lieu'] = "non_disponible"
+                                    else:
+                                        df_conf_journal.at[idx, 'nom'] = scraped_title
+                                        df_conf_journal.at[idx, 'lieu'] = scraped_lieu
+                                    
+                    except Exception as e:
+                        print(f"\n❌ Error processing results for {link}: {str(e)[:50]}...")
+
+            print("\n")
+            
+            # Nettoyage final pour supprimer tout "search" restant dans le lieu
+            df_conf_journal['lieu'] = df_conf_journal['lieu'].apply(
+                lambda x: "non_disponible" if isinstance(x, str) and 'search' in x.lower() else x
+            )
+            
+            with pd.ExcelWriter(excel_file, engine='openpyxl', mode='a', if_sheet_exists='replace') as writer:
+                df_conf_journal.to_excel(writer, sheet_name='conf_journal', index=False)
+
+            total_time = time.time() - start_time
+            print(f"- Les informations scrapées ont été enregistrées dans {excel_file}.")
+            print(f"- Nombre total de venues scrapées avec succès: {len(scraped_data)}")
+            print(f"- Temps total pour le scraping des venues: {total_time:.2f} secondes")
         else:
             print("- Aucune publication trouvée.")
-
-        # Part 2: Scrape additional information and update the "conf_journal" sheet
-        excel_file = "publications_DBLP.xlsx"
-        df_publications = pd.read_excel(excel_file, sheet_name='Publications')
-        df_conf_journal = pd.read_excel(excel_file, sheet_name='conf_journal')
-
-        scraped_data = []
-        with ThreadPoolExecutor(max_workers=10) as executor:
-            future_to_link = {executor.submit(scrape_link, row['source_link'], session): row['source_link'] for index, row in df_publications.iterrows() if row['source_link'] and row['source_link'] != "'non_disponible'"}
-            for future in as_completed(future_to_link):
-                link = future_to_link[future]
-                try:
-                    scraped_info = future.result()
-                    if scraped_info:
-                        scraped_data.append(scraped_info)
-                        source_index = df_conf_journal[df_conf_journal['pub_id'] == df_publications[df_publications['source_link'] == link]['publication_id'].values[0]].index
-                        if not source_index.empty:
-                            df_conf_journal.at[source_index[0], 'nom'] = scraped_info['title']
-                            df_conf_journal.at[source_index[0], 'lieu'] = scraped_info['lieu']
-                except Exception as e:
-                    print(f"❌ Error scraping {link}: {e}")
-
-        with pd.ExcelWriter(excel_file, engine='openpyxl', mode='a', if_sheet_exists='replace') as writer:
-            df_conf_journal.to_excel(writer, sheet_name='conf_journal', index=False)
-
-        print(f"- Les informations scrapées ont été enregistrées dans {excel_file}.")
 
 if __name__ == "__main__":
     main()

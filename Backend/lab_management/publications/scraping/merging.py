@@ -339,7 +339,7 @@ if __name__ == "__main__":
     fichier_dblp = "publications_DBLP.xlsx"
     fichier_sortie = "publications_fusionnées.xlsx"
 
-    fichier_sortie = "publications_fusionnées.xlsx"
+   
 
     # Vérifier si le fichier existe, sinon le créer avec une feuille "chercheur"
     if not os.path.exists(fichier_sortie):
