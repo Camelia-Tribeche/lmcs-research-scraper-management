@@ -158,3 +158,26 @@ class Utilisateur(AbstractUser):
     def save(self, *args, **kwargs):
         # Remove the assistant level handling since it's now part of the role
         super().save(*args, **kwargs)
+
+from django.db import models
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+class Task(models.Model):
+    STATUS_CHOICES = [
+        ('en_attente', 'En attente'),
+        ('en_cours', 'En cours'),
+        ('termine', 'Termine'),
+    ]
+
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    deadline = models.DateTimeField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='en_attente')
+    assigned_by = models.ForeignKey(User, related_name='tasks_assigned', on_delete=models.CASCADE)
+    assigned_to = models.ForeignKey(User, related_name='tasks_received', on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title

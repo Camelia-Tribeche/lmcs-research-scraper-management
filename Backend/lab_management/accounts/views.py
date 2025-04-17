@@ -1,13 +1,19 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
-from .models import Utilisateur, Chercheur
 from .forms import UserRegistrationForm, UserUpdateForm, ChercheurForm
 from .decorators import role_required
-from django.contrib import messages
 import logging
+from time import timezone
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from datetime import datetime
+import json
+from django.db.models import Count,Min
+from .models import Chercheur, Publication, Conf_journal, Pub_classement,Utilisateur
+
 
 logger = logging.getLogger(__name__)
 
@@ -301,3 +307,313 @@ def chercheur_delete(request, chercheur_id):
         return redirect('chercheur_list')
     
     return render(request, 'accounts/chercheur_confirm_delete.html', {'chercheur': chercheur})
+
+
+
+@csrf_exempt
+def statistics_labo(request):
+
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            critere = data.get("critere")
+            date_debut = data.get("date_debut")
+            date_fin = data.get("date_fin")
+
+            if not critere:
+                return JsonResponse({"error": "Veuillez spécifier un critère d'analyse (ex: 'chercheur', 'publication')."}, status=400)
+
+            stats = {}
+
+            if critere == "chercheur":
+                stats["total_chercheurs"] = Chercheur.objects.count()
+                stats["actifs"] = Chercheur.objects.filter(statut="actif").count()
+                stats["inactifs"] = Chercheur.objects.filter(statut="inactif").count()
+                stats["par_qualite"] = list(Chercheur.objects.values("qualite").annotate(total=Count("chercheur_id")))
+                stats["par_grade"] = list(Chercheur.objects.values("grade_recherche").annotate(total=Count("chercheur_id")))
+                stats["top_hindex"] = list(Chercheur.objects.exclude(hindex=None).order_by("-hindex").values("nom_complet", "hindex")[:5])
+                stats["top_publications"] = list(Chercheur.objects.annotate(nb_pub=Count("publication")).order_by("-nb_pub").values("nom_complet", "nb_pub")[:5])
+
+            elif critere == "publication":
+                if not date_debut or not date_fin:
+                    return JsonResponse({"error": "Les champs 'date_debut' et 'date_fin' sont requis pour les publications."}, status=400)
+
+                try:
+                    format_date = "%Y"
+                    date_debut_obj = datetime.strptime(date_debut, format_date)
+                    date_fin_obj = datetime.strptime(date_fin, format_date)
+                    if date_debut_obj > date_fin_obj:
+                        return JsonResponse({"error": "La date de début doit précéder ou être égale à la date de fin."}, status=400)
+                except ValueError:
+                    return JsonResponse({"error": "Format de date invalide. Utilisez le format : 'AAAA' (ex : 2024)."}, status=400)
+
+                stats["total_publications"] = Publication.objects.filter(annee__range=[date_debut, date_fin]).count()
+                stats["par_annee"] = list(Publication.objects.filter(annee__range=[date_debut, date_fin]).values("annee").annotate(total=Count("publication_id")))
+                stats["par_editeur"] = list(Publication.objects.filter(annee__range=[date_debut, date_fin]).values("editeur").annotate(total=Count("publication_id")))
+                stats["classement"] = list(Pub_classement.objects.filter(pub_id__annee__range=[date_debut, date_fin]).values("classement").annotate(total=Count("pub_id")))
+                stats["par_type"] = list(Conf_journal.objects.filter(pub_id__annee__range=[date_debut, date_fin]).values("type").annotate(total=Count("pub_id")))
+
+            elif critere == "journal/conf":
+                stats["top_conf_journaux"] = list(Conf_journal.objects.values("nom").annotate(total=Count("pub_id")).order_by("-total")[:5])
+                stats["par_periodicite"] = list(Conf_journal.objects.values("periodicite").annotate(total=Count("pub_id")))
+                stats["internes"] = Conf_journal.objects.filter(lieu__in=["Algeria", "Algérie"]).count()
+                stats["externes"] = Conf_journal.objects.exclude(lieu__in=["Algeria", "Algérie"]).count()
+
+            elif critere == "utilisateur":
+                if not date_debut or not date_fin:
+                    return JsonResponse({"error": "Les dates sont requises pour les statistiques d'utilisateurs."}, status=400)
+
+                stats["total_utilisateurs"] = Utilisateur.objects.count()
+                stats["par_role"] = list(Utilisateur.objects.values("role").annotate(total=Count("utilisateur_id")))
+                stats["actifs"] = Utilisateur.objects.filter(is_active=True).count()
+                stats["inactifs"] = Utilisateur.objects.filter(is_active=False).count()
+                stats["top_connexions"] = list(Utilisateur.objects.order_by("-last_login").values("first_name","last_name", "last_login")[:5])
+                stats["ajoutés_entre_les_dates"] = Utilisateur.objects.filter(date_joined__year__gte=date_debut, date_joined__year__lte=date_fin).count()
+
+            else:
+                return JsonResponse({"error": f"Critère '{critere}' non reconnu."}, status=400)
+
+            return JsonResponse(stats, safe=False, status=200)
+
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Erreur de format : le corps de la requête doit être en JSON valide."}, status=400)
+
+    return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)
+
+@csrf_exempt
+def chercheur_statistics(request):
+
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            chercheur_id = data.get("chercheur_id")
+
+            if not chercheur_id:
+                return JsonResponse({"error": "L'ID du chercheur est requis."}, status=400)
+
+            # Vérifier si le chercheur existe
+            chercheur = Chercheur.objects.filter(chercheur_id=chercheur_id).first()
+            if not chercheur:
+                return JsonResponse({"error": "Chercheur introuvable."}, status=404)
+
+            stats = {}
+            # Nombre total de publications
+            stats["total_publications"] = Publication.objects.filter(chercheur_id=chercheur_id).count()
+
+            # Nombre de publications par année
+            stats["publications_par_annee"] = list(
+                Publication.objects.filter(chercheur_id=chercheur_id)
+                .values("annee")
+                .annotate(total=Count("publication_id"))
+            )
+
+            # Nombre de publications en conférence vs journal
+            stats["publications_par_type"] = list(
+                Conf_journal.objects.filter(pub_id__chercheur_id=chercheur_id)
+                .values("type")
+                .annotate(total=Count("pub_id"))
+            )
+
+            # H-index du chercheur
+            stats["hindex"] = chercheur.hindex
+
+            # Première année de publication
+            premiere_annee = Publication.objects.filter(chercheur_id=chercheur, annee__isnull=False).aggregate(
+                Min("annee")
+            )["annee__min"]
+            stats["premiere_annee"] = premiere_annee if premiere_annee is not None else "non disponible"
+
+            # Dernière année de publication
+            annees_valides = Publication.objects.filter(chercheur_id=chercheur).exclude(annee__isnull=True).exclude(annee="non disponible").values_list("annee", flat=True)
+            annees_valides = [int(a) for a in annees_valides if str(a).isdigit()]
+            derniere_annee = max(annees_valides) if annees_valides else "non disponible"
+            stats["derniere_annee"] = derniere_annee
+
+            # Nombre de publications sur les 5 dernières années
+            annee_actuelle = datetime.now().year
+            stats["publications_5_dernieres_annees"] = Publication.objects.filter(
+                chercheur_id=chercheur_id,
+                annee__gte=annee_actuelle - 5
+            ).count()
+
+            return JsonResponse(stats, safe=False, status=200)
+
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Données JSON invalides."}, status=400)
+    else:
+        return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)
+
+
+def authenticate_user(request):
+    """Helper function for JWT authentication"""
+    jwt_auth = JWTAuthentication()
+    try:
+        user_auth = jwt_auth.authenticate(request)
+        if user_auth is None:
+            return None, JsonResponse({"error": "Authentication required"}, status=401)
+        return user_auth[0], None
+    except Exception as e:
+        return None, JsonResponse({"error": f"Authentication error: {str(e)}"}, status=401)
+    
+
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from .models import Task, Utilisateur
+from datetime import datetime
+import json
+from django.utils import timezone
+
+def authenticate_user(request):
+    """Helper function for JWT authentication"""
+    jwt_auth = JWTAuthentication()
+    try:
+        user_auth = jwt_auth.authenticate(request)
+        if user_auth is None:
+            return None, JsonResponse({"error": "Authentication required"}, status=401)
+        return user_auth[0], None
+    except Exception as e:
+        return None, JsonResponse({"error": f"Authentication error: {str(e)}"}, status=401)
+
+@csrf_exempt
+def create_task(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
+    
+    user, error_response = authenticate_user(request)
+    if error_response:
+        return error_response
+    
+    # Only directors can create tasks
+    if not user.is_directeur():
+        return JsonResponse({"error": "Permission denied"}, status=403)
+    
+    try:
+        data = json.loads(request.body)
+        required_fields = ['title', 'description', 'deadline', 'assigned_to_id']
+        if not all(field in data for field in required_fields):
+            return JsonResponse({"error": "Missing fields"}, status=400)
+        
+        # Get assistant user
+        try:
+            assigned_to = Utilisateur.objects.get(
+                utilisateur_id=data['assigned_to_id'],
+                role__in=['assistant_niveau_1', 'assistant_niveau_2']
+            )
+        except Utilisateur.DoesNotExist:
+            return JsonResponse({"error": "Assistant not found"}, status=404)
+        
+        try:
+            deadline = datetime.strptime(data['deadline'], "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD HH:MM:SS"}, status=400)
+        
+        task = Task.objects.create(
+            title=data['title'],
+            description=data['description'],
+            deadline=deadline,
+            assigned_by=user,
+            assigned_to=assigned_to
+        )
+        
+        return JsonResponse({
+            "success": "Task created",
+            "task_id": task.id,
+            "status": task.status
+        }, status=201)
+
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+@csrf_exempt
+def update_task_status(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
+    
+    user, error_response = authenticate_user(request)
+    if error_response:
+        return error_response
+    
+    try:
+        data = json.loads(request.body)
+        if 'task_id' not in data or 'new_status' not in data:
+            return JsonResponse({"error": "Missing task_id or new_status"}, status=400)
+        
+        try:
+            task = Task.objects.get(id=data['task_id'])
+        except Task.DoesNotExist:
+            return JsonResponse({"error": "Task not found"}, status=404)
+        
+        # Verify permissions
+        if user.utilisateur_id != task.assigned_to.utilisateur_id and not user.is_directeur():
+            return JsonResponse({"error": "Permission denied"}, status=403)
+        
+        if data['new_status'] not in ['en_attente', 'en_cours', 'termine']:
+            return JsonResponse({"error": "Invalid status"}, status=400)
+        
+        task.status = data['new_status']
+        task.save()
+        
+        return JsonResponse({
+            "success": "Status updated",
+            "new_status": task.status
+        })
+
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+@csrf_exempt
+def list_tasks(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
+    
+    user, error_response = authenticate_user(request)
+    if error_response:
+        return error_response
+    
+    try:
+        data = json.loads(request.body) if request.body else {}
+        
+        # Director sees all tasks they assigned
+        if user.is_directeur():
+            tasks = Task.objects.filter(assigned_by=user)
+        # Assistants see only their tasks
+        elif user.is_assistant():
+            tasks = Task.objects.filter(assigned_to=user)
+        else:
+            return JsonResponse({"error": "Permission denied"}, status=403)
+        
+        # Apply filters
+        status_filter = data.get('status')
+        if status_filter in ['en_attente', 'en_cours', 'termine']:
+            tasks = tasks.filter(status=status_filter)
+        
+        assistant_filter = data.get('assistant_id')
+        if assistant_filter and (user.is_directeur() or user.is_admin()):
+            tasks = tasks.filter(assigned_to__utilisateur_id=assistant_filter)
+        
+        # Prepare response
+        tasks_data = []
+        for task in tasks.order_by('-created_at'):
+            tasks_data.append({
+                "id": task.id,
+                "title": task.title,
+                "description": task.description,
+                "created_at": task.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                "deadline": task.deadline.strftime("%Y-%m-%d %H:%M:%S"),
+                "status": task.status,
+                "is_overdue": timezone.now() > task.deadline,
+                "assigned_by": {
+                    "utilisateur_id": task.assigned_by.utilisateur_id,
+                    "name": f"{task.assigned_by.first_name} {task.assigned_by.last_name}"
+                },
+                "assigned_to": {
+                    "utilisateur_id": task.assigned_to.utilisateur_id,
+                    "name": f"{task.assigned_to.first_name} {task.assigned_to.last_name}"
+                }
+            })
+        
+        return JsonResponse({"tasks": tasks_data})
+
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)

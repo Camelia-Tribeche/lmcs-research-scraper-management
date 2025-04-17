@@ -5,6 +5,13 @@ from . import api_views
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import settings
 from publications.api_views import PublicationSyncView  # Import the updated sync view
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import settings
+from .views import statistics_labo
+from .views import chercheur_statistics
+
+from .views import (create_task, update_task_status, 
+                   list_tasks)
 
 # Set up API router
 router = DefaultRouter()
@@ -37,7 +44,13 @@ urlpatterns = [
     
     # 🔄 Publication Synchronization
     path('api/publications/synchronize/', PublicationSyncView.as_view(), name='synchronize_publications'),
-
+    # task functionalities
+    path('api/tasks/create/', create_task, name='create_task'),
+    path('api/tasks/update-status/', update_task_status, name='update_task_status'),
+    path('api/tasks/list/', list_tasks, name='list_tasks'),
+    #statistiques
+    path('statistiques/', statistics_labo, name='statistiques'),
+    path("chercheur/statistiques/", chercheur_statistics, name="chercheur-statistiques"),
     # 🛠 API Endpoints
     path('api/', include(router.urls)),  # DRF ViewSets (Users, Researchers, Publications, etc.)
 ]
