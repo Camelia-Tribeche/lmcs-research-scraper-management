@@ -2604,3 +2604,12 @@ code 400, message Bad request syntax ('{')
 "POST /api/publications/synchronize/ HTTP/1.1" 400 113
 "POST /api/publications/synchronize/ HTTP/1.1" 400 80
 "POST /api/publications/synchronize/ HTTP/1.1" 200 603
+"POST /api/token/ HTTP/1.1" 200 483
+"POST /api/users/create/ HTTP/1.1" 400 111
+"POST /api/users/create/ HTTP/1.1" 201 470
+"POST /api/token/ HTTP/1.1" 400 103
+"POST /api/token/ HTTP/1.1" 200 483
+"GET /api/chercheurs/1/edit/ HTTP/1.1" 405 40
+"PUT /api/chercheurs/1/edit/ HTTP/1.1" 403 63
+"PUT /api/chercheurs/1/edit/ HTTP/1.1" 400 43
+"PUT /api/chercheurs/1/edit/ HTTP/1.1" 200 322

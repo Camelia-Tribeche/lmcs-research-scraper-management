@@ -49,6 +49,7 @@ class IsOwnerOrStaff(permissions.BasePermission):
     Custom permission to only allow owners of a researcher profile to edit it,
     or director/level 2 assistants to edit any profile.
     Administrators cannot modify researcher profiles.
+    Chercheurs can modify their own profiles.
     """
     def has_object_permission(self, request, view, obj):
         # Allow all authenticated users to view profiles
@@ -56,23 +57,30 @@ class IsOwnerOrStaff(permissions.BasePermission):
             return True
             
         # Check if the requesting user is the owner of the profile
-        if hasattr(obj, 'chercheur'):
-            is_owner = obj.chercheur == request.user.chercheur
-        elif hasattr(obj, 'chercheur_id') and hasattr(request.user, 'chercheur'):
-            is_owner = obj.chercheur_id == request.user.chercheur.chercheur_id
-        else:
-            is_owner = False
-            
+        is_owner = False
+        
+        # Si l'utilisateur est un chercheur
+        if request.user.role == 'chercheur' and hasattr(request.user, 'chercheur_id') and request.user.chercheur_id is not None:
+            # Si l'objet est un chercheur
+            if hasattr(obj, 'chercheur_id'):
+                is_owner = obj.chercheur_id == request.user.chercheur_id.chercheur_id
+            # Si l'objet a une relation avec un chercheur
+            elif hasattr(obj, 'chercheur_id_id'):
+                is_owner = obj.chercheur_id_id == request.user.chercheur_id.chercheur_id
+            # Si l'objet est un utilisateur avec un chercheur associé
+            elif hasattr(obj, 'chercheur') and obj.chercheur is not None:
+                is_owner = obj.chercheur.chercheur_id == request.user.chercheur_id.chercheur_id
+        
         # Allow director and level 2 assistant to edit any profile
         is_staff = (request.user.role == 'directeur' or 
-                   (request.user.role == 'assistant' and 
-                    getattr(request.user, 'assistant_level', 1) == 2))
+                   request.user.role == 'assistant_niveau_2')
         
         # Admin can only manage user accounts, not researcher data
         if request.user.role == 'administrateur':
             return view.basename == 'user'  # Only for user views, not researcher data
             
         return is_owner or is_staff
+
 
 class CanSynchronizePublications(permissions.BasePermission):
     """

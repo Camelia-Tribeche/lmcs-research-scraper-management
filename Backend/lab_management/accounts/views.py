@@ -220,9 +220,15 @@ def chercheur_update(request, chercheur_id):
     chercheur = get_object_or_404(Chercheur, chercheur_id=chercheur_id)
     
     # Access control
-    if request.user.role == 'chercheur' and (not request.user.chercheur or request.user.chercheur.chercheur_id != chercheur_id):
-        messages.error(request, "Vous n'avez pas les droits pour modifier ce chercheur")
-        return redirect('dashboard')
+    if request.user.role == 'chercheur':
+        # Vérifier si l'utilisateur est lié à un chercheur
+        if not hasattr(request.user, 'chercheur_id') or request.user.chercheur_id is None:
+            messages.error(request, "Votre compte n'est pas lié à un profil de chercheur")
+            return redirect('dashboard')
+        # Vérifier si l'utilisateur est le propriétaire du profil
+        if request.user.chercheur_id.chercheur_id != chercheur_id:
+            messages.error(request, "Vous n'avez pas les droits pour modifier ce chercheur")
+            return redirect('dashboard')
    
     if request.method == 'POST':
         form = ChercheurForm(request.POST, instance=chercheur)
