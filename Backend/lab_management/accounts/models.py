@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from time import timezone
 
 class Chercheur(models.Model):
     chercheur_id = models.IntegerField(primary_key=True) 
@@ -50,7 +51,7 @@ class Conf_journal(models.Model):
     nom = models.CharField(max_length=500)
     type = models.CharField(max_length=100, blank=True, null=True)
     thematique = models.CharField(max_length=255, blank=True, null=True)
-    scope = models.CharField(max_length=255, blank=True, null=True)
+    scope = models.CharField(max_length=2000, blank=True, null=True)
     lieu = models.CharField(max_length=255, blank=True, null=True)
     periode = models.CharField(max_length=255, blank=True, null=True)
     periodicite = models.CharField(max_length=100, blank=True, null=True)
@@ -158,3 +159,26 @@ class Utilisateur(AbstractUser):
     def save(self, *args, **kwargs):
         # Remove the assistant level handling since it's now part of the role
         super().save(*args, **kwargs)
+
+from django.db import models
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+class Task(models.Model):
+    STATUS_CHOICES = [
+        ('en_attente', 'En attente'),
+        ('en_cours', 'En cours'),
+        ('termine', 'Termine'),
+    ]
+
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    deadline = models.DateTimeField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='en_attente')
+    assigned_by = models.ForeignKey(User, related_name='tasks_assigned', on_delete=models.CASCADE)
+    assigned_to = models.ForeignKey(User, related_name='tasks_received', on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title

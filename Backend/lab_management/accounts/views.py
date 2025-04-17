@@ -1,3 +1,4 @@
+from time import timezone
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
@@ -8,6 +9,15 @@ from .forms import UserRegistrationForm, UserUpdateForm, ChercheurForm
 from .decorators import role_required
 from django.contrib import messages
 import logging
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from datetime import datetime
+import json
+from .models import Task
+from django.db.models import Count,Min
+from .models import Chercheur, Publication, Conf_journal, Pub_classement,Utilisateur
+from django.contrib.auth.decorators import login_required
 
 logger = logging.getLogger(__name__)
 
@@ -275,14 +285,7 @@ def chercheur_delete(request, chercheur_id):
     return render(request, 'accounts/chercheur_confirm_delete.html', {'chercheur': chercheur})
 
 
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Count,Min
-import json
-from .models import Chercheur, Publication, Conf_journal, Pub_classement,Utilisateur
-from datetime import datetime
-from django.contrib.auth.decorators import login_required
-from rest_framework_simplejwt.authentication import JWTAuthentication
+
 
 @csrf_exempt
 def statistics_labo(request):
@@ -446,4 +449,174 @@ def chercheur_statistics(request):
         return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)
 
 
+def authenticate_user(request):
+    """Helper function for JWT authentication"""
+    jwt_auth = JWTAuthentication()
+    try:
+        user_auth = jwt_auth.authenticate(request)
+        if user_auth is None:
+            return None, JsonResponse({"error": "Authentication required"}, status=401)
+        return user_auth[0], None
+    except Exception as e:
+        return None, JsonResponse({"error": f"Authentication error: {str(e)}"}, status=401)
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from .models import Task, Utilisateur
+from datetime import datetime
+import json
+from django.utils import timezone
 
+def authenticate_user(request):
+    """Helper function for JWT authentication"""
+    jwt_auth = JWTAuthentication()
+    try:
+        user_auth = jwt_auth.authenticate(request)
+        if user_auth is None:
+            return None, JsonResponse({"error": "Authentication required"}, status=401)
+        return user_auth[0], None
+    except Exception as e:
+        return None, JsonResponse({"error": f"Authentication error: {str(e)}"}, status=401)
+
+@csrf_exempt
+def create_task(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
+    
+    user, error_response = authenticate_user(request)
+    if error_response:
+        return error_response
+    
+    # Only directors can create tasks
+    if not user.is_directeur():
+        return JsonResponse({"error": "Permission denied"}, status=403)
+    
+    try:
+        data = json.loads(request.body)
+        required_fields = ['title', 'description', 'deadline', 'assigned_to_id']
+        if not all(field in data for field in required_fields):
+            return JsonResponse({"error": "Missing fields"}, status=400)
+        
+        # Get assistant user
+        try:
+            assigned_to = Utilisateur.objects.get(
+                utilisateur_id=data['assigned_to_id'],
+                role__in=['assistant_niveau_1', 'assistant_niveau_2']
+            )
+        except Utilisateur.DoesNotExist:
+            return JsonResponse({"error": "Assistant not found"}, status=404)
+        
+        try:
+            deadline = datetime.strptime(data['deadline'], "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD HH:MM:SS"}, status=400)
+        
+        task = Task.objects.create(
+            title=data['title'],
+            description=data['description'],
+            deadline=deadline,
+            assigned_by=user,
+            assigned_to=assigned_to
+        )
+        
+        return JsonResponse({
+            "success": "Task created",
+            "task_id": task.id,
+            "status": task.status
+        }, status=201)
+
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+@csrf_exempt
+def update_task_status(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
+    
+    user, error_response = authenticate_user(request)
+    if error_response:
+        return error_response
+    
+    try:
+        data = json.loads(request.body)
+        if 'task_id' not in data or 'new_status' not in data:
+            return JsonResponse({"error": "Missing task_id or new_status"}, status=400)
+        
+        try:
+            task = Task.objects.get(id=data['task_id'])
+        except Task.DoesNotExist:
+            return JsonResponse({"error": "Task not found"}, status=404)
+        
+        # Verify permissions
+        if user.utilisateur_id != task.assigned_to.utilisateur_id and not user.is_directeur():
+            return JsonResponse({"error": "Permission denied"}, status=403)
+        
+        if data['new_status'] not in ['en_attente', 'en_cours', 'termine']:
+            return JsonResponse({"error": "Invalid status"}, status=400)
+        
+        task.status = data['new_status']
+        task.save()
+        
+        return JsonResponse({
+            "success": "Status updated",
+            "new_status": task.status
+        })
+
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+@csrf_exempt
+def list_tasks(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
+    
+    user, error_response = authenticate_user(request)
+    if error_response:
+        return error_response
+    
+    try:
+        data = json.loads(request.body) if request.body else {}
+        
+        # Director sees all tasks they assigned
+        if user.is_directeur():
+            tasks = Task.objects.filter(assigned_by=user)
+        # Assistants see only their tasks
+        elif user.is_assistant():
+            tasks = Task.objects.filter(assigned_to=user)
+        else:
+            return JsonResponse({"error": "Permission denied"}, status=403)
+        
+        # Apply filters
+        status_filter = data.get('status')
+        if status_filter in ['en_attente', 'en_cours', 'termine']:
+            tasks = tasks.filter(status=status_filter)
+        
+        assistant_filter = data.get('assistant_id')
+        if assistant_filter and (user.is_directeur() or user.is_admin()):
+            tasks = tasks.filter(assigned_to__utilisateur_id=assistant_filter)
+        
+        # Prepare response
+        tasks_data = []
+        for task in tasks.order_by('-created_at'):
+            tasks_data.append({
+                "id": task.id,
+                "title": task.title,
+                "description": task.description,
+                "created_at": task.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                "deadline": task.deadline.strftime("%Y-%m-%d %H:%M:%S"),
+                "status": task.status,
+                "is_overdue": timezone.now() > task.deadline,
+                "assigned_by": {
+                    "utilisateur_id": task.assigned_by.utilisateur_id,
+                    "name": f"{task.assigned_by.first_name} {task.assigned_by.last_name}"
+                },
+                "assigned_to": {
+                    "utilisateur_id": task.assigned_to.utilisateur_id,
+                    "name": f"{task.assigned_to.first_name} {task.assigned_to.last_name}"
+                }
+            })
+        
+        return JsonResponse({"tasks": tasks_data})
+
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)

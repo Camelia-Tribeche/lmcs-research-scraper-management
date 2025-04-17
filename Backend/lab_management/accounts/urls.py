@@ -7,6 +7,9 @@ from rest_framework import settings
 from .views import statistics_labo
 from .views import chercheur_statistics
 
+from .views import (create_task, update_task_status, 
+                   list_tasks)
+
 # Set up API router
 router = DefaultRouter()
 router.register(r'users', api_views.UtilisateurViewSet)
@@ -35,6 +38,10 @@ urlpatterns = [
     path('api/chercheurs/<str:chercheur_id>/edit/', api_views.ChercheurUpdateView.as_view(), name='chercheur_update'),
     path('api/chercheurs/<str:chercheur_id>/delete/', api_views.ChercheurDeleteView.as_view(), name='chercheur_delete'),
     
+    path('api/tasks/create/', create_task, name='create_task'),
+    path('api/tasks/update-status/', update_task_status, name='update_task_status'),
+    path('api/tasks/list/', list_tasks, name='list_tasks'),
+
     # 🔄 Publication Synchronization
     path('api/publications/synchronize/', api_views.PublicationViewSet.as_view({'post': 'synchronize'}), name='synchronize_publications'),
 
