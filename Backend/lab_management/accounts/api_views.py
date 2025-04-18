@@ -289,6 +289,7 @@ class ChercheurViewSet(viewsets.ModelViewSet):
     """
     API endpoint for managing researcher profiles.
     """
+    
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
     lookup_field = 'chercheur_id'
