@@ -122,7 +122,7 @@ class IsAssistantNiveau2(permissions.BasePermission):
             'synchronize'  # Synchronizing publications
         ]
         
-        return view.action in write_actions or request.method not in ['GET', 'HEAD', 'OPTIONS']
+        return request.method in ['POST', 'PUT', 'PATCH']
 
 
 class CanModifyPublications(permissions.BasePermission):
