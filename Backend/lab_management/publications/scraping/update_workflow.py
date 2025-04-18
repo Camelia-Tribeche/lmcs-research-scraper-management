@@ -611,19 +611,26 @@ class UpdateWorkflow:
                  update_publication(pub_classement, new_pub_class_data)
 
       # Finally, update the researchers table (only overwrite hindex, url_scholar, url_dblp directly):
-
-        logger.info("[DB SYNC] Synchronisation des chercheurs (mise à jour des 3 champs)...")
+        logger.info("[DB SYNC] Synchronisation des chercheurs (mise à jour des 3 champs via nom_complet)...")
         df_chercheur = pd.read_excel(self.classified_file, sheet_name="chercheur")
+
         for _, row in df_chercheur.iterrows():
             try:
-                  # Here we update the 3 fields unconditionally
-                  Chercheur.objects.filter(chercheur_id=row['chercheur_id']).update(
-                       hindex=row.get('hindex', row.get('hindex', '0')),
-                       url_scholar=row.get('url_scholar', ''),
-                       url_dblp=row.get('url_dblp', '')
-                    )
+                  nom = row.get('nom_complet', '').strip()
+                  if not nom:
+                     logger.warning("Nom complet manquant pour une ligne, mise à jour ignorée.")
+                     continue
+
+                  updated_count = Chercheur.objects.filter(nom_complet=nom).update(
+                  hindex=row.get('hindex', '0'),
+                  url_scholar=row.get('url_scholar', ''),
+                  url_dblp=row.get('url_dblp', '')
+                )
+                  if updated_count == 0:
+                     logger.warning(f"[DB SYNC] Aucun chercheur trouvé avec le nom '{nom}'.")
             except Exception as e:
-                  logger.error(f"Erreur lors de la synchronisation du chercheur {row.get('nom_complet', 'inconnu')}: {str(e)}")
+                 logger.error(f"Erreur lors de la synchronisation du chercheur {nom}: {str(e)}")
+
 
     
     def run_workflow(self):
