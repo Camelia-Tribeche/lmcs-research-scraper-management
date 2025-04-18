@@ -126,16 +126,51 @@ class ChercheurListView(generics.ListAPIView):
         filters.SearchFilter, 
         filters.OrderingFilter
     ]
+from django_filters import rest_framework as django_filters
+
+# Définir la classe ChercheurFilter à l'extérieur des autres classes
+class ChercheurFilter(django_filters.FilterSet):
+    """
+    Custom filter for Chercheur model that supports partial matching for text fields.
+    """
+    etablissement_origine = django_filters.CharFilter(lookup_expr='icontains')
+    qualite = django_filters.CharFilter(lookup_expr='icontains')
+    grade_recherche = django_filters.CharFilter(lookup_expr='icontains')
+    equipe = django_filters.CharFilter(lookup_expr='icontains')
+    nom_complet = django_filters.CharFilter(lookup_expr='icontains')
+    diplome = django_filters.CharFilter(lookup_expr='icontains')
+    statut = django_filters.CharFilter(lookup_expr='icontains')
+    mail = django_filters.CharFilter(lookup_expr='icontains')
     
-    # Define filterable fields
-    filterset_fields = [
-        'etablissement_origine', 
-        'qualite', 
-        'grade_recherche', 
-        'hindex', 
-        'equipe',
-        'nom_complet'  # Add this line to explicitly allow filtering by name
+    class Meta:
+        model = Chercheur
+        fields = [
+            'etablissement_origine', 
+            'qualite', 
+            'grade_recherche', 
+            'hindex', 
+            'equipe',
+            'nom_complet',
+            'diplome',
+            'statut',
+            'mail'
+        ]
+
+# Puis modifier les classes ChercheurListView et ChercheurViewSet
+class ChercheurListView(generics.ListAPIView):
+    queryset = Chercheur.objects.all()
+    serializer_class = ChercheurSerializer
+    permission_classes = [AllowAny]
+    
+    # Add filter backends
+    filter_backends = [
+        DjangoFilterBackend, 
+        filters.SearchFilter, 
+        filters.OrderingFilter
     ]
+    
+    # Utiliser la classe filterset définie plus haut
+    filterset_class = ChercheurFilter
     
     # Add search fields for more flexible searching
     search_fields = [
@@ -144,7 +179,7 @@ class ChercheurListView(generics.ListAPIView):
         'qualite', 
         'grade_recherche', 
         'equipe',
-        '^nom_complet'  # Adds prefix matching
+        '^nom_complet'
     ]
     
     # Allow ordering by various fields
@@ -153,6 +188,99 @@ class ChercheurListView(generics.ListAPIView):
         'etablissement_origine', 
         'hindex'
     ]
+
+class ChercheurViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint for managing researcher profiles.
+    """
+    queryset = Chercheur.objects.all()
+    serializer_class = ChercheurSerializer
+    lookup_field = 'chercheur_id'
+    
+    # Add filter backends
+    filter_backends = [
+        DjangoFilterBackend, 
+        filters.SearchFilter, 
+        filters.OrderingFilter
+    ]
+    
+    # Utiliser la classe filterset définie plus haut
+    filterset_class = ChercheurFilter
+    
+    # Add search fields for more flexible searching
+    search_fields = [
+        'nom_complet', 
+        'etablissement_origine', 
+        'qualite', 
+        'grade_recherche', 
+        'equipe',
+        '^nom_complet'
+    ]
+    
+    # Allow ordering by various fields
+    ordering_fields = [
+        'nom_complet', 
+        'etablissement_origine', 
+        'hindex'
+    ]
+    
+    # Le reste de la classe reste inchangé
+    def get_permissions(self):
+        """
+        Personnalisation des permissions:
+        - Les chercheurs peuvent modifier leur propre profil
+        - Les directeurs et assistants niveau 2 peuvent modifier tous les profils
+        """
+        permission_classes = [IsAuthenticated]
+        
+        # Vérifier si l'utilisateur est un chercheur qui modifie son propre profil
+        if self.request.user.role == 'chercheur':
+            permission_classes.append(IsOwnerOrStaff)
+        # Sinon, vérifier les autres rôles autorisés
+        else:
+            permission_classes.append(IsDirector | IsAssistantNiveau2)
+            
+        return [permission() for permission in permission_classes]
+    
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=kwargs.get('partial', False))
+        serializer.is_valid(raise_exception=True)
+        
+        # Check if chercheur_id is being changed
+        new_chercheur_id = serializer.validated_data.get('chercheur_id')
+        if new_chercheur_id and instance.chercheur_id != new_chercheur_id:
+            # Si l'utilisateur est un chercheur, vérifier qu'il modifie son propre profil
+            if request.user.role == 'chercheur':
+                if not hasattr(request.user, 'chercheur_id') or request.user.chercheur_id is None or request.user.chercheur_id.chercheur_id != instance.chercheur_id:
+                    return Response({"detail": "Vous n'avez pas la permission de modifier l'ID de ce chercheur."}, 
+                                   status=status.HTTP_403_FORBIDDEN)
+            
+            # Keep all the old data except the ID
+            old_data = {field: getattr(instance, field) for field in serializer.fields 
+                       if field != 'chercheur_id' and hasattr(instance, field)}
+            
+            # Delete the old instance
+            old_id = instance.chercheur_id
+            instance.delete()
+            
+            # Create a new instance with the new ID
+            new_instance = Chercheur(chercheur_id=new_chercheur_id, **old_data)
+            new_instance.save()
+            
+            # Update any related users
+            users = Utilisateur.objects.filter(chercheur_id=old_id)
+            for user in users:
+                user.chercheur_id = new_instance
+                user.save()
+            
+            # Return the updated serializer data with the new instance
+            updated_serializer = self.get_serializer(new_instance)
+            return Response(updated_serializer.data)
+        else:
+            # Normal update if ID isn't being changed
+            self.perform_update(serializer)
+            return Response(serializer.data)       
 class ChercheurCreateView(generics.CreateAPIView):
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
@@ -290,65 +418,6 @@ def perform_update(self, serializer):
         if password:
             user.set_password(password)
             user.save()
-
-class ChercheurViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint for managing researcher profiles.
-    """
-    
-    queryset = Chercheur.objects.all()
-    serializer_class = ChercheurSerializer
-    lookup_field = 'chercheur_id'
-    
-    def get_permissions(self):
-        """
-        Override permissions based on action:
-        - list/retrieve: anyone can view researcher profiles
-        - create: only admin and director 
-        - update: director, level 2 assistant, or owner
-        - delete: only director
-        """
-        if self.action in ['list', 'retrieve']:
-            permission_classes = [AllowAny]
-        elif self.action == 'create':
-            permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator)]
-        elif self.action in ['update', 'partial_update']:
-            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2| IsOwnerOrStaff)]
-        elif self.action == 'destroy':
-            permission_classes = [IsAuthenticated & IsDirector]
-        else:
-            permission_classes = [IsAuthenticated & IsDirector]
-        return [permission() for permission in permission_classes]
-    
-    def update(self, request, *args, **kwargs):
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=kwargs.get('partial', False))
-        serializer.is_valid(raise_exception=True)
-        
-        # Check if chercheur_id is being changed
-        new_chercheur_id = serializer.validated_data.get('chercheur_id')
-        if new_chercheur_id and instance.chercheur_id != new_chercheur_id:
-            # Keep all the old data except the ID
-            old_data = {field: getattr(instance, field) for field in serializer.fields 
-                       if field != 'chercheur_id' and hasattr(instance, field)}
-            
-            # Delete the old instance
-            old_id = instance.chercheur_id
-            instance.delete()
-            
-            # Create a new instance with the new ID
-            new_instance = Chercheur(chercheur_id=new_chercheur_id, **old_data)
-            new_instance.save()
-            
-            # Update any related users
-            Utilisateur.objects.filter(chercheur_id=old_id).update(chercheur_id=new_instance)
-            
-            return Response(serializer.data)
-        else:
-            # Normal update if ID isn't being changed
-            self.perform_update(serializer)
-            return Response(serializer.data)
-
 
 class PublicationViewSet(viewsets.ModelViewSet):
     """

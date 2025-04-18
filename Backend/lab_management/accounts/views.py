@@ -159,13 +159,14 @@ def chercheur_list(request):
     # Filtering logic
     etablissement = request.GET.get('etablissement')
     qualite = request.GET.get('qualite')
-    grade = request.GET.get('grade')
+    grade = request.GET.get('grade_recherche')
     hindex = request.GET.get('hindex')
     equipe = request.GET.get('equipe')
     
     # Apply general search if provided
     if search_query:
         from django.db.models import Q
+        # Recherche insensible à la casse
         chercheurs = chercheurs.filter(
             Q(nom_complet__icontains=search_query) |
             Q(etablissement_origine__icontains=search_query) |
@@ -176,20 +177,21 @@ def chercheur_list(request):
             Q(statut__icontains=search_query) |
             Q(mail__icontains=search_query)
         )
-    
+
     # Apply filters if provided
     if etablissement:
         chercheurs = chercheurs.filter(etablissement_origine__icontains=etablissement)
     if qualite:
         chercheurs = chercheurs.filter(qualite__icontains=qualite)
     if grade:
-        # Utiliser une requête Q pour permettre une correspondance plus flexible pour les grades
-        # Cela permet de trouver "maitre assistant classe A" et "maitre assistant classe B" 
-        # quand on recherche simplement "maitre assistant"
-        from django.db.models import Q
-        chercheurs = chercheurs.filter(Q(grade_recherche__icontains=grade))
+        chercheurs = chercheurs.filter(grade_recherche__icontains=grade)
     if hindex:
-        chercheurs = chercheurs.filter(hindex__icontains=hindex)
+        # Pour hindex, on pourrait vouloir une correspondance exacte ou une valeur supérieure
+        try:
+            h_value = int(hindex)
+            chercheurs = chercheurs.filter(hindex__gte=h_value)
+        except ValueError:
+            chercheurs = chercheurs.filter(hindex__icontains=hindex)
     if equipe:
         chercheurs = chercheurs.filter(equipe__icontains=equipe)
     
