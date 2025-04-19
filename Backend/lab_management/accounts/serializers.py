@@ -55,6 +55,9 @@ class ClassementSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class PubClassementSerializer(serializers.ModelSerializer):
+    classement_nom = serializers.CharField(source='class_id.nom', read_only=True)
+
     class Meta:
         model = Pub_classement
-        fields = '__all__'
+        fields = [field.name for field in Pub_classement._meta.fields] + ['classement_nom']
+
