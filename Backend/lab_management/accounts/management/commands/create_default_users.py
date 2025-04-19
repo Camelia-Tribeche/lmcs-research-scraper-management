@@ -26,6 +26,6 @@ class Command(BaseCommand):
                 password='directeur_password',
                 role='directeur'
             )
-            self.stdout.write(self.style.SUCCESS('Director user created'))
+            self.stdout.write(self.style.SUCCESS('Director user created')) 
         else:
             self.stdout.write(self.style.WARNING('Director user already exists'))

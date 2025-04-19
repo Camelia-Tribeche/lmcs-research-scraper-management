@@ -129,6 +129,7 @@ class UpdateWorkflow:
                         
                         # Obtenir les détails complets de l'auteur
                         author = scholarly.fill(author)
+                        hindex = author.get('hindex', 'non_disponible') or 'non_disponible'
                         
                         # Générer un chercheur_id auto-incrémenté
                         chercheur_id = scrapingGS.generate_chercheur_id(scrapingGS.chercheur_counter)
@@ -148,7 +149,7 @@ class UpdateWorkflow:
                             "qualite": "enseignant-chercheur",
                             "grade_recherche": "non_disponible",
                             "statut": "actif",
-                            "hindex": "disponible",
+                            "hindex": hindex,
                             "equipe": "non_disponible",
                             "url_dblp": "non_disponible",
                             "url_scholar": profile_url,
@@ -471,36 +472,6 @@ class UpdateWorkflow:
         except Exception as e:
             logger.error(f"[ERROR] Erreur lors du classement des publications: {str(e)}")
             raise
-    
-    """def run_hindex(self):
-        """"""Exécute le script de calcul du h-index."""
-    """logger.info("[STEP 5] Exécution du calcul du h-index...")
-        
-        try:
-            # Import dynamique pour éviter l'exécution au démarrage
-            from publications.scraping import hindex
-            from selenium import webdriver
-            from selenium.webdriver.chrome.service import Service
-            from selenium.webdriver.chrome.options import Options
-            from webdriver_manager.chrome import ChromeDriverManager
-            
-            # Charger le fichier Excel
-            df = pd.read_excel(self.classified_file, sheet_name="chercheur")
-            
-            # Calculer le h-index pour chaque chercheur
-            df["hindex"] = df["nom_complet"].apply(hindex.get_h_index)
-            
-            # Sauvegarder les résultats
-            with pd.ExcelWriter(self.classified_file, engine="openpyxl", mode="a", if_sheet_exists="replace") as writer:
-                df.to_excel(writer, sheet_name="chercheur", index=False)
-            
-            logger.info(f"[STEP 5] Calcul du h-index terminé. Fichier mis à jour: {self.classified_file}")
-            return self.classified_file
-            
-        except Exception as e:
-            logger.error(f"[ERROR] Erreur lors du calcul du h-index: {str(e)}")
-            raise"""
-    
     def update_database(self):
         
         """Met à jour la base de données avec les données du fichier Excel final."""

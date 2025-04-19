@@ -172,7 +172,7 @@ for author_name in author_names:
                 "qualite": "enseignant-chercheur",  # valeur par défaut
                 "grade_recherche": "non_disponible",
                 "statut": "actif",  # valeur par défaut
-                "hindex": "disponible",
+                "hindex": author.get('hindex', 'non_disponible'),
                 "equipe": "non_disponible",
                 "url_dblp": "non_disponible",
                 "url_scholar": profile_url,
