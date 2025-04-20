@@ -310,7 +310,7 @@ def chercheur_delete(request, chercheur_id):
     
     return render(request, 'accounts/chercheur_confirm_delete.html', {'chercheur': chercheur})
 
-
+from django.db.models import Count, Sum, Avg
 
 @csrf_exempt
 def statistics_labo(request):
@@ -335,7 +335,8 @@ def statistics_labo(request):
                 stats["par_grade"] = list(Chercheur.objects.values("grade_recherche").annotate(total=Count("chercheur_id")))
                 stats["top_hindex"] = list(Chercheur.objects.exclude(hindex=None).order_by("-hindex").values("nom_complet", "hindex")[:5])
                 stats["top_publications"] = list(Chercheur.objects.annotate(nb_pub=Count("publication")).order_by("-nb_pub").values("nom_complet", "nb_pub")[:5])
-
+                stats["chercheurs_internes"] = Chercheur.objects.filter( Q(etablissement_origine__iexact='ESI') | Q(etablissement_origine__iexact='esi') | Q(etablissement_origine__iexact='Ecole Nationale Supérieure d\'Informatique')).count(),
+                stats["chercheurs_externes"] =Chercheur.objects.exclude( Q(etablissement_origine__iexact='ESI') | Q(etablissement_origine__iexact='esi') | Q(etablissement_origine__iexact='Ecole Nationale Supérieure d\'Informatique')).count(),
             elif critere == "publication":
                 if not date_debut or not date_fin:
                     return JsonResponse({"error": "Les champs 'date_debut' et 'date_fin' sont requis pour les publications."}, status=400)
@@ -349,13 +350,22 @@ def statistics_labo(request):
                 except ValueError:
                     return JsonResponse({"error": "Format de date invalide. Utilisez le format : 'AAAA' (ex : 2024)."}, status=400)
 
-                stats["total_publications"] = Publication.objects.filter(annee__range=[date_debut, date_fin]).count()
-                stats["par_annee"] = list(Publication.objects.filter(annee__range=[date_debut, date_fin]).values("annee").annotate(total=Count("publication_id")))
-                stats["par_editeur"] = list(Publication.objects.filter(annee__range=[date_debut, date_fin]).values("editeur").annotate(total=Count("publication_id")))
-                stats["classement"] = list(Pub_classement.objects.filter(pub_id__annee__range=[date_debut, date_fin]).values("classement").annotate(total=Count("pub_id")))
-                stats["par_type"] = list(Conf_journal.objects.filter(pub_id__annee__range=[date_debut, date_fin]).values("type").annotate(total=Count("pub_id")))
+                # Base queryset avec filtre de date
+                publications = Publication.objects.filter(annee__range=[date_debut, date_fin])
 
+                # Statistiques principales
+                stats.update({
+                 "total_publications": publications.count(),
+                 "par_annee": list(publications.values("annee").annotate(total=Count("publication_id"))),
+                 "top_editeurs": list(publications.exclude(editeur="non_disponible").values("editeur").annotate(total=Count("publication_id")).order_by("-total")[:5]),
+                 "total_citations": publications.aggregate(total=Sum("nombre_citations"))["total"] or 0,
+                 "moyenne_citations": publications.aggregate(moyenne=Avg("nombre_citations"))["moyenne"] or 0,
+                 "top_citations": list(publications.exclude(nombre_citations="non_disponible").order_by("-nombre_citations").values("titre_publication", "nombre_citations")[:5]),
+                 "top_numero_parution": list(publications.exclude(numero_parution="non_disponible").values("numero_parution").annotate(total=Count("publication_id")).order_by("-total")[:5]),
+                 "top_volumes": list(publications.exclude(volume="non_disponible").values("volume").annotate(total=Count("publication_id")).order_by("-total")[:5]),
+})
             elif critere == "journal/conf":
+                stats["par_type"] = list(Conf_journal.objects.values("type").annotate(total=Count("pub_id")))
                 stats["top_conf_journaux"] = list(Conf_journal.objects.values("nom").annotate(total=Count("pub_id")).order_by("-total")[:5])
                 stats["par_periodicite"] = list(Conf_journal.objects.values("periodicite").annotate(total=Count("pub_id")))
                 stats["internes"] = Conf_journal.objects.filter(lieu__in=["Algeria", "Algérie"]).count()
@@ -372,6 +382,9 @@ def statistics_labo(request):
                 stats["top_connexions"] = list(Utilisateur.objects.order_by("-last_login").values("first_name","last_name", "last_login")[:5])
                 stats["ajoutés_entre_les_dates"] = Utilisateur.objects.filter(date_joined__year__gte=date_debut, date_joined__year__lte=date_fin).count()
 
+            elif critere == "classement":
+                stats["source_classements"] = list(Classement.objects.values("nom").annotate(total=Count("class_id")).order_by("nom"))
+                stats["classements"] = list(Pub_classement.objects.values("classement").annotate(total=Count("class_id")).order_by("classement"))
             else:
                 return JsonResponse({"error": f"Critère '{critere}' non reconnu."}, status=400)
 
@@ -401,42 +414,23 @@ def chercheur_statistics(request):
             stats = {}
             # Nombre total de publications
             stats["total_publications"] = Publication.objects.filter(chercheur_id=chercheur_id).count()
-
             # Nombre de publications par année
-            stats["publications_par_annee"] = list(
-                Publication.objects.filter(chercheur_id=chercheur_id)
-                .values("annee")
-                .annotate(total=Count("publication_id"))
-            )
-
+            stats["publications_par_annee"] = list(Publication.objects.filter(chercheur_id=chercheur_id).values("annee").annotate(total=Count("publication_id")) )
             # Nombre de publications en conférence vs journal
-            stats["publications_par_type"] = list(
-                Conf_journal.objects.filter(pub_id__chercheur_id=chercheur_id)
-                .values("type")
-                .annotate(total=Count("pub_id"))
-            )
-
+            stats["publications_par_type"] = list(Conf_journal.objects.filter(pub_id__chercheur_id=chercheur_id).values("type").annotate(total=Count("pub_id")))
             # H-index du chercheur
             stats["hindex"] = chercheur.hindex
-
             # Première année de publication
-            premiere_annee = Publication.objects.filter(chercheur_id=chercheur, annee__isnull=False).aggregate(
-                Min("annee")
-            )["annee__min"]
+            premiere_annee = Publication.objects.filter(chercheur_id=chercheur, annee__isnull=False).aggregate( Min("annee") )["annee__min"]
             stats["premiere_annee"] = premiere_annee if premiere_annee is not None else "non disponible"
-
             # Dernière année de publication
             annees_valides = Publication.objects.filter(chercheur_id=chercheur).exclude(annee__isnull=True).exclude(annee="non disponible").values_list("annee", flat=True)
             annees_valides = [int(a) for a in annees_valides if str(a).isdigit()]
             derniere_annee = max(annees_valides) if annees_valides else "non disponible"
             stats["derniere_annee"] = derniere_annee
-
             # Nombre de publications sur les 5 dernières années
             annee_actuelle = datetime.now().year
-            stats["publications_5_dernieres_annees"] = Publication.objects.filter(
-                chercheur_id=chercheur_id,
-                annee__gte=annee_actuelle - 5
-            ).count()
+            stats["publications_5_dernieres_annees"] = Publication.objects.filter(chercheur_id=chercheur_id, annee__gte=annee_actuelle - 5 ).count()
 
             return JsonResponse(stats, safe=False, status=200)
 
@@ -619,3 +613,57 @@ def list_tasks(request):
 
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+@csrf_exempt
+def assistant_recent_completed_tasks(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST method required"}, status=405)
+    
+    user, error_response = authenticate_user(request)
+    if error_response:
+        return error_response
+    
+    if not user.is_assistant():
+        return JsonResponse({"error": "Permission denied"}, status=403)
+    
+    try:
+        now = timezone.now()
+        
+        # Récupérer les 6 dernières tâches terminées
+        tasks = Task.objects.filter(
+            assigned_to=user,
+            status='termine'
+        ).order_by('-updated_at')[:6]  # Changement à 6 tâches
+        
+        activities = []
+        
+        for task in tasks:
+            # Calculer le temps écoulé depuis la fin de la tâche
+            time_since_completion = now - task.updated_at
+            
+            # Formatage simplifié du temps écoulé
+            if time_since_completion.days > 0:
+                time_ago = f"{time_since_completion.days}j"
+            elif time_since_completion.seconds >= 3600:
+                hours = time_since_completion.seconds // 3600
+                time_ago = f"{hours}h"
+            else:
+                minutes = time_since_completion.seconds // 60
+                time_ago = f"{minutes}min"
+            
+            # Ajouter seulement le titre et le temps écoulé
+            activities.append({
+                "title": task.title,
+                "time_ago": time_ago
+            })
+        
+        return JsonResponse({
+            "status": "success",
+            "activities": activities  # Renommage pour plus de clarté
+        })
+    
+    except Exception as e:
+        return JsonResponse({
+            "status": "error",
+            "message": str(e)
+        }, status=500)

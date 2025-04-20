@@ -11,7 +11,7 @@ from .views import statistics_labo
 from .views import chercheur_statistics
 
 from .views import (create_task, update_task_status, 
-                   list_tasks)
+                   list_tasks,assistant_recent_completed_tasks)
 
 # Set up API router
 router = DefaultRouter()
@@ -48,6 +48,7 @@ urlpatterns = [
     path('api/tasks/create/', create_task, name='create_task'),
     path('api/tasks/update-status/', update_task_status, name='update_task_status'),
     path('api/tasks/list/', list_tasks, name='list_tasks'),
+     path('api/recent_completed_tasks/',assistant_recent_completed_tasks, name='assistant_recent_completed_tasks'),
     #statistiques
     path('statistiques/', statistics_labo, name='statistiques'),
     path("chercheur/statistiques/", chercheur_statistics, name="chercheur-statistiques"),
