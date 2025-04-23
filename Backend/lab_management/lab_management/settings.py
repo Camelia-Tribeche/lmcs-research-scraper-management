@@ -109,9 +109,9 @@ WSGI_APPLICATION = 'lab_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'project_db',
+        'NAME': 'lmcs_bdd',
         'USER': 'root',
-        'PASSWORD': 'plzwork',
+        'PASSWORD': 'sirine.123@',
         'HOST': 'localhost',
         'PORT': '3306',
     }
@@ -170,6 +170,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
+## photo de profile 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field

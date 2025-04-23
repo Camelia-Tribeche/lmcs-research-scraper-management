@@ -12,7 +12,13 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from datetime import datetime
 import json
 from django.db.models import Count,Min
-from .models import Chercheur, Publication, Conf_journal, Pub_classement,Utilisateur
+from .models import Chercheur, Publication, Conf_journal, Pub_classement,Utilisateur,Classement
+from django.db.models import Q
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+
 
 
 logger = logging.getLogger(__name__)
@@ -72,7 +78,7 @@ def user_create(request):
     Create a new user - restricted to admin and director.
     """
     if request.method == 'POST':
-        form = UserRegistrationForm(request.POST, is_admin_or_director=True)
+        form = UserRegistrationForm(request.POST,request.FILES, is_admin_or_director=True)
         if form.is_valid():
             user = form.save(commit=False)
             chercheur_id = form.cleaned_data.get('chercheur_id')
@@ -120,7 +126,7 @@ def user_update(request, user_id):
         return redirect('dashboard')
     
     if request.method == 'POST':
-        form = UserUpdateForm(request.POST, instance=user)
+        form = UserUpdateForm(request.POST, request.FILES, instance=user)
         if form.is_valid():
             form.save()
             messages.success(request, "Profil mis à jour avec succès!")
@@ -132,15 +138,21 @@ def user_update(request, user_id):
 
 @login_required
 @role_required(['administrateur', 'directeur'])
+@login_required
+@role_required(['administrateur', 'directeur'])
 def user_delete(request, user_id):
     """
-    Delete a user - restricted to admin and director.
+    Delete a user (and their profile photo) - restricted to admin and director.
     """
     user = get_object_or_404(Utilisateur, id=user_id)
     
     if request.method == 'POST':
+        # Supprimer la photo de profil s'il y en a une
+        if user.photo:
+            user.photo.delete(save=False)
+        
         user.delete()
-        messages.success(request, "Utilisateur supprimé avec succès!")
+        messages.success(request, "Utilisateur et photo supprimés avec succès!")
         return redirect('user_list')
     
     return render(request, 'accounts/user_confirm_delete.html', {'user': user})
@@ -296,6 +308,7 @@ def chercheur_update(request, chercheur_id):
     
     return render(request, 'accounts/chercheur_form.html', {'form': form, 'chercheur': chercheur})
 @login_required
+
 @role_required(['administrateur', 'directeur'])
 def chercheur_delete(request, chercheur_id):
     """
@@ -667,3 +680,22 @@ def assistant_recent_completed_tasks(request):
             "status": "error",
             "message": str(e)
         }, status=500)
+
+@api_view(['PUT', 'POST'])
+@permission_classes([IsAuthenticated])
+def update_profile_photo(request):
+    user = request.user
+    if 'photo' in request.FILES:
+        user.photo = request.FILES['photo']
+        user.save()
+        return Response({'message': 'Photo de profil mise à jour avec succès.'}, status=status.HTTP_200_OK)
+    return Response({'error': 'Aucune photo envoyée.'}, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def delete_profile_photo(request):
+    user = request.user
+    if user.photo:
+        user.photo.delete(save=True)
+        return Response({'message': 'Photo de profil supprimée avec succès.'}, status=status.HTTP_200_OK)
+    return Response({'error': 'Aucune photo à supprimer.'}, status=status.HTTP_400_BAD_REQUEST)

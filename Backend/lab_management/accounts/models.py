@@ -125,7 +125,9 @@ class Utilisateur(AbstractUser):
     num_tel = models.CharField(max_length=20, blank=True, null=True)
     chercheur_id = models.ForeignKey(Chercheur, on_delete=models.SET_NULL, blank=True, null=True, db_column='chercheur_id')
     role = models.CharField(max_length=50, choices=ROLE_CHOICES, null=False, blank=False)
-    
+    # photo de profile 
+    photo = models.ImageField(upload_to='profile_photos/', blank=True, null=True)
+
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
     
@@ -181,3 +183,4 @@ class Task(models.Model):
 
     def __str__(self):
         return self.title
+    

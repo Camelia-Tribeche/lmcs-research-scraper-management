@@ -1,12 +1,14 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from .models import Utilisateur, Chercheur
+
+
 class UserRegistrationForm(UserCreationForm):
     chercheur_id = forms.CharField(max_length=50, required=False, help_text="ID du chercheur si applicable")
     
     class Meta:
         model = Utilisateur
-        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role', 'chercheur_id', 'password1', 'password2')
+        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role', 'chercheur_id', 'password1', 'password2','photo')
     
     def __init__(self, *args, **kwargs):
         self.is_admin_or_director = kwargs.pop('is_admin_or_director', False)
@@ -30,7 +32,7 @@ class UserRegistrationForm(UserCreationForm):
 class UserUpdateForm(forms.ModelForm):
     class Meta:
         model = Utilisateur
-        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role')
+        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role','photo')
     
     def __init__(self, *args, **kwargs):
         super(UserUpdateForm, self).__init__(*args, **kwargs)
@@ -71,7 +73,7 @@ class ChercheurForm(forms.ModelForm):
 class UserUpdateForm(forms.ModelForm):
     class Meta:
         model = Utilisateur
-        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role')
+        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role','photo')
     
     def __init__(self, *args, **kwargs):
         super(UserUpdateForm, self).__init__(*args, **kwargs)
