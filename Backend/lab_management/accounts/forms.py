@@ -1,7 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from .models import Utilisateur, Chercheur
-
 from django import forms
 from .models import Publication
 
@@ -33,7 +32,7 @@ class UserRegistrationForm(UserCreationForm):
     
     class Meta:
         model = Utilisateur
-        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role', 'chercheur_id', 'password1', 'password2')
+        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role', 'chercheur_id', 'password1', 'password2','photo')
     
     def __init__(self, *args, **kwargs):
         self.is_admin_or_director = kwargs.pop('is_admin_or_director', False)
@@ -57,7 +56,7 @@ class UserRegistrationForm(UserCreationForm):
 class UserUpdateForm(forms.ModelForm):
     class Meta:
         model = Utilisateur
-        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role')
+        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role','photo')
     
     def __init__(self, *args, **kwargs):
         super(UserUpdateForm, self).__init__(*args, **kwargs)
@@ -95,15 +94,4 @@ class ChercheurForm(forms.ModelForm):
         if Chercheur.objects.filter(chercheur_id=chercheur_id).exists():
             raise forms.ValidationError("Un chercheur avec cet ID existe déjà.")
         return chercheur_id
-class UserUpdateForm(forms.ModelForm):
-    class Meta:
-        model = Utilisateur
-        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role')
     
-    def __init__(self, *args, **kwargs):
-        super(UserUpdateForm, self).__init__(*args, **kwargs)
-        # Only admin and director can change roles
-        user = kwargs.get('instance')
-        if not user or not user.is_admin() and not user.is_directeur():
-            self.fields['role'].disabled = True
-
