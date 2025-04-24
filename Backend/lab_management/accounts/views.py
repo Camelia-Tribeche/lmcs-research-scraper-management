@@ -12,12 +12,14 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from datetime import datetime
 import json
 from django.db.models import Count,Min
-from .models import Chercheur, Publication, Conf_journal, Pub_classement,Utilisateur,Classement
+from .models import Chercheur, Publication, Conf_journal, Pub_classement,Utilisateur,Classement,Task
 from django.db.models import Q
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
+from django.db.models import Sum, IntegerField
+from django.db.models.functions import Cast
 
 
 
@@ -452,70 +454,47 @@ def chercheur_statistics(request):
     else:
         return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)
 
-
 def authenticate_user(request):
-    """Helper function for JWT authentication"""
+    """Fonction d'aide pour l'authentification JWT"""
     jwt_auth = JWTAuthentication()
     try:
         user_auth = jwt_auth.authenticate(request)
         if user_auth is None:
-            return None, JsonResponse({"error": "Authentication required"}, status=401)
+            return None, JsonResponse({"erreur": "Authentification requise"}, status=401)
         return user_auth[0], None
     except Exception as e:
-        return None, JsonResponse({"error": f"Authentication error: {str(e)}"}, status=401)
-    
-
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from rest_framework_simplejwt.authentication import JWTAuthentication
-from .models import Task, Utilisateur
-from datetime import datetime
-import json
-from django.utils import timezone
-
-def authenticate_user(request):
-    """Helper function for JWT authentication"""
-    jwt_auth = JWTAuthentication()
-    try:
-        user_auth = jwt_auth.authenticate(request)
-        if user_auth is None:
-            return None, JsonResponse({"error": "Authentication required"}, status=401)
-        return user_auth[0], None
-    except Exception as e:
-        return None, JsonResponse({"error": f"Authentication error: {str(e)}"}, status=401)
+        return None, JsonResponse({"erreur": f"Erreur d'authentification : {str(e)}"}, status=401)
 
 @csrf_exempt
 def create_task(request):
     if request.method != "POST":
-        return JsonResponse({"error": "POST method required"}, status=405)
+        return JsonResponse({"erreur": "Méthode POST requise"}, status=405)
     
     user, error_response = authenticate_user(request)
     if error_response:
         return error_response
     
-    # Only directors can create tasks
     if not user.is_directeur():
-        return JsonResponse({"error": "Permission denied"}, status=403)
+        return JsonResponse({"erreur": "Permission refusée"}, status=403)
     
     try:
         data = json.loads(request.body)
         required_fields = ['title', 'description', 'deadline', 'assigned_to_id']
         if not all(field in data for field in required_fields):
-            return JsonResponse({"error": "Missing fields"}, status=400)
+            return JsonResponse({"erreur": "Champs requis manquants"}, status=400)
         
-        # Get assistant user
         try:
             assigned_to = Utilisateur.objects.get(
                 utilisateur_id=data['assigned_to_id'],
                 role__in=['assistant_niveau_1', 'assistant_niveau_2']
             )
         except Utilisateur.DoesNotExist:
-            return JsonResponse({"error": "Assistant not found"}, status=404)
+            return JsonResponse({"erreur": "Assistant introuvable"}, status=404)
         
         try:
             deadline = datetime.strptime(data['deadline'], "%Y-%m-%d %H:%M:%S")
         except ValueError:
-            return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD HH:MM:SS"}, status=400)
+            return JsonResponse({"erreur": "Format de date invalide. Utilisez YYYY-MM-DD HH:MM:SS"}, status=400)
         
         task = Task.objects.create(
             title=data['title'],
@@ -526,18 +505,18 @@ def create_task(request):
         )
         
         return JsonResponse({
-            "success": "Task created",
+            "succès": "Tâche créée avec succès",
             "task_id": task.id,
-            "status": task.status
+            "statut": task.status
         }, status=201)
 
     except json.JSONDecodeError:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
+        return JsonResponse({"erreur": "JSON invalide"}, status=400)
 
 @csrf_exempt
 def update_task_status(request):
     if request.method != "POST":
-        return JsonResponse({"error": "POST method required"}, status=405)
+        return JsonResponse({"erreur": "Méthode POST requise"}, status=405)
     
     user, error_response = authenticate_user(request)
     if error_response:
@@ -546,35 +525,34 @@ def update_task_status(request):
     try:
         data = json.loads(request.body)
         if 'task_id' not in data or 'new_status' not in data:
-            return JsonResponse({"error": "Missing task_id or new_status"}, status=400)
+            return JsonResponse({"erreur": "task_id ou new_status manquant"}, status=400)
         
         try:
             task = Task.objects.get(id=data['task_id'])
         except Task.DoesNotExist:
-            return JsonResponse({"error": "Task not found"}, status=404)
+            return JsonResponse({"erreur": "Tâche introuvable"}, status=404)
         
-        # Verify permissions
         if user.utilisateur_id != task.assigned_to.utilisateur_id and not user.is_directeur():
-            return JsonResponse({"error": "Permission denied"}, status=403)
+            return JsonResponse({"erreur": "Permission refusée"}, status=403)
         
         if data['new_status'] not in ['en_attente', 'en_cours', 'termine']:
-            return JsonResponse({"error": "Invalid status"}, status=400)
+            return JsonResponse({"erreur": "Statut invalide"}, status=400)
         
         task.status = data['new_status']
         task.save()
         
         return JsonResponse({
-            "success": "Status updated",
-            "new_status": task.status
+            "succès": "Statut mis à jour avec succès",
+            "nouveau_statut": task.status
         })
 
     except json.JSONDecodeError:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
+        return JsonResponse({"erreur": "JSON invalide"}, status=400)
 
 @csrf_exempt
 def list_tasks(request):
     if request.method != "POST":
-        return JsonResponse({"error": "POST method required"}, status=405)
+        return JsonResponse({"erreur": "Méthode POST requise"}, status=405)
     
     user, error_response = authenticate_user(request)
     if error_response:
@@ -583,16 +561,13 @@ def list_tasks(request):
     try:
         data = json.loads(request.body) if request.body else {}
         
-        # Director sees all tasks they assigned
         if user.is_directeur():
             tasks = Task.objects.filter(assigned_by=user)
-        # Assistants see only their tasks
         elif user.is_assistant():
             tasks = Task.objects.filter(assigned_to=user)
         else:
-            return JsonResponse({"error": "Permission denied"}, status=403)
+            return JsonResponse({"erreur": "Permission refusée"}, status=403)
         
-        # Apply filters
         status_filter = data.get('status')
         if status_filter in ['en_attente', 'en_cours', 'termine']:
             tasks = tasks.filter(status=status_filter)
@@ -601,85 +576,70 @@ def list_tasks(request):
         if assistant_filter and (user.is_directeur() or user.is_admin()):
             tasks = tasks.filter(assigned_to__utilisateur_id=assistant_filter)
         
-        # Prepare response
         tasks_data = []
         for task in tasks.order_by('-created_at'):
             tasks_data.append({
                 "id": task.id,
-                "title": task.title,
+                "titre": task.title,
                 "description": task.description,
-                "created_at": task.created_at.strftime("%Y-%m-%d %H:%M:%S"),
-                "deadline": task.deadline.strftime("%Y-%m-%d %H:%M:%S"),
-                "status": task.status,
-                "is_overdue": timezone.now() > task.deadline,
-                "assigned_by": {
+                "créée_le": task.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                "échéance": task.deadline.strftime("%Y-%m-%d %H:%M:%S"),
+                "statut": task.status,
+                "en_retard": timezone.now() > task.deadline,
+                "assignée_par": {
                     "utilisateur_id": task.assigned_by.utilisateur_id,
-                    "name": f"{task.assigned_by.first_name} {task.assigned_by.last_name}"
+                    "nom": f"{task.assigned_by.first_name} {task.assigned_by.last_name}"
                 },
-                "assigned_to": {
+                "assignée_à": {
                     "utilisateur_id": task.assigned_to.utilisateur_id,
-                    "name": f"{task.assigned_to.first_name} {task.assigned_to.last_name}"
+                    "nom": f"{task.assigned_to.first_name} {task.assigned_to.last_name}"
                 }
             })
         
-        return JsonResponse({"tasks": tasks_data})
+        return JsonResponse({"tâches": tasks_data})
 
     except json.JSONDecodeError:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
+        return JsonResponse({"erreur": "JSON invalide"}, status=400)
 
 @csrf_exempt
-def assistant_recent_completed_tasks(request):
+def latest_finished_tasks(request):
     if request.method != "POST":
-        return JsonResponse({"error": "POST method required"}, status=405)
-    
+        return JsonResponse({"erreur": "Méthode POST requise"}, status=405)
+
     user, error_response = authenticate_user(request)
     if error_response:
         return error_response
-    
+
     if not user.is_assistant():
-        return JsonResponse({"error": "Permission denied"}, status=403)
-    
-    try:
-        now = timezone.now()
-        
-        # Récupérer les 6 dernières tâches terminées
-        tasks = Task.objects.filter(
-            assigned_to=user,
-            status='termine'
-        ).order_by('-updated_at')[:6]  # Changement à 6 tâches
-        
-        activities = []
-        
-        for task in tasks:
-            # Calculer le temps écoulé depuis la fin de la tâche
-            time_since_completion = now - task.updated_at
-            
-            # Formatage simplifié du temps écoulé
-            if time_since_completion.days > 0:
-                time_ago = f"{time_since_completion.days}j"
-            elif time_since_completion.seconds >= 3600:
-                hours = time_since_completion.seconds // 3600
-                time_ago = f"{hours}h"
-            else:
-                minutes = time_since_completion.seconds // 60
-                time_ago = f"{minutes}min"
-            
-            # Ajouter seulement le titre et le temps écoulé
-            activities.append({
-                "title": task.title,
-                "time_ago": time_ago
-            })
-        
-        return JsonResponse({
-            "status": "success",
-            "activities": activities  # Renommage pour plus de clarté
+        return JsonResponse({"erreur": "Permission refusée"}, status=403)
+
+    tasks = Task.objects.filter(
+        assigned_to=user,
+        status='termine'
+    ).order_by('-created_at')[:5]
+
+    tasks_data = []
+    now = timezone.now()
+    for task in tasks:
+        duration = now - task.created_at
+        seconds = duration.total_seconds()
+
+        # Convert the seconds into whole units
+        if seconds >= 86400:
+            duration_str = f"{int(seconds // 86400)} jours"  
+        elif seconds >= 3600:
+            duration_str = f"{int(seconds // 3600)} heures"  
+        elif seconds >= 60:
+            duration_str = f"{int(seconds // 60)} minutes"  
+        else:
+            duration_str = f"{int(seconds)} secondes"  
+
+        tasks_data.append({
+            "titre": task.title,
+            "durée_depuis_la_création": duration_str
         })
-    
-    except Exception as e:
-        return JsonResponse({
-            "status": "error",
-            "message": str(e)
-        }, status=500)
+
+    return JsonResponse({"dernières_tâches_terminées": tasks_data})
 
 @api_view(['PUT', 'POST'])
 @permission_classes([IsAuthenticated])
@@ -689,7 +649,7 @@ def update_profile_photo(request):
         user.photo = request.FILES['photo']
         user.save()
         return Response({'message': 'Photo de profil mise à jour avec succès.'}, status=status.HTTP_200_OK)
-    return Response({'error': 'Aucune photo envoyée.'}, status=status.HTTP_400_BAD_REQUEST)
+    return Response({'erreur': 'Aucune photo envoyée.'}, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
@@ -698,4 +658,27 @@ def delete_profile_photo(request):
     if user.photo:
         user.photo.delete(save=True)
         return Response({'message': 'Photo de profil supprimée avec succès.'}, status=status.HTTP_200_OK)
-    return Response({'error': 'Aucune photo à supprimer.'}, status=status.HTTP_400_BAD_REQUEST)
+    return Response({'erreur': 'Aucune photo à supprimer.'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+def get_most_cited_researcher():
+   
+    top = (
+        Publication.objects
+        .exclude(nombre_citations__isnull=True)  
+        .annotate(nombre_citations_int=Cast('nombre_citations', IntegerField()))
+        .values('chercheur_id')
+        .annotate(total_citations=Sum('nombre_citations_int'))
+        .order_by('-total_citations')
+        .first()
+    )
+
+    if top:
+        chercheur = Chercheur.objects.get(chercheur_id=top['chercheur_id'])
+        return {
+            'nom_complet': chercheur.nom_complet,
+            'total_citations': top['total_citations']
+        }
+    else:
+        return {'message': 'No data available'}

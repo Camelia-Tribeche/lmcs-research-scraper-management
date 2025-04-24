@@ -70,15 +70,4 @@ class ChercheurForm(forms.ModelForm):
         if Chercheur.objects.filter(chercheur_id=chercheur_id).exists():
             raise forms.ValidationError("Un chercheur avec cet ID existe déjà.")
         return chercheur_id
-class UserUpdateForm(forms.ModelForm):
-    class Meta:
-        model = Utilisateur
-        fields = ('email', 'first_name', 'last_name', 'num_tel', 'role','photo')
     
-    def __init__(self, *args, **kwargs):
-        super(UserUpdateForm, self).__init__(*args, **kwargs)
-        # Only admin and director can change roles
-        user = kwargs.get('instance')
-        if not user or not user.is_admin() and not user.is_directeur():
-            self.fields['role'].disabled = True
-

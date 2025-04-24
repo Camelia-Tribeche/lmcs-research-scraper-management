@@ -6,10 +6,10 @@ from django_filters.rest_framework import DjangoFilterBackend
 from publications.api_views import PublicationSyncView
 from django.conf import settings
 from django.conf.urls.static import static
-from .views import statistics_labo, chercheur_statistics, create_task, update_task_status, list_tasks, assistant_recent_completed_tasks,update_profile_photo, delete_profile_photo
+from .views import statistics_labo, chercheur_statistics, create_task, update_task_status, list_tasks,latest_finished_tasks,update_profile_photo, delete_profile_photo
 from . import views # Importez explicitement votre fichier de vues principal
 
-# Set up API router
+# Set up API router 
 router = DefaultRouter()
 router.register(r'users', api_views.UtilisateurViewSet) # Assurez-vous que UtilisateurViewSet est dans api_views ou changez l'import
 router.register(r'chercheurs', api_views.ChercheurViewSet) # Assurez-vous que ChercheurViewSet est dans api_views ou changez l'import
@@ -44,7 +44,7 @@ urlpatterns = [
     path('api/tasks/create/', create_task, name='create_task'),
     path('api/tasks/update-status/', update_task_status, name='update_task_status'),
     path('api/tasks/list/', list_tasks, name='list_tasks'),
-    path('api/recent_completed_tasks/', assistant_recent_completed_tasks, name='assistant_recent_completed_tasks'),
+    path('api/tasks/latest-finished/', latest_finished_tasks, name='latest_finished_tasks'),
     # statistiques (Conservez)
     path('statistiques/', statistics_labo, name='statistiques'),
     path("chercheur/statistiques/", chercheur_statistics, name="chercheur-statistiques"),
@@ -54,6 +54,7 @@ urlpatterns = [
     path('api/photo/', update_profile_photo, name='update_profile_photo'),  # POST ou PUT
     path('api/photo/delete/', delete_profile_photo, name='delete_profile_photo'),  # DELETE
 
+    path('api/most-cited-researcher/', views.most_cited_researcher_view, name='most_cited_researcher'),
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 REST_FRAMEWORK = {
