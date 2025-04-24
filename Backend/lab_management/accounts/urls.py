@@ -9,6 +9,9 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import settings
 from .views import statistics_labo
 from .views import chercheur_statistics
+from django.conf import settings
+from django.conf.urls.static import static
+from .api_views import PublicationPDFUploadView
 
 from .views import (create_task, update_task_status, 
                    list_tasks,assistant_recent_completed_tasks)
@@ -52,9 +55,15 @@ urlpatterns = [
     #statistiques
     path('statistiques/', statistics_labo, name='statistiques'),
     path("chercheur/statistiques/", chercheur_statistics, name="chercheur-statistiques"),
+    
+    # uploading a pub_pdf 
+    path('api/publications/<str:pk>/upload-pdf/', PublicationPDFUploadView.as_view(), name='publication_upload_pdf'),
+
     # 🛠 API Endpoints
     path('api/', include(router.urls)),  # DRF ViewSets (Users, Researchers, Publications, etc.)
-]
+
+]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
 REST_FRAMEWORK = {
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',

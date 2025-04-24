@@ -40,6 +40,7 @@ class UtilisateurSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"role": "Ce champ est obligatoire."})
         return data
 class PublicationSerializer(serializers.ModelSerializer):
+    pub_pdf = serializers.FileField(required=False)
     class Meta:
         model = Publication
         fields = '__all__'

@@ -124,36 +124,34 @@ class IsAssistantNiveau2(permissions.BasePermission):
         
         return request.method in ['POST', 'PUT', 'PATCH']
 
-
 class CanModifyPublications(permissions.BasePermission):
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
             return False
-        
-        # Prevent unauthorized users from creating publications
+
+        # Allow POST for upload endpoint to go to object-level check
         if request.method == 'POST':
-            return request.user.role in ['directeur', 'assistant_niveau_2']
-        
+            return True
+
         return True
-                
+
     def has_object_permission(self, request, view, obj):
-        # Allow read access to all
+        # Allow read access to everyone
         if request.method in permissions.SAFE_METHODS:
             return True
-        
-        # Director and level 2 assistant can modify any publication
-        if (request.user.role == 'directeur' or 
-            request.user.role == 'assistant_niveau_2'):
+
+        # Director and assistant level 2 can modify any publication
+        if request.user.role in ['directeur', 'assistant_niveau_2']:
             return True
-        
-        # Researchers can modify their own publications
+
+        # Chercheurs can modify their own publications
         if request.user.role == 'chercheur':
-            # More robust check for chercheur_id
             try:
-                # Use chercheur_id foreign key comparison
-                return (obj.chercheur_id_id == request.user.chercheur_id.chercheur_id)
+                return obj.chercheur_id == request.user.chercheur_id
             except Exception as e:
                 print(f"Permission check error: {e}")
                 return False
-        
+
         return False
+
+

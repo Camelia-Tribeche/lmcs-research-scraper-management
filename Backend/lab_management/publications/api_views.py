@@ -384,7 +384,10 @@ class PublicationSyncView(APIView):
                         'annee': row.get('annee', ''),
                         'co_auteurs': row.get('co_auteurs', ''),
                         'nombre_citations': row.get('nombre_citations', '0'),
-                        'editeur': row.get('editeur', '')
+                        'editeur': row.get('editeur', ''),
+                        'nombre_pages': row['nombre_pages'],
+                        'volume': row['volume'],
+                        'lien': row['lien'],
                     }
                 )
             except Exception as e:
