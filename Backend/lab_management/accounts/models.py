@@ -37,6 +37,8 @@ class Publication(models.Model):
     editeur = models.CharField(max_length=255, blank=True, null=True)
     numero_parution = models.CharField(max_length=100, blank=True, null=True)
     source_link = models.CharField(max_length=500, blank=True, null=True)
+    pub_pdf = models.FileField(upload_to='publications_pdfs/', blank=True, null=True)
+
 
     class Meta:
         db_table = 'publication'

@@ -26,7 +26,7 @@ class UtilisateurSerializer(serializers.ModelSerializer):
     class Meta:
         model = Utilisateur
         fields = ('utilisateur_id', 'email', 'first_name', 'last_name', 'num_tel', 'role', 
-                 'chercheur_id', 'chercheur_details', 'password')
+                 'chercheur_id', 'chercheur_details', 'password','photo')
     
     def validate_role(self, value):
         """Validate that the role is not 'etranger'"""
@@ -40,6 +40,7 @@ class UtilisateurSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"role": "Ce champ est obligatoire."})
         return data
 class PublicationSerializer(serializers.ModelSerializer):
+    pub_pdf = serializers.FileField(required=False)
     class Meta:
         model = Publication
         fields = '__all__'

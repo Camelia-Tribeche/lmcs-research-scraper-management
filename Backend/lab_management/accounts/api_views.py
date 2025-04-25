@@ -27,8 +27,11 @@ from .serializers import (
 from .permissions import (
     IsDirector, IsAdministrator, IsAssistantNiveau1,IsAssistantNiveau2,
     IsAnyAssistant, IsResearcher, IsOwnerOrStaff, CanSynchronizePublications,
-    CanModifyPublications
+    CanModifyPublications ,
 )
+
+from rest_framework.views import APIView
+from rest_framework.parsers import MultiPartParser, FormParser
 
 class CustomAuthToken(ObtainAuthToken):
     """
@@ -497,12 +500,39 @@ class PublicationViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             permission_classes = [AllowAny]
         else:
-            permission_classes = [IsAuthenticated & CanModifyPublications]  # Replace with actual permission
+            permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2)]  
         return [permission() for permission in permission_classes]
 
     def perform_create(self, serializer):
         """Custom create to handle related objects"""
         serializer.save()
+
+
+class PublicationPDFUploadView(APIView):
+    parser_classes = (MultiPartParser, FormParser)
+    permission_classes = [IsAuthenticated & CanModifyPublications]  # Adjust if needed
+    
+    def post(self, request, pk, format=None):
+        try:
+            publication = Publication.objects.get(pk=pk)
+        except Publication.DoesNotExist:
+            return Response({"error": "Publication not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # 🔐 This is the line that enforces object-level permission manually
+        self.check_object_permissions(request, publication)
+
+        pub_pdf = request.FILES.get('pub_pdf')
+        if not pub_pdf:
+           return Response({"error": "No file uploaded"}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not pub_pdf.name.lower().endswith('.pdf') or pub_pdf.content_type != 'application/pdf':
+           return Response({"error": "Le fichier doit être un PDF."}, status=status.HTTP_400_BAD_REQUEST)
+
+        publication.pub_pdf = pub_pdf
+        publication.save()
+
+        return Response({"message": "Fichier PDF ajouté avec succès"}, status=status.HTTP_200_OK)
+   
 
 class ConfJournalViewSet(viewsets.ModelViewSet):
     """
