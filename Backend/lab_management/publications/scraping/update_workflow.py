@@ -503,7 +503,12 @@ class UpdateWorkflow:
                'annee': row.get('annee', ''),
                'co_auteurs': row.get('co_auteurs', ''),
                'nombre_citations': row.get('nombre_citations', '0'),
-               'editeur': row.get('editeur', '')
+               'editeur': row.get('editeur', ''),
+               'source_link':row.get('source_link',''),
+               'numero_parution':row.get('numero_parution',''),
+               'volume':row.get('volume',''),
+               'nombre_pages':row.get('nombre_pages',''),
+               'lien':row.get('lien','')
             }
             update_publication(publication, new_pub_data)
 

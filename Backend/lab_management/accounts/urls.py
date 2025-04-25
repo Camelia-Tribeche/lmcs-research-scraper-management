@@ -12,8 +12,6 @@ from django.conf import settings
 from django.conf.urls.static import static
 from .api_views import PublicationPDFUploadView
 
-from .views import (create_task, update_task_status, 
-                   list_tasks,assistant_recent_completed_tasks)
 from .views import statistics_labo, chercheur_statistics, create_task, update_task_status, list_tasks,latest_finished_tasks,update_profile_photo, delete_profile_photo
 from . import views # Importez explicitement votre fichier de vues principal
 
@@ -66,7 +64,7 @@ urlpatterns = [
     path('api/photo/', update_profile_photo, name='update_profile_photo'),  # POST ou PUT
     path('api/photo/delete/', delete_profile_photo, name='delete_profile_photo'),  # DELETE
 
-    path('api/most-cited-researcher/', views.most_cited_researcher_view, name='most_cited_researcher'),
+    path('api/most-cited-researcher/', views.get_most_cited_researcher, name='get_most_cited_researcher'),
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 REST_FRAMEWORK = {

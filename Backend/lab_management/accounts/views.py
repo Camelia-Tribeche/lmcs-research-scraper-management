@@ -674,12 +674,20 @@ def delete_profile_photo(request):
     return Response({'erreur': 'Aucune photo à supprimer.'}, status=status.HTTP_400_BAD_REQUEST)
 
 
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from django.db.models import Sum, IntegerField
+from django.db.models.functions import Cast
 
-def get_most_cited_researcher():
-   
+from .models import Publication, Chercheur
+
+@api_view(['GET'])
+@permission_classes([AllowAny])  # 👈 This makes the endpoint public
+def get_most_cited_researcher(request):
     top = (
         Publication.objects
-        .exclude(nombre_citations__isnull=True)  
+        .exclude(nombre_citations__isnull=True)
         .annotate(nombre_citations_int=Cast('nombre_citations', IntegerField()))
         .values('chercheur_id')
         .annotate(total_citations=Sum('nombre_citations_int'))
@@ -689,9 +697,9 @@ def get_most_cited_researcher():
 
     if top:
         chercheur = Chercheur.objects.get(chercheur_id=top['chercheur_id'])
-        return {
+        return Response({
             'nom_complet': chercheur.nom_complet,
             'total_citations': top['total_citations']
-        }
+        })
     else:
-        return {'message': 'No data available'}
+        return Response({'message': 'No data available'})
