@@ -2,9 +2,9 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 
 class Chercheur(models.Model):
-    chercheur_id = models.IntegerField(primary_key=True) 
+    chercheur_id = models.AutoField(primary_key=True) 
     nom_complet = models.CharField(max_length=255, null=False)
-    mail = models.CharField(max_length=255, blank=True, null=True)  # Not EmailField to match SQL schema exactly
+    mail = models.CharField(max_length=255, blank=True, null=True)  
     tel = models.CharField(max_length=50, blank=True, null=True)
     diplome = models.CharField(max_length=100, blank=True, null=True)
     etablissement_origine = models.CharField(max_length=255, blank=True, null=True)

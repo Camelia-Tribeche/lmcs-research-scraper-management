@@ -240,12 +240,25 @@ def chercheur_create(request):
         form = ChercheurForm(request.POST)
         if form.is_valid():
             chercheur = form.save()
-            messages.success(request, "Chercheur créé avec succès!")
+            
+            # Trigger automatic scraping for the newly created researcher
+            try:
+                from publications.scraping.single_researcher_scraper import scrape_researcher
+                scraping_result = scrape_researcher(chercheur_id=chercheur.chercheur_id)
+    
+                if scraping_result['status'] == 'success':
+                 messages.success(request, f"Chercheur créé avec succès! Les publications ont été automatiquement récupérées.")
+                else:
+                  messages.warning(request, f"Chercheur créé avec succès, mais une erreur est survenue lors de la récupération des publications: {scraping_result['message']}")
+            except Exception as e:
+             messages.warning(request, f"Chercheur créé avec succès, mais une erreur est survenue lors de la récupération des publications: {str(e)}")
+                
             return redirect('chercheur_list')
     else:
         form = ChercheurForm()
     
     return render(request, 'accounts/chercheur_form.html', {'form': form})
+
 
 def chercheur_detail(request, chercheur_id):
     """

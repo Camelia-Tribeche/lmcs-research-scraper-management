@@ -9,6 +9,8 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics, filters
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from django.shortcuts import get_object_or_404
+
 
 # Import your models and serializers
 from .models import Publication, Conf_journal, Classement, Pub_classement
@@ -97,7 +99,25 @@ class UserDetailView(generics.RetrieveAPIView):
 class UserUpdateView(generics.UpdateAPIView):
     queryset = Utilisateur.objects.all()
     serializer_class = UtilisateurSerializer
-    permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator | IsOwnerOrStaff)]
+    
+    # Modified permission_classes to allow authenticated users
+    permission_classes = [IsAuthenticated]
+    
+    def get_object(self):
+        # Get the requested user ID from the URL
+        requested_user_id = self.kwargs.get('pk')
+        
+        # If user is trying to edit their own profile, allow it
+        if int(requested_user_id) == self.request.user.pk:
+            return self.request.user
+        
+        # For editing other users, require director or admin role
+        if not (self.request.user.is_directeur() or self.request.user.is_admin()):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("Vous n'avez pas la permission de modifier le profil d'autres utilisateurs")
+        
+        # If user has appropriate permissions, get the requested user
+        return get_object_or_404(Utilisateur, pk=requested_user_id)
     
     def perform_update(self, serializer):
         with transaction.atomic():
@@ -108,6 +128,7 @@ class UserUpdateView(generics.UpdateAPIView):
             if password:
                 user.set_password(password)
                 user.save()
+
 
 class UserDeleteView(generics.DestroyAPIView):
     queryset = Utilisateur.objects.all()
@@ -180,6 +201,7 @@ class ChercheurListView(generics.ListAPIView):
         'grade_recherche', 
         'equipe',
         '^nom_complet'
+        'mail'
     ]
     
     # Allow ordering by various fields
@@ -214,7 +236,8 @@ class ChercheurViewSet(viewsets.ModelViewSet):
         'qualite', 
         'grade_recherche', 
         'equipe',
-        '^nom_complet'
+        '^nom_complet',
+        'mail'
     ]
     
     # Allow ordering by various fields
@@ -285,6 +308,24 @@ class ChercheurCreateView(generics.CreateAPIView):
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
     permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator)]
+    
+    def perform_create(self, serializer):
+        chercheur = serializer.save()
+        
+        # Trigger automatic scraping for the newly created researcher
+        
+        try:
+         from publications.scraping.single_researcher_scraper import scrape_researcher
+         scraping_result = scrape_researcher(
+             chercheur_id=chercheur.chercheur_id,
+             chercheur_name=chercheur.nom_complet)
+
+         if scraping_result['status'] != 'success':
+          print(f"Warning: Scraping failed for researcher {chercheur.nom_complet}: {scraping_result['message']}")
+        except Exception as e:
+         print(f"Error during scraping for researcher {chercheur.nom_complet}: {str(e)}")
+          
+        
 
 class ChercheurDetailView(generics.RetrieveAPIView):
     queryset = Chercheur.objects.all()
