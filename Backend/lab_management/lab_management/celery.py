@@ -16,7 +16,6 @@ app.conf.update(
     CELERY_TASK_POOL = 'solo',
 )
 
-
 # Load task modules from all registered Django app configs.
 app.autodiscover_tasks() 
 

@@ -192,6 +192,19 @@ LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
 
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = [
+
+    "http://localhost:8000",  # ou ton front, s'il est lancé depuis un fichier HTML
+
+    "null"  # si tu ouvres ton front comme un fichier HTML local (file:///)
+]
+
+CORS_ALLOWED_ORIGIN_REGEXES = [
+
+    r"^null$",
+
+]
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -230,11 +243,9 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'redis://localhost:6379'
 
-# celery beat schedule
 CELERY_BEAT_SCHEDULE = {
-    'sync-on-jan-1st': {
+    'sync-publications-regularly': {
         'task': 'publications.tasks.trigger_publication_sync',
-        'schedule': crontab(minute=28, hour=0, day_of_month=26, month_of_year=4),
-        # 🠉 1st January at 00:00 exactly
+        'schedule': crontab(),  # <== means every minute
     },
 }

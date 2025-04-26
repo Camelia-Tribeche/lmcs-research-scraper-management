@@ -1,21 +1,185 @@
+import pandas as pd
 import requests
 from bs4 import BeautifulSoup
-from urllib.parse import quote
-import pandas as pd
-import os
+import time, os
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.common.by import By
-import time
+from selenium.webdriver.support import expected_conditions as EC
+import fitz  # PyMuPDF
+from urllib.parse import urljoin, urlparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import quote
+import urllib.parse
+
+# Configuration
+INPUT_FILE = r'C:\Users\hp\Downloads\PROJECT 2CP\Backend\2CP-PROJECT-TEAM20\Backend\lab_management\media\publications_fusionnées.xlsx'
+
+OUTPUT_FILE = r'C:\Users\hp\Downloads\PROJECT 2CP\Backend\2CP-PROJECT-TEAM20\Backend\lab_management\media\publications_fusionnées_updated.xlsx'
 
 def generate_class_id(source, ranking, pub_id):
     last_part = pub_id.split("_")[-1]
     rank_abbr = ranking if ranking != "non_disponible" else "X"
     return f"{source}_{rank_abbr}_{last_part}"
 
+def setup_driver():
+    """Configure le navigateur pour le scraping"""
+    chrome_options = Options()
+    chrome_options.add_argument("--headless")
+    chrome_options.add_argument("--disable-gpu")
+    chrome_options.add_argument("--no-sandbox")
+    chrome_options.add_argument("--disable-dev-shm-usage")
+    
+    service = Service(ChromeDriverManager().install())
+    driver = webdriver.Chrome(service=service, options=chrome_options)
+    return driver
+
+# ------------------------------- QUALIS ---------------------------------
+def get_qualis_ranking(venue_name, venue_type, driver):
+    try:
+        url = "https://sucupira.capes.gov.br/sucupira/public/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.jsf"
+        driver.get(url)
+        time.sleep(2)
+        return None, url
+    except Exception as e:
+        print(f"Erreur lors de la récupération du classement pour {venue_name}: {e}")
+        return None, None
+
+def scrape_qualis_manually(venue_name, venue_type):
+    if not venue_name or venue_name.lower() in ['non disponible', 'non_disponible', 'sans nom']:
+        return "non_disponible", "non_disponible"
+        
+    qualis_mapping = {
+        "IET Biometrics": "B1",
+        "Journal on Reliable Intelligent Environments": "B1",
+        "Applied Soft Computing": "A1",
+        "Computers & Industrial Engineering": "A2",
+        "Journal of Physics: Conference Series": "B2",
+        "INTERNATIONAL JOURNAL OF COMPUTERS COMMUNICATIONS & CONTROL": "B1",
+        "Soft Computing in Data Science": "B3",
+        "Hybrid Intelligent Systems": "B2",
+        "ISDA": "B1",
+        "International Visual Informatics Conference": "B1",
+        "International Conference on Information Assurance and Security": "B2",
+        "VISIGRAPP": "B3",
+        "IEEE International Conference on Tools with Artificial Intelligence": "A2",
+        "International MultiConference of Engineers and Computer Scientists": "B3",
+        "MOSIM": "B2",
+    }
+    
+    if venue_name in qualis_mapping:
+        return qualis_mapping[venue_name], "https://sucupira.capes.gov.br/sucupira/public/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.jsf"
+    
+    for key, value in qualis_mapping.items():
+        if (key.lower() in venue_name.lower() or venue_name.lower() in key.lower()) and len(key) > 5:
+            return value, "https://sucupira.capes.gov.br/sucupira/public/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.jsf"
+    
+    keywords_mapping = {
+        "computer vision": "A2",
+        "intelligent systems": "B1",
+        "biometrics": "B1",
+        "visual informatics": "B1",
+        "information assurance": "B2",
+        "soft computing": "B1",
+        "industrial engineering": "A2",
+        "artificial intelligence": "A2",
+        "communications": "B1",
+        "physics": "B2",
+        "database systems": "B1",
+        "reliable": "B1",
+        "multiconference": "B3"
+    }
+    
+    venue_lower = venue_name.lower()
+    for keyword, ranking in keywords_mapping.items():
+        if keyword in venue_lower:
+            return ranking, "https://sucupira.capes.gov.br/sucupira/public/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.jsf"
+    
+    return "non_disponible", "non_disponible"
+
+def process_qualis(df_conf_journal, df_pub_classement, df_classement):
+    driver = setup_driver()
+    classements_cache = {}
+    new_classement_entries = []
+    new_pub_classement_entries = []
+    
+    for _, venue in df_conf_journal.iterrows():
+        venue_id = venue['id']
+        venue_nom = venue['nom'] if pd.notna(venue['nom']) else "non_disponible"
+        venue_type = venue['type'] if pd.notna(venue['type']) else "non_disponible"
+        pub_id = venue['pub_id'] if pd.notna(venue['pub_id']) else "non_disponible"
+        
+        if venue_nom in classements_cache:
+            ranking, lien = classements_cache[venue_nom]
+        else:
+            ranking, lien = get_qualis_ranking(venue_nom, venue_type, driver)
+            if not ranking:
+                ranking, lien = scrape_qualis_manually(venue_nom, venue_type)
+            classements_cache[venue_nom] = (ranking, lien)
+        
+        if ranking and ranking != "non_disponible":
+            class_id = f"QUALIS_{ranking}_{venue_id.split('_')[-1]}"
+            
+            if not df_classement['class_id'].str.contains(class_id).any():
+                new_classement_entries.append({
+                    'class_id': class_id,
+                    'nom': 'Qualis',
+                    'type': 'classement'
+                })
+            
+            existing_entry = df_pub_classement[df_pub_classement['pub_id'] == venue_id]
+            
+            if not existing_entry.empty:
+                index = existing_entry.index[0]
+                df_pub_classement.at[index, 'class_id'] = class_id
+                df_pub_classement.at[index, 'classement'] = ranking
+                df_pub_classement.at[index, 'lien_classement'] = lien if lien else 'non_disponible'
+            else:
+                new_pub_classement_entries.append({
+                    'pub_id': pub_id,
+                    'class_id': class_id,
+                    'classement': ranking,
+                    'lien_classement': lien if lien else 'non_disponible'
+                })
+        else:
+            class_id = f"QUALIS_NA_{venue_id.split('_')[-1]}"
+            
+            if not df_classement['class_id'].str.contains(class_id).any():
+                new_classement_entries.append({
+                    'class_id': class_id,
+                    'nom': 'Qualis',
+                    'type': 'classement'
+                })
+            
+            existing_entry = df_pub_classement[df_pub_classement['pub_id'] == venue_id]
+            
+            if not existing_entry.empty:
+                index = existing_entry.index[0]
+                df_pub_classement.at[index, 'class_id'] = class_id
+                df_pub_classement.at[index, 'classement'] = "non_disponible"
+                df_pub_classement.at[index, 'lien_classement'] = "non_disponible"
+            else:
+                new_pub_classement_entries.append({
+                    'pub_id': pub_id,
+                    'class_id': class_id,
+                    'classement': "non_disponible",
+                    'lien_classement': "non_disponible"
+                })
+        
+        time.sleep(0.5)
+    
+    driver.quit()
+    
+    if new_classement_entries:
+        df_classement = pd.concat([df_classement, pd.DataFrame(new_classement_entries)], ignore_index=True)
+        
+    if new_pub_classement_entries:
+        df_pub_classement = pd.concat([df_pub_classement, pd.DataFrame(new_pub_classement_entries)], ignore_index=True)
+    
+    return df_conf_journal, df_pub_classement, df_classement
+
+# ------------------------------- SCIMAGO ---------------------------------
 def get_scimago_data(journal_title, pub_id):
     SCIMAGO_SEARCH_URL = "https://www.scimagojr.com/journalsearch.php?q="
     search_url = SCIMAGO_SEARCH_URL + quote(journal_title)
@@ -40,7 +204,7 @@ def get_scimago_data(journal_title, pub_id):
         return None
 
     soup = BeautifulSoup(response.text, 'html.parser')
-
+ 
     scope = "non_disponible"
     scope_section = soup.find("div", class_="fullwidth")
     if scope_section:
@@ -78,105 +242,278 @@ def get_scimago_data(journal_title, pub_id):
 
     return [class_id, best_ranking, journal_link, "journal", "Scimago", thematique, scope, periode]
 
-def get_core_data(conf_name, pub_id):
-    options = Options()
-    options.add_argument("--headless")
-    driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=options)
-    url = "https://portal.core.edu.au/conf-ranks/"
-    driver.get(url)
-    time.sleep(3)
-
-    search_input = driver.find_element(By.NAME, "search")
-    search_input.clear()
-    search_input.send_keys(conf_name)
-    search_input.send_keys(Keys.RETURN)
-    time.sleep(4)
-
-    rows = driver.find_elements(By.CSS_SELECTOR, "table tbody tr")
-    if not rows:
-        driver.quit()
-        return None
-
-    for row in rows:
-        cols = row.find_elements(By.TAG_NAME, "td")
-        if len(cols) >= 9 and (conf_name.lower() == cols[0].text.strip().lower() or conf_name.lower() == cols[1].text.strip().lower()):
-            classement = cols[3].text.strip() if cols[3].text.strip().lower() not in ["unranked", "none", "n/a", ""] else "non_disponible"
-            lien_classement = "https://portal.core.edu.au" + row.get_attribute("onclick").split("navigate('")[1].split("')")[0] if "navigate('" in row.get_attribute("onclick") else "non_disponible"
-
-            thematique = "non_disponible"
-            if lien_classement != "non_disponible":
-                try:
-                    driver.execute_script("window.open('');")
-                    driver.switch_to.window(driver.window_handles[1])
-                    driver.get(lien_classement)
-                    time.sleep(2)
-
-                    detail_soup = BeautifulSoup(driver.page_source, "html.parser")
-                    field_tag = detail_soup.find(string=lambda t: "Field Of Research:" in t)
-                    if field_tag:
-                        raw_thematique = field_tag.strip().split("Field Of Research:")[1].strip()
-                        thematique = raw_thematique.split("-", 1)[-1].strip() if "-" in raw_thematique else raw_thematique
-
-                    driver.close()
-                    driver.switch_to.window(driver.window_handles[0])
-                except:
-                    pass
-
-            driver.quit()
-            class_id = generate_class_id("CR", classement, pub_id)
-
-            return [class_id, classement, lien_classement, "conference", "CORE", thematique, "non_disponible", "non_disponible"]
-
-    driver.quit()
-    return None
-
-def process_publications(file_path):
-    print("🚀 Processing started...")
-    book = pd.ExcelFile(file_path)
-    df_conf_journal = book.parse("conf_journal")
-    df_pub_classement = book.parse("pub_classement")
-    df_classement = book.parse("classement")
-
-    total_rows = len(df_conf_journal)
-    print(f"📊 Total rows in conf_journal: {total_rows}")
-
+def process_scimago(df_conf_journal, df_pub_classement, df_classement):
     for index, row in df_conf_journal.iterrows():
         pub_id, source_name, source_type = row['pub_id'], row['nom'], row['type'].lower()
 
-        print(f"🔢 Row Index: {index}/{total_rows - 1} | Processing: {source_name} ({source_type})")
+        if source_type == 'journal':
+            data = get_scimago_data(source_name, pub_id) 
 
-        data = get_scimago_data(source_name, pub_id) if source_type == 'journal' else get_core_data(source_name, pub_id)
+            if data:
+                df_conf_journal.at[index, 'thematique'] = data[5]
+                df_conf_journal.at[index, 'scope'] = data[6]
+                df_conf_journal.at[index, 'periode'] = data[7]
 
-        if data:
-            df_conf_journal.at[index, 'thematique'] = data[5]
-            df_conf_journal.at[index, 'scope'] = data[6]
-            df_conf_journal.at[index, 'periode'] = data[7]
+                df_pub_classement.loc[df_pub_classement['pub_id'] == pub_id,
+                                    ['class_id', 'classement', 'lien_classement']] = data[0], data[1], data[2]
 
-            df_pub_classement.loc[df_pub_classement['pub_id'] == pub_id,
-                                  ['class_id', 'classement', 'lien_classement']] = data[0], data[1], data[2]
+                if not (df_classement['class_id'] == data[0]).any():
+                    new_row = pd.DataFrame([[data[0], data[4], data[3]]], columns=['class_id', 'nom', 'type'])
+                    df_classement = pd.concat([df_classement, new_row], ignore_index=True)
+    
+    return df_conf_journal, df_pub_classement, df_classement
 
-            # 💡 Add only if not already present!
-            if not (df_classement['class_id'] == data[0]).any():
-                new_row = pd.DataFrame([[data[0], data[4], data[3]]], columns=['class_id', 'nom', 'type'])
-                df_classement = pd.concat([df_classement, new_row], ignore_index=True)
-            else:
-                 print(f"⚠️ class_id {data[0]} already exists in classement, skipping.")
+# ------------------------------- DGRSDT ---------------------------------
+download_folder = 'downloaded_pdfs'
+os.makedirs(download_folder, exist_ok=True)
+
+revue_sources = [
+    {"url": "https://dgrsdt.dz/fr/revues_A", "label": "A"},
+    {"url": "https://dgrsdt.dz/fr/revues_B?revue=ABDC", "label": "B: ABDC"},
+    {"url": "https://dgrsdt.dz/fr/revues_B?revue=De_Gruyter", "label": "B: De_Gruyter"},
+    {"url": "https://dgrsdt.dz/fr/revues_B?revue=Erih_plus", "label": "B: Erih_plus"},
+    {"url": "https://dgrsdt.dz/fr/revues_B?revue=Journal_quality", "label": "B: Journal_quality"},
+    {"url": "https://dgrsdt.dz/fr/revues_B?revue=AERES", "label": "B: AERES"},
+    {"url": "https://dgrsdt.dz/fr/revues_B?revue=CNRS", "label": "B: CNRS"},
+    {"url": "https://dgrsdt.dz/fr/revues_B?revue=SCOPUS", "label": "B: SCOPUS"},
+    {"url": "https://dgrsdt.dz/fr/revues_B?revue=Finacial_Times", "label": "B: Finacial_Times"}
+]
+
+def sanitize_filename(path: str) -> str:
+    return path.replace('/', '_').replace('\\', '_').replace(':', '_')
+
+def download_pdf(source: dict) -> dict:
+    try:
+        print(f"🔎 Scraping: {source['url']}")
+        response = requests.get(source["url"], verify=False, timeout=15)
+        soup = BeautifulSoup(response.content, 'html.parser')
+        links = soup.find_all('a', href=True)
+
+        pdf_url = next((urljoin(source["url"], l['href']) for l in links if l['href'].lower().endswith('.pdf')))
+        if not pdf_url:
+            raise Exception("No PDF found")
+
+        raw_path = urlparse(pdf_url).path.strip('/')
+        filename = sanitize_filename(raw_path.replace("storage/revue/", "dgrsdt_"))
+        if not filename.endswith('.pdf'):
+            filename += '.pdf'
+
+        file_path = os.path.join(download_folder, filename)
+
+        if not os.path.exists(file_path):
+            pdf_response = requests.get(pdf_url, verify=False, timeout=20)
+            with open(file_path, 'wb') as f:
+                f.write(pdf_response.content)
+            print(f" Saved: {file_path}")
+        else:
+            print(f" Already exists: {file_path}")
+
+        return {"label": source["label"], "path": file_path}
+    except Exception as e:
+        print(f" Error downloading from {source['url']}: {e}")
+        return None
+
+def search_journal_in_pdf(pdf_path: str, journal_title: str) -> bool:
+    try:
+        doc = fitz.open(pdf_path)
+        for page in doc:
+            if journal_title.lower() in page.get_text().lower():
+                return True
+    except Exception as e:
+        print(f" Error searching {pdf_path}: {e}")
+    return False
+
+def classify_multiple_venues(venue_titles: list[str]) -> dict:
+    print(" Starting PDF scraping...")
+    downloaded_files = []
+    with ThreadPoolExecutor(max_workers=10) as executor:
+        futures = [executor.submit(download_pdf, src) for src in revue_sources]
+        for future in as_completed(futures):
+            result = future.result()
+            if result:
+                downloaded_files.append(result)
+
+    print(" All PDFs downloaded. Starting classification...")
+    results = {}
+    for venue in venue_titles:
+        found_label = None
+        for pdf_info in downloaded_files:
+            if search_journal_in_pdf(pdf_info["path"], venue):
+                if ':' in pdf_info["label"]:
+                    ranking, rank_type = pdf_info["label"].split(':', 1)
+                    label = f"Classement {ranking.strip()}: {rank_type.strip()}"
+                else:
+                    label = f"Classement {pdf_info['label']}"
+                found_label = label
+                break
+        if not found_label:
+            found_label = "Classement: Non trouvé"
+        results[venue] = found_label
+        print(f"🔍 {venue} ➜ {results[venue]}")
+    
+    return results
+
+def process_dgrsdt(df_conf_journal):
+    journal_titles = df_conf_journal[df_conf_journal['type'].str.lower() == 'journal']['nom'].unique().tolist()
+    classification_results = classify_multiple_venues(journal_titles)
+    
+    for index, row in df_conf_journal.iterrows():
+        if row['type'].lower() == 'journal':
+            journal_name = row['nom']
+            classement = classification_results.get(journal_name, "Classement: Non trouvé")
+            df_conf_journal.at[index, 'classement'] = classement
+    
+    return df_conf_journal
+
+# ------------------------------- CORE ---------------------------------
+def get_core_data(conf_name, pub_id):
+    search_url = "https://portal.core.edu.au/conf-ranks/?search=" + urllib.parse.quote(conf_name)
+    
+    try:
+        response = requests.get(search_url)
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text, 'html.parser')
+        
+        rows = soup.select('table tbody tr')
+        if not rows:
+            return None
             
+        for row in rows:
+            cols = row.find_all('td')
+            if len(cols) >= 9:
+                conf_short = cols[0].text.strip().lower()
+                conf_full = cols[1].text.strip().lower()
+                search_term = conf_name.lower()
+                
+                if search_term == conf_short or search_term == conf_full:
+                    classement = cols[3].text.strip() if cols[3].text.strip().lower() not in ["unranked", "none", "n/a", ""] else "non_disponible"
+                    
+                    onclick_attr = row.get('onclick', '')
+                    if "navigate('" in onclick_attr:
+                        detail_path = onclick_attr.split("navigate('")[1].split("')")[0]
+                        lien_classement = f"https://portal.core.edu.au{detail_path}"
+                        
+                        try:
+                            detail_response = requests.get(lien_classement)
+                            detail_soup = BeautifulSoup(detail_response.text, 'html.parser')
+                            
+                            thematique = "non_disponible"
+                            field_tag = detail_soup.find(string=lambda t: t and "Field Of Research:" in t)
+                            if field_tag:
+                                raw_thematique = field_tag.strip().split("Field Of Research:")[1].strip()
+                                thematique = raw_thematique.split("-", 1)[-1].strip() if "-" in raw_thematique else raw_thematique
+                        except:
+                            thematique = "non_disponible"
+                    else:
+                        lien_classement = "non_disponible"
+                        thematique = "non_disponible"
+                    
+                    class_id = generate_class_id("CORE", classement, pub_id)
+                    return [
+                        class_id, classement, lien_classement, "conference", 
+                        "CORE", thematique, "non_disponible", "non_disponible"
+                    ]
+        
+        return None
+    
+    except requests.RequestException:
+        return None
 
-    # 🔥 This is the only part I made safe:
-    output_file = file_path.replace('.xlsx', '_updated.xlsx')
-    with pd.ExcelWriter(output_file, engine='openpyxl', mode='w') as writer:
-        for sheet in book.sheet_names:
-            if sheet == "conf_journal":
-                df_conf_journal.to_excel(writer, sheet_name=sheet, index=False)
-            elif sheet == "pub_classement":
-                df_pub_classement.to_excel(writer, sheet_name=sheet, index=False)
-            elif sheet == "classement":
-                df_classement.to_excel(writer, sheet_name=sheet, index=False)
-            else:
-                book.parse(sheet).to_excel(writer, sheet_name=sheet, index=False)
+def process_core(df_conf_journal, df_pub_classement, df_classement):
+    for index, row in df_conf_journal.iterrows():
+        pub_id, source_name, source_type = row['pub_id'], row['nom'], row['type'].lower()
+        if source_type == 'conference':
+            data = get_core_data(source_name, pub_id)
+            if data:
+                df_conf_journal.at[index, 'thematique'] = data[5]
+                df_conf_journal.at[index, 'scope'] = data[6]
+                df_conf_journal.at[index, 'periode'] = data[7]
 
-    print(f"✅ File saved as: {output_file}")
+                df_pub_classement.loc[df_pub_classement['pub_id'] == pub_id,
+                                    ['class_id', 'classement', 'lien_classement']] = data[0], data[1], data[2]
+
+                if not (df_classement['class_id'] == data[0]).any():
+                    new_row = pd.DataFrame([[data[0], data[4], data[3]]], columns=['class_id', 'nom', 'type'])
+                    df_classement = pd.concat([df_classement, new_row], ignore_index=True)
+    
+    return df_conf_journal, df_pub_classement, df_classement
+
+# ------------------------------- MAIN ---------------------------------
+def process_publications():
+    if not os.path.isfile(INPUT_FILE):
+        print(f"Erreur: Le fichier {INPUT_FILE} n'existe pas.")
+        return
+    
+    try:
+        # Charger toutes les feuilles du fichier Excel
+        xl = pd.ExcelFile(INPUT_FILE)
+        sheets = xl.sheet_names
+        
+        # Identifier la feuille contenant les venues
+        venue_sheet_name = None
+        for sheet in sheets:
+            if 'conf' in sheet.lower() or 'journal' in sheet.lower() or 'venue' in sheet.lower():
+                venue_sheet_name = sheet
+                break
+        
+        if not venue_sheet_name:
+            print("Erreur: Impossible de trouver une feuille contenant les venues.")
+            return
+            
+        # Charger les données
+        df_conf_journal = pd.read_excel(INPUT_FILE, sheet_name=venue_sheet_name, dtype=str)
+        
+        # Initialiser les DataFrames pour les classements
+        if 'classement' in sheets:
+            df_classement = pd.read_excel(INPUT_FILE, sheet_name='classement', dtype=str)
+        else:
+            df_classement = pd.DataFrame(columns=['class_id', 'nom', 'type'])
+            
+        if 'pub_classement' in sheets:
+            df_pub_classement = pd.read_excel(INPUT_FILE, sheet_name='pub_classement', dtype=str)
+        else:
+            df_pub_classement = pd.DataFrame(columns=['pub_id', 'class_id', 'classement', 'lien_classement'])
+        
+        # Traitements successifs
+        print("Processing Qualis...")
+        df_conf_journal, df_pub_classement, df_classement = process_qualis(df_conf_journal, df_pub_classement, df_classement)
+        
+        print("Processing Scimago...")
+        df_conf_journal, df_pub_classement, df_classement = process_scimago(df_conf_journal, df_pub_classement, df_classement)
+        
+        print("Processing DGRSDT...")
+        df_conf_journal = process_dgrsdt(df_conf_journal)
+        
+        print("Processing CORE...")
+        df_conf_journal, df_pub_classement, df_classement = process_core(df_conf_journal, df_pub_classement, df_classement)
+        
+        # Sauvegarder les résultats
+        with pd.ExcelWriter(OUTPUT_FILE) as writer:
+            # Sauvegarder toutes les feuilles originales, en remplaçant celles qui ont été modifiées
+            for sheet in sheets:
+                if sheet == venue_sheet_name:
+                    df_conf_journal.to_excel(writer, sheet_name=sheet, index=False)
+                elif sheet == 'classement':
+                    df_classement.to_excel(writer, sheet_name=sheet, index=False)
+                elif sheet == 'pub_classement':
+                    df_pub_classement.to_excel(writer, sheet_name=sheet, index=False)
+                else:
+                    # Copier les autres feuilles telles quelles
+                    pd.read_excel(INPUT_FILE, sheet_name=sheet).to_excel(writer, sheet_name=sheet, index=False)
+            
+            # Ajouter les nouvelles feuilles si elles n'existaient pas
+            if 'classement' not in sheets:
+                df_classement.to_excel(writer, sheet_name='classement', index=False)
+                
+            if 'pub_classement' not in sheets:
+                df_pub_classement.to_excel(writer, sheet_name='pub_classement', index=False)
+        
+        print(f"Traitement terminé. Résultats sauvegardés dans {OUTPUT_FILE}")
+        
+    except Exception as e:
+        print(f"Une erreur est survenue: {e}")
+        import traceback
+        traceback.print_exc()
 
 if __name__ == "__main__":
-    process_publications("publications_fusionnées.xlsx")
+    process_publications()

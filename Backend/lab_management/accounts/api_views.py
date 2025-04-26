@@ -27,7 +27,7 @@ from .serializers import (
 from .permissions import (
     IsDirector, IsAdministrator, IsAssistantNiveau1,IsAssistantNiveau2,
     IsAnyAssistant, IsResearcher, IsOwnerOrStaff, CanSynchronizePublications,
-    CanModifyPublications ,
+    CanModifyPublications 
 )
 
 from rest_framework.views import APIView
@@ -66,7 +66,7 @@ class CustomAuthToken(ObtainAuthToken):
 class UserListView(generics.ListAPIView):
     queryset = Utilisateur.objects.all()
     serializer_class = UtilisateurSerializer
-    permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator)]
+    permission_classes = [AllowAny]
 
     def get_queryset(self):
         queryset = Utilisateur.objects.all()
@@ -113,7 +113,7 @@ class UserCreateView(generics.CreateAPIView):
 class UserDetailView(generics.RetrieveAPIView):
     queryset = Utilisateur.objects.all()
     serializer_class = UtilisateurSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
 class UserUpdateView(generics.UpdateAPIView):
     queryset = Utilisateur.objects.all()
@@ -219,7 +219,7 @@ class ChercheurListView(generics.ListAPIView):
         'qualite', 
         'grade_recherche', 
         'equipe',
-        '^nom_complet'
+        '^nom_complet',
         'mail'
     ]
     
@@ -430,17 +430,6 @@ class UtilisateurViewSet(viewsets.ModelViewSet):
     queryset = Utilisateur.objects.all()
     serializer_class = UtilisateurSerializer
 
-    def get_queryset(self):
-        queryset = Utilisateur.objects.all()
-        role = self.request.query_params.get('role')
-        chercheur_id = self.request.query_params.get('chercheur_id')
-
-        if role:
-            queryset = queryset.filter(role=role)
-        if chercheur_id:
-            queryset = queryset.filter(chercheur_id__chercheur_id=chercheur_id)
-
-        return queryset
 
     def get_permissions(self):
         """
