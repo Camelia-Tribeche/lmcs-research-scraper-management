@@ -14,9 +14,9 @@ from urllib.parse import quote
 import urllib.parse
 
 # Configuration
-INPUT_FILE = r'C:\Users\hp\Downloads\PROJECT 2CP\Backend\2CP-PROJECT-TEAM20\Backend\lab_management\media\publications_fusionnées.xlsx'
+INPUT_FILE = r'media/publications_fusionnées.xlsx'
 
-OUTPUT_FILE = r'C:\Users\hp\Downloads\PROJECT 2CP\Backend\2CP-PROJECT-TEAM20\Backend\lab_management\media\publications_fusionnées_updated.xlsx'
+OUTPUT_FILE = r'media/publications_fusionnées_updated.xlsx'
 
 def generate_class_id(source, ranking, pub_id):
     last_part = pub_id.split("_")[-1]

@@ -138,8 +138,7 @@ def user_update(request, user_id):
     
     return render(request, 'accounts/user_form.html', {'form': form, 'user': user})
 
-@login_required
-@role_required(['administrateur', 'directeur'])
+
 @login_required
 @role_required(['administrateur', 'directeur'])
 def user_delete(request, user_id):
