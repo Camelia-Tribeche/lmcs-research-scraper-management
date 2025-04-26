@@ -353,17 +353,27 @@ def classify_multiple_venues(venue_titles: list[str]) -> dict:
     
     return results
 
-def process_dgrsdt(df_conf_journal):
+def process_dgrsdt(df_conf_journal, df_pub_classement, df_classement):
     journal_titles = df_conf_journal[df_conf_journal['type'].str.lower() == 'journal']['nom'].unique().tolist()
     classification_results = classify_multiple_venues(journal_titles)
     
     for index, row in df_conf_journal.iterrows():
         if row['type'].lower() == 'journal':
             journal_name = row['nom']
+            pub_id = row['pub_id']
             classement = classification_results.get(journal_name, "Classement: Non trouvé")
             df_conf_journal.at[index, 'classement'] = classement
-    
-    return df_conf_journal
+            
+            # Mettre à jour df_pub_classement (comme dans les autres fonctions)
+            class_id = generate_class_id("DGRSDT", classement, pub_id)
+            df_pub_classement.loc[df_pub_classement['pub_id'] == pub_id, 
+                                ['class_id', 'classement', 'lien_classement']] = class_id, classement, "non_disponible"
+            
+            # Mettre à jour df_classement si nécessaire
+            if not (df_classement['class_id'] == class_id).any():
+                new_row = pd.DataFrame([[class_id, "DGRSDT", "journal"]], columns=['class_id', 'nom', 'type'])
+                df_classement = pd.concat([df_classement, new_row], ignore_index=True)
+    return df_conf_journal, df_pub_classement, df_classement
 
 # ------------------------------- CORE ---------------------------------
 def get_core_data(conf_name, pub_id):
@@ -482,7 +492,7 @@ def process_publications():
         df_conf_journal, df_pub_classement, df_classement = process_scimago(df_conf_journal, df_pub_classement, df_classement)
         
         print("Processing DGRSDT...")
-        df_conf_journal = process_dgrsdt(df_conf_journal)
+        df_conf_journal, df_pub_classement, df_classement = process_dgrsdt(df_conf_journal, df_pub_classement, df_classement)
         
         print("Processing CORE...")
         df_conf_journal, df_pub_classement, df_classement = process_core(df_conf_journal, df_pub_classement, df_classement)
