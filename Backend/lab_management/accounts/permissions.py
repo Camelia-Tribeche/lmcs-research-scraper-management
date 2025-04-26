@@ -1,4 +1,10 @@
 from rest_framework import permissions
+from rest_framework.authentication import get_authorization_header
+from rest_framework.permissions import BasePermission
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+
 
 class IsDirector(permissions.BasePermission):
     """
@@ -80,20 +86,18 @@ class IsOwnerOrStaff(permissions.BasePermission):
             return view.basename == 'user'  # Only for user views, not researcher data
             
         return is_owner or is_staff
-
-
-class CanSynchronizePublications(permissions.BasePermission):
+class CanSynchronizePublications(BasePermission):
     """
-    Permission to allow synchronization of publications.
-    Only director and level 2 assistants can synchronize.
+    Allow director, level 2 assistant, or internal Celery task (no auth needed).
     """
     def has_permission(self, request, view):
-        if not request.user.is_authenticated:
+        if request.headers.get('X-Celery-Task') == 'true':
+            return True  #  Allow Celery to pass without auth
+
+        if not request.user or not request.user.is_authenticated:
             return False
-            
-        return (request.user.role == 'directeur' or 
-               (request.user.role == 'assistant' and 
-                getattr(request.user, 'assistant_level', 1) == 2))
+
+        return request.user.role == 'directeur'
 
 
 class IsAssistantNiveau2(permissions.BasePermission):

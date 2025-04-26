@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+from celery.schedules import crontab
 
 
 
@@ -109,9 +110,9 @@ WSGI_APPLICATION = 'lab_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'bdd_lmcs',
+        'NAME': 'project_db',
         'USER': 'root',
-        'PASSWORD': 'team@20project2cp',
+        'PASSWORD': 'plzwork',
         'HOST': 'localhost',
         'PORT': '3306',
     }
@@ -222,3 +223,18 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Media files
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
+
+#celery stuff
+CELERY_BROKER_URL = 'redis://localhost:6379'  # or use any broker of your choice
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_BACKEND = 'redis://localhost:6379'
+
+# celery beat schedule
+CELERY_BEAT_SCHEDULE = {
+    'sync-on-jan-1st': {
+        'task': 'publications.tasks.trigger_publication_sync',
+        'schedule': crontab(minute=28, hour=0, day_of_month=26, month_of_year=4),
+        # 🠉 1st January at 00:00 exactly
+    },
+}

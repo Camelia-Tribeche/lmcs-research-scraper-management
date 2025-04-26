@@ -8,6 +8,8 @@ from django.conf import settings
 from django.db import transaction
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.authentication import JWTAuthentication
+from django.views.decorators.csrf import csrf_exempt
+
 
 # Import your Django models
 from accounts.models import Chercheur, Publication, Conf_journal, Classement, Pub_classement
@@ -16,12 +18,21 @@ from accounts.models import Chercheur, Publication, Conf_journal, Classement, Pu
 # We'll dynamically import them only when the endpoint is called
 from accounts.permissions import CanSynchronizePublications
 from publications.scraping.update_workflow import UpdateWorkflow
+from publications.authentication import CeleryOrJWTAuthentication
+from celery.result import AsyncResult
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
 
 logger = logging.getLogger(__name__)
 
-class PublicationSyncView(APIView):
-    authentication_classes = [JWTAuthentication]
-    permission_classes = [IsAuthenticated, CanSynchronizePublications]
+
+class PublicationSyncView(APIView): 
+    @csrf_exempt
+    def dispatch(self, *args, **kwargs):
+        return super().dispatch(*args, **kwargs)
+
+    authentication_classes = [CeleryOrJWTAuthentication]
+    permission_classes = [CanSynchronizePublications]
 
     def post(self, request):
         """
@@ -59,11 +70,7 @@ class PublicationSyncView(APIView):
                         'message': 'Mise à jour automatique des publications terminée avec succès',
                         'files': result['files']
                     }, status=status.HTTP_200_OK)
-                else:
-                    return Response({
-                        'status': 'error',
-                        'message': result['message']
-                    }, status=status.HTTP_400_BAD_REQUEST)
+            
             else:
                 # Use the original manual workflow with parameters
                 # Check request parameters to control execution
@@ -420,3 +427,11 @@ class PublicationSyncView(APIView):
                 logger.error(f"Error syncing conference/journal {row.get('nom', 'unknown')}: {str(e)}")
         
         logger.info("[DB SYNC] Database synchronization complete.")
+@api_view(['GET'])
+def get_task_status(request, task_id):
+    result = AsyncResult(task_id)
+    return Response({
+        'task_id': task_id,
+        'status': result.status,
+        'result': result.result if result.ready() else None,
+    })
