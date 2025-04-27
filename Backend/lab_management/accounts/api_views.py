@@ -203,7 +203,7 @@ class ChercheurListView(generics.ListAPIView):
         'qualite', 
         'grade_recherche', 
         'equipe',
-        '^nom_complet'
+        '^nom_complet',
         'mail'
     ]
     
