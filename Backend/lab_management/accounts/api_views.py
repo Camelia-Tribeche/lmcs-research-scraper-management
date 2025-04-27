@@ -27,7 +27,7 @@ from .serializers import (
 from .permissions import (
     IsDirector, IsAdministrator, IsAssistantNiveau1,IsAssistantNiveau2,
     IsAnyAssistant, IsResearcher, IsOwnerOrStaff, CanSynchronizePublications,
-    CanModifyPublications ,
+    CanModifyPublications 
 )
 
 from rest_framework.views import APIView
@@ -62,10 +62,26 @@ class CustomAuthToken(ObtainAuthToken):
 
 
 # Class-based API views for User
+
 class UserListView(generics.ListAPIView):
     queryset = Utilisateur.objects.all()
     serializer_class = UtilisateurSerializer
-    permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator)]
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        queryset = Utilisateur.objects.all()
+        
+        # Filter by role if provided in the query parameters
+        role = self.request.query_params.get('role')
+        if role:
+            queryset = queryset.filter(role=role)
+        
+        # Filter by chercheur_id if provided in the query parameters
+        chercheur_id = self.request.query_params.get('chercheur_id')
+        if chercheur_id:
+            queryset = queryset.filter(chercheur_id=chercheur_id)
+        
+        return queryset
 
 class UserCreateView(generics.CreateAPIView):
     queryset = Utilisateur.objects.all()
@@ -97,7 +113,7 @@ class UserCreateView(generics.CreateAPIView):
 class UserDetailView(generics.RetrieveAPIView):
     queryset = Utilisateur.objects.all()
     serializer_class = UtilisateurSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
 class UserUpdateView(generics.UpdateAPIView):
     queryset = Utilisateur.objects.all()
@@ -413,7 +429,8 @@ class UtilisateurViewSet(viewsets.ModelViewSet):
     """
     queryset = Utilisateur.objects.all()
     serializer_class = UtilisateurSerializer
-    
+
+
     def get_permissions(self):
         """
         Override permissions based on action:
@@ -423,45 +440,47 @@ class UtilisateurViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             permission_classes = [IsAuthenticated]
         else:
-            permission_classes = [IsAuthenticated & (IsDirector | IsAdministrator)]
+            permission_classes = [IsAuthenticated]
         return [permission() for permission in permission_classes]
+
     def perform_create(self, serializer):
-     with transaction.atomic():
-        # Ensure role is provided and not 'etranger'
-        role = self.request.data.get('role')
-        if not role:
-                 raise ValidationError({"role": "Ce champ est obligatoire."})
-        if role == 'etranger':
+        with transaction.atomic():
+            # Ensure role is provided and not 'etranger'
+            role = self.request.data.get('role')
+            if not role:
+                raise ValidationError({"role": "Ce champ est obligatoire."})
+            if role == 'etranger':
                 raise ValidationError({"role": "Le rôle 'etranger' n'est pas autorisé."})
-            
-        user = serializer.save()
-        
-        # Set password if provided
-        password = self.request.data.get('password')
-        if password:
-            user.set_password(password)
-            user.save()
-        
-        # Handle chercheur_id if provided
-        chercheur_id = self.request.data.get('chercheur_id')
-        if chercheur_id:
-            try:
-                chercheur = Chercheur.objects.get(chercheur_id=chercheur_id)
-                user.chercheur_id = chercheur
+
+            user = serializer.save()
+
+            # Set password if provided
+            password = self.request.data.get('password')
+            if password:
+                user.set_password(password)
                 user.save()
-            except Chercheur.DoesNotExist:
-                pass
-    
-def perform_update(self, serializer):
-    """Custom update to handle password changes"""
-    with transaction.atomic():
-        user = serializer.save()
-        
-        # Set password if provided
-        password = self.request.data.get('password')
-        if password:
-            user.set_password(password)
-            user.save()
+
+            # Handle chercheur_id if provided
+            chercheur_id = self.request.data.get('chercheur_id')
+            if chercheur_id:
+                try:
+                    chercheur = Chercheur.objects.get(chercheur_id=chercheur_id)
+                    user.chercheur_id = chercheur
+                    user.save()
+                except Chercheur.DoesNotExist:
+                    pass
+
+    def perform_update(self, serializer):
+        """Custom update to handle password changes"""
+        with transaction.atomic():
+            user = serializer.save()
+
+            # Set password if provided
+            password = self.request.data.get('password')
+            if password:
+                user.set_password(password)
+                user.save()
+
 
 class PublicationViewSet(viewsets.ModelViewSet):
     """

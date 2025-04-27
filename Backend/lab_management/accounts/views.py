@@ -5,7 +5,7 @@ from django.contrib import messages
 from .forms import UserRegistrationForm, UserUpdateForm, ChercheurForm
 from .decorators import role_required
 import logging
-from time import timezone
+from django.utils import timezone
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework_simplejwt.authentication import JWTAuthentication

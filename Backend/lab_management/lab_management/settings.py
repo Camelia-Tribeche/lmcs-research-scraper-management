@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+from celery.schedules import crontab
 
 
 
@@ -109,9 +110,9 @@ WSGI_APPLICATION = 'lab_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'bdd_lmcs',
+        'NAME': 'project_db',
         'USER': 'root',
-        'PASSWORD': 'team@20project2cp',
+        'PASSWORD': 'plzwork',
         'HOST': 'localhost',
         'PORT': '3306',
     }
@@ -191,6 +192,19 @@ LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
 
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = [
+
+    "http://localhost:8000",  # ou ton front, s'il est lancé depuis un fichier HTML
+
+    "null"  # si tu ouvres ton front comme un fichier HTML local (file:///)
+]
+
+CORS_ALLOWED_ORIGIN_REGEXES = [
+
+    r"^null$",
+
+]
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -222,3 +236,16 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Media files
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
+
+#celery stuff
+CELERY_BROKER_URL = 'redis://localhost:6379'  # or use any broker of your choice
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_BACKEND = 'redis://localhost:6379'
+
+CELERY_BEAT_SCHEDULE = {
+    'sync-publications-regularly': {
+        'task': 'publications.tasks.trigger_publication_sync',
+        'schedule': crontab(),  # <== means every minute
+    },
+}

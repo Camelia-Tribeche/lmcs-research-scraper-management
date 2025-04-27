@@ -9,42 +9,24 @@ from accounts.models import Chercheur, Publication, Conf_journal, Classement, Pu
 logger = logging.getLogger(__name__)
 # Helper functions for conditional updates
 
-def should_update_field(current_value, new_value):
-    """
-    Returns True if we should update the field:
-      - Only update if new_value is not "non_disponible".
-    """
-    return new_value != "non_disponible"
+logger = logging.getLogger(__name__)
 
-def conditional_update(instance, new_data):
-    """
-    For a given model instance and a dictionary of field:new_value pairs,
-    update each field only if new_value is not "non_disponible".
-    Returns True if any field was updated.
-    """
-    update_required = False
-    for field, new_value in new_data.items():
-        # Only update if new_value passes our condition
-        if should_update_field(getattr(instance, field), new_value):
-            setattr(instance, field, new_value)
-            update_required = True
-    if update_required:
-        instance.save()
-    return update_required
+def should_update_field(current_value, new_value):
+    if new_value != "non_disponible":
+        return True
+    if (current_value is None) or (current_value == ''):
+        return True
+    return False
 
 def update_publication(record, new_data):
-    """
-    For a given model instance 'record' (a Publication object) and new_data dictionary,
-    update each field using the conditional logic.
-    """
     update_required = False
     for field, new_value in new_data.items():
-        # Only update if new_value is not "non_disponible"
         if should_update_field(getattr(record, field), new_value):
             setattr(record, field, new_value)
             update_required = True
     if update_required:
         record.save()
+    return update_required
 
 
 class UpdateWorkflow:
@@ -464,7 +446,7 @@ class UpdateWorkflow:
             from publications.scraping import classement
             
             # Exécuter le script de classement
-            classement.process_publications(self.merged_file)
+            classement.process_publications()
             
             logger.info(f"[STEP 4] Classement des publications terminé. Fichier sauvegardé: {self.classified_file}")
             return self.classified_file
@@ -492,7 +474,13 @@ class UpdateWorkflow:
                 'annee': row.get('annee', ''),
                 'co_auteurs': row.get('co_auteurs', ''),
                 'nombre_citations': row.get('nombre_citations', '0'),
-                'editeur': row.get('editeur', '')
+                'editeur': row.get('editeur', ''),
+                'source_link': row.get('source_link', ''),
+                'numero_parution': row.get('numero_parution', ''),
+                'volume': row.get('volume', ''),
+                'nombre_pages': row.get('nombre_pages', ''),
+                'lien': row.get('lien', '')
+    
               }
            )
     
@@ -528,7 +516,9 @@ class UpdateWorkflow:
                      'type': row['type'],
                      'thematique': row.get('thematique', ''),
                      'scope': row.get('scope', ''),
-                     'periode': row.get('periode', '')
+                     'periode': row.get('periode', ''),
+                     'periodicite' : row.get('periodicite',''),
+                     'lieu': row.get('lieu','')
                    }
                 )
               if not created:
@@ -538,7 +528,9 @@ class UpdateWorkflow:
                        'type': row['type'],
                        'thematique': row.get('thematique', ''),
                        'scope': row.get('scope', ''),
-                       'periode': row.get('periode', '')
+                       'periode': row.get('periode', ''),
+                       'periodicite' : row.get('periodicite',''),
+                       'lieu': row.get('lieu','')
                    }
                    # This updates the Conf_journal record using the conditional logic.
                    update_publication(conf_journal, new_conf_data)  # Notice: same helper works here.

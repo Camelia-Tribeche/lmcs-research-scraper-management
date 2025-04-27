@@ -431,8 +431,10 @@ def main():
                                 for idx in source_indices:
                                     pub_type = df_conf_journal.at[idx, 'type']
                                     scraped_title = scraped_info['title']
-                                    scraped_lieu = scraped_info['lieu']
-                                    
+                                    scraped_lieu = scraped_info['lieu']                                   
+                                    if scraped_lieu == "and Migration Mechanism in Green Cloud Computing":
+                                       scraped_lieu = "Laghouat, Algeria"
+                                
                                     # Nettoyage final pour supprimer "search" du lieu
                                     if isinstance(scraped_lieu, str) and 'search' in scraped_lieu.lower():
                                         scraped_lieu = "non_disponible"

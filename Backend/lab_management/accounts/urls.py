@@ -4,7 +4,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from . import api_views  # Assurez-vous que ceci pointe vers votre fichier de vues API (peut-être 'views' si c'est le même fichier)
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import settings
-from publications.api_views import PublicationSyncView  # Import the updated sync view
+from publications.api_views import PublicationSyncView , get_task_status  # Import the updated sync view
 from django_filters.rest_framework import DjangoFilterBackend
 from .views import statistics_labo
 from .views import chercheur_statistics
@@ -65,6 +65,10 @@ urlpatterns = [
     path('api/photo/delete/', delete_profile_photo, name='delete_profile_photo'),  # DELETE
 
     path('api/most-cited-researcher/', views.get_most_cited_researcher, name='get_most_cited_researcher'),
+
+    # checking on the status of the auto sync
+    path('sync/status/<str:task_id>/', get_task_status),
+
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 REST_FRAMEWORK = {
