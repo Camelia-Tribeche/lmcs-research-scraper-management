@@ -12,7 +12,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from .api_views import PublicationPDFUploadView
 
-from .views import statistics_labo, chercheur_statistics, create_task, update_task_status, list_tasks,latest_finished_tasks,update_profile_photo, delete_profile_photo
+from .views import statistics_labo, chercheur_statistics, create_task, update_task_status, list_tasks,delete_task,update_profile_photo, delete_profile_photo,modifier_task
 from . import views # Importez explicitement votre fichier de vues principal
 
 # Set up API router 
@@ -50,7 +50,10 @@ urlpatterns = [
     path('api/tasks/create/', create_task, name='create_task'),
     path('api/tasks/update-status/', update_task_status, name='update_task_status'),
     path('api/tasks/list/', list_tasks, name='list_tasks'),
-    path('api/tasks/latest-finished/', latest_finished_tasks, name='latest_finished_tasks'),
+    path('api/tasks/delete/', delete_task, name='delete_task'),#delete task 
+    path('api/tasks/modifier/', modifier_task, name='modifier_task'),# edit taskkk 
+     path('api/tasks/historique/', views.history_tasks, name='history_tasks'), # task histirique pour directeur 
+
     # statistiques (Conservez)
     path('statistiques/', statistics_labo, name='statistiques'),
     path("chercheur/statistiques/", chercheur_statistics, name="chercheur-statistiques"),
@@ -63,7 +66,6 @@ urlpatterns = [
     # gestion des photos 
     path('api/photo/', update_profile_photo, name='update_profile_photo'),  # POST ou PUT
     path('api/photo/delete/', delete_profile_photo, name='delete_profile_photo'),  # DELETE
-
     path('api/most-cited-researcher/', views.get_most_cited_researcher, name='get_most_cited_researcher'),
 
     # checking on the status of the auto sync
