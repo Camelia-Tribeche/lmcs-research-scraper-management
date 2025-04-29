@@ -270,13 +270,7 @@ os.makedirs(download_folder, exist_ok=True)
 revue_sources = [
     {"url": "https://dgrsdt.dz/fr/revues_A", "label": "A"},
     {"url": "https://dgrsdt.dz/fr/revues_B?revue=ABDC", "label": "B: ABDC"},
-    {"url": "https://dgrsdt.dz/fr/revues_B?revue=De_Gruyter", "label": "B: De_Gruyter"},
-    {"url": "https://dgrsdt.dz/fr/revues_B?revue=Erih_plus", "label": "B: Erih_plus"},
-    {"url": "https://dgrsdt.dz/fr/revues_B?revue=Journal_quality", "label": "B: Journal_quality"},
-    {"url": "https://dgrsdt.dz/fr/revues_B?revue=AERES", "label": "B: AERES"},
-    {"url": "https://dgrsdt.dz/fr/revues_B?revue=CNRS", "label": "B: CNRS"},
-    {"url": "https://dgrsdt.dz/fr/revues_B?revue=SCOPUS", "label": "B: SCOPUS"},
-    {"url": "https://dgrsdt.dz/fr/revues_B?revue=Finacial_Times", "label": "B: Finacial_Times"}
+   
 ]
 
 def sanitize_filename(path: str) -> str:
