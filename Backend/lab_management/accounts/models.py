@@ -182,7 +182,7 @@ class Task(models.Model):
     assigned_by = models.ForeignKey(User, related_name='tasks_assigned', on_delete=models.CASCADE)
     assigned_to = models.ForeignKey(User, related_name='tasks_received', on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
-
+    est_supprime = models.BooleanField(default=False)
     def __str__(self):
         return self.title
     

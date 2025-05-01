@@ -138,8 +138,7 @@ def user_update(request, user_id):
     
     return render(request, 'accounts/user_form.html', {'form': form, 'user': user})
 
-@login_required
-@role_required(['administrateur', 'directeur'])
+
 @login_required
 @role_required(['administrateur', 'directeur'])
 def user_delete(request, user_id):
@@ -359,56 +358,59 @@ def statistics_labo(request):
                 stats["total_chercheurs"] = Chercheur.objects.count()
                 stats["actifs"] = Chercheur.objects.filter(statut="actif").count()
                 stats["inactifs"] = Chercheur.objects.filter(statut="inactif").count()
-                stats["par_qualite"] = list(Chercheur.objects.values("qualite").annotate(total=Count("chercheur_id")))
-                stats["par_grade"] = list(Chercheur.objects.values("grade_recherche").annotate(total=Count("chercheur_id")))
-                stats["top_hindex"] = list(Chercheur.objects.exclude(hindex=None).order_by("-hindex").values("nom_complet", "hindex")[:5])
+                stats["par_qualite"] = list(Chercheur.objects.exclude(qualite="non_disponible").values("qualite").annotate(total=Count("chercheur_id")))
+                stats["par_grade"] = list(Chercheur.objects.exclude(grade_recherche="non_disponible").values("grade_recherche").annotate(total=Count("chercheur_id")))
+                stats["top_hindex"] = list(Chercheur.objects.exclude(hindex="non_disponible").order_by("-hindex").values("nom_complet", "hindex")[:5])
                 stats["top_publications"] = list(Chercheur.objects.annotate(nb_pub=Count("publication")).order_by("-nb_pub").values("nom_complet", "nb_pub")[:5])
                 stats["chercheurs_internes"] = Chercheur.objects.filter( Q(etablissement_origine__iexact='ESI') | Q(etablissement_origine__iexact='esi') | Q(etablissement_origine__iexact='Ecole Nationale Supérieure d\'Informatique')).count(),
                 stats["chercheurs_externes"] =Chercheur.objects.exclude( Q(etablissement_origine__iexact='ESI') | Q(etablissement_origine__iexact='esi') | Q(etablissement_origine__iexact='Ecole Nationale Supérieure d\'Informatique')).count(),
             elif critere == "publication":
-                if not date_debut or not date_fin:
-                    return JsonResponse({"error": "Les champs 'date_debut' et 'date_fin' sont requis pour les publications."}, status=400)
+                  format_date = "%Y"
+                  publications = Publication.objects.all()
 
-                try:
-                    format_date = "%Y"
-                    date_debut_obj = datetime.strptime(date_debut, format_date)
-                    date_fin_obj = datetime.strptime(date_fin, format_date)
-                    if date_debut_obj > date_fin_obj:
-                        return JsonResponse({"error": "La date de début doit précéder ou être égale à la date de fin."}, status=400)
-                except ValueError:
-                    return JsonResponse({"error": "Format de date invalide. Utilisez le format : 'AAAA' (ex : 2024)."}, status=400)
+                   # Si les deux dates sont fournies, on filtre
+                  if date_debut and date_fin:
+                    try:
+                        date_debut_obj = datetime.strptime(date_debut, format_date)
+                        date_fin_obj = datetime.strptime(date_fin, format_date)
+                        if date_debut_obj > date_fin_obj:
+                             return JsonResponse({"error": "La date de début doit précéder ou être égale à la date de fin."}, status=400)
+                        publications = publications.filter(annee__range=[date_debut, date_fin])
+                    except ValueError:
+                        return JsonResponse({"error": "Format de date invalide. Utilisez le format : 'AAAA' (ex : 2024)."}, status=400)
 
-                # Base queryset avec filtre de date
-                publications = Publication.objects.filter(annee__range=[date_debut, date_fin])
+                  stats.update({
+                         "total_publications": publications.count(),
+                         "par_annee": list(publications.values("annee").annotate(total=Count("publication_id")).order_by("annee")),
+                         "top_editeurs": list(publications.exclude(editeur="non_disponible").values("editeur").annotate(total=Count("publication_id")).order_by("-total")[:5]),
+                         "total_citations": publications.aggregate(total=Sum("nombre_citations"))["total"] or 0,
+                         "moyenne_citations": publications.aggregate(moyenne=Avg("nombre_citations"))["moyenne"] or 0,
+                         "top_citations": list(publications.exclude(nombre_citations="non_disponible").order_by("-nombre_citations").values("titre_publication", "nombre_citations")[:5]),
+                         "top_numero_parution": list(publications.exclude(numero_parution="non_disponible").values("numero_parution").annotate(total=Count("publication_id")).order_by("-total")[:5]),
+                         "top_volumes": list(publications.exclude(volume="non_disponible").values("volume").annotate(total=Count("publication_id")).order_by("-total")[:5]),})
 
-                # Statistiques principales
-                stats.update({
-                 "total_publications": publications.count(),
-                 "par_annee": list(publications.values("annee").annotate(total=Count("publication_id"))),
-                 "top_editeurs": list(publications.exclude(editeur="non_disponible").values("editeur").annotate(total=Count("publication_id")).order_by("-total")[:5]),
-                 "total_citations": publications.aggregate(total=Sum("nombre_citations"))["total"] or 0,
-                 "moyenne_citations": publications.aggregate(moyenne=Avg("nombre_citations"))["moyenne"] or 0,
-                 "top_citations": list(publications.exclude(nombre_citations="non_disponible").order_by("-nombre_citations").values("titre_publication", "nombre_citations")[:5]),
-                 "top_numero_parution": list(publications.exclude(numero_parution="non_disponible").values("numero_parution").annotate(total=Count("publication_id")).order_by("-total")[:5]),
-                 "top_volumes": list(publications.exclude(volume="non_disponible").values("volume").annotate(total=Count("publication_id")).order_by("-total")[:5]),
-})
             elif critere == "journal/conf":
+                stats["total_conf_journaux"]=Conf_journal.objects.count(),
                 stats["par_type"] = list(Conf_journal.objects.values("type").annotate(total=Count("pub_id")))
                 stats["top_conf_journaux"] = list(Conf_journal.objects.values("nom").annotate(total=Count("pub_id")).order_by("-total")[:5])
                 stats["par_periodicite"] = list(Conf_journal.objects.values("periodicite").annotate(total=Count("pub_id")))
-                stats["internes"] = Conf_journal.objects.filter(lieu__in=["Algeria", "Algérie"]).count()
-                stats["externes"] = Conf_journal.objects.exclude(lieu__in=["Algeria", "Algérie"]).count()
+                internes = Conf_journal.objects.filter(Q(lieu__iexact="Algeria") | Q(lieu__iexact="Algérie") |Q(lieu__icontains="algeria") | Q(lieu__icontains="algérie"))
+                externes = Conf_journal.objects.exclude( Q(lieu__iexact="Algeria") | Q(lieu__iexact="Algérie") |Q(lieu__icontains="algeria") | Q(lieu__icontains="algérie"))
+                stats["internes"] = internes.count()
+                stats["externes"] = externes.count()
 
             elif critere == "utilisateur":
-                if not date_debut or not date_fin:
-                    return JsonResponse({"error": "Les dates sont requises pour les statistiques d'utilisateurs."}, status=400)
-
                 stats["total_utilisateurs"] = Utilisateur.objects.count()
                 stats["par_role"] = list(Utilisateur.objects.values("role").annotate(total=Count("utilisateur_id")))
                 stats["actifs"] = Utilisateur.objects.filter(is_active=True).count()
                 stats["inactifs"] = Utilisateur.objects.filter(is_active=False).count()
-                stats["top_connexions"] = list(Utilisateur.objects.order_by("-last_login").values("first_name","last_name", "last_login")[:5])
-                stats["ajoutés_entre_les_dates"] = Utilisateur.objects.filter(date_joined__year__gte=date_debut, date_joined__year__lte=date_fin).count()
+                stats["top_connexions"] = list(Utilisateur.objects.order_by("-last_login").values("first_name", "last_name", "last_login")[:5])
+
+                #  les dates sont requises uniquement pour cette statistique :
+                if date_debut and date_fin:
+                    stats["ajoutés_entre_les_dates"] = Utilisateur.objects.filter(date_joined__year__gte=date_debut,date_joined__year__lte=date_fin ).count()
+                else:
+                 stats["ajoutés_entre_les_dates"] = "Les dates sont requises pour ces statistiques."
 
             elif critere == "classement":
                 stats["source_classements"] = list(Classement.objects.values("nom").annotate(total=Count("class_id")).order_by("nom"))
@@ -575,7 +577,7 @@ def list_tasks(request):
         data = json.loads(request.body) if request.body else {}
         
         if user.is_directeur():
-            tasks = Task.objects.filter(assigned_by=user)
+            tasks = Task.objects.filter(assigned_by=user, est_supprime=False)
         elif user.is_assistant():
             tasks = Task.objects.filter(assigned_to=user)
         else:
@@ -615,7 +617,47 @@ def list_tasks(request):
         return JsonResponse({"erreur": "JSON invalide"}, status=400)
 
 @csrf_exempt
-def latest_finished_tasks(request):
+def delete_task(request):
+    
+    if request.method != "DELETE":
+        return JsonResponse({"erreur": "Méthode DELETE requise"}, status=405)
+
+    user, error_response = authenticate_user(request)
+    if error_response:
+        return error_response
+
+    
+    print(f"Utilisateur connecté : {user}, rôle : {user.role if user else 'aucun'}")  # Debugging pour afficher le rôle
+    if not user.is_directeur():
+        return JsonResponse({"erreur": "Permission refusée"}, status=403)
+
+    try:
+        data = json.loads(request.body)
+        task_id = data.get('task_id')
+
+        if not task_id:
+            return JsonResponse({"erreur": "task_id manquant"}, status=400)
+
+        try:
+            task = Task.objects.get(id=task_id)
+        except Task.DoesNotExist:
+            return JsonResponse({"erreur": "Tâche introuvable"}, status=404)
+
+        
+        if task.status != "termine":
+            return JsonResponse({"erreur": "Seules les tâches terminées peuvent être supprimées"}, status=400)
+
+        
+        task.est_supprime = True
+        task.save()
+
+        return JsonResponse({"succès": "Tâche supprimée (logiquement)"})
+
+    except json.JSONDecodeError:
+        return JsonResponse({"erreur": "JSON invalide"}, status=400)
+
+@csrf_exempt
+def modifier_task(request):
     if request.method != "POST":
         return JsonResponse({"erreur": "Méthode POST requise"}, status=405)
 
@@ -623,36 +665,90 @@ def latest_finished_tasks(request):
     if error_response:
         return error_response
 
-    if not user.is_assistant():
+    if not user.is_directeur():
         return JsonResponse({"erreur": "Permission refusée"}, status=403)
 
-    tasks = Task.objects.filter(
-        assigned_to=user,
-        status='termine'
-    ).order_by('-created_at')[:5]
+    try:
+        data = json.loads(request.body)
+        task_id = data.get('task_id')
 
-    tasks_data = []
-    now = timezone.now()
-    for task in tasks:
-        duration = now - task.created_at
-        seconds = duration.total_seconds()
+        if not task_id:
+            return JsonResponse({"erreur": "task_id manquant"}, status=400)
 
-        # Convert the seconds into whole units
-        if seconds >= 86400:
-            duration_str = f"{int(seconds // 86400)} jours"  
-        elif seconds >= 3600:
-            duration_str = f"{int(seconds // 3600)} heures"  
-        elif seconds >= 60:
-            duration_str = f"{int(seconds // 60)} minutes"  
-        else:
-            duration_str = f"{int(seconds)} secondes"  
+        try:
+            task = Task.objects.get(id=task_id)
+        except Task.DoesNotExist:
+            return JsonResponse({"erreur": "Tâche introuvable"}, status=404)
 
-        tasks_data.append({
-            "titre": task.title,
-            "durée_depuis_la_création": duration_str
-        })
+        if task.assigned_by != user:
+            return JsonResponse({"erreur": "Vous ne pouvez modifier que les tâches que vous avez créées"}, status=403)
 
-    return JsonResponse({"dernières_tâches_terminées": tasks_data})
+     
+        task.title = data.get('title', task.title)
+        task.description = data.get('description', task.description)
+        task.status = data.get('status', task.status)
+
+       
+        assistant_id = data.get('utilisateur_id')
+        if assistant_id:
+            try:
+                assistant = Utilisateur.objects.get(utilisateur_id=assistant_id, role='assistant')
+                task.assigned_to = assistant
+            except Utilisateur.DoesNotExist:
+                return JsonResponse({"erreur": "Assistant introuvable"}, status=404)
+
+    
+        deadline_str = data.get('deadline')
+        if deadline_str:
+            try:
+                task.deadline = timezone.datetime.fromisoformat(deadline_str)
+            except ValueError:
+                return JsonResponse({"erreur": "Format de date incorrect. Utiliser ISO (YYYY-MM-DDTHH:MM:SS)"}, status=400)
+
+        task.save()
+
+        return JsonResponse({"succès": "Tâche modifiée avec succès"})
+
+    except json.JSONDecodeError:
+        return JsonResponse({"erreur": "JSON invalide"}, status=400)
+
+
+@csrf_exempt
+def history_tasks(request):
+    if request.method != "POST":
+        return JsonResponse({"erreur": "Méthode POST requise"}, status=405)
+
+    user, error_response = authenticate_user(request)
+    if error_response:
+        return error_response
+    
+    if not user.is_directeur():
+        return JsonResponse({"erreur": "Permission refusée"}, status=403)
+    
+    try:
+ 
+        tasks = Task.objects.filter(assigned_by=user)
+
+        tasks_data = []
+        for task in tasks.order_by('-created_at'):
+            tasks_data.append({
+                "id": task.id,
+                "titre": task.title,
+                "description": task.description,
+                "créée_le": task.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                "échéance": task.deadline.strftime("%Y-%m-%d %H:%M:%S"),
+                "statut": task.status,
+                "assignée_à": {
+                    "utilisateur_id": task.assigned_to.utilisateur_id,
+                    "nom": f"{task.assigned_to.first_name} {task.assigned_to.last_name}"
+                },
+                "est_supprime": task.est_supprime
+            })
+        
+        return JsonResponse({"historique_taches": tasks_data})
+
+    except json.JSONDecodeError:
+        return JsonResponse({"erreur": "JSON invalide"}, status=400)
 
 @api_view(['PUT', 'POST'])
 @permission_classes([IsAuthenticated])
