@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres du compte - LMCS</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="parametres.css">
+    <script src="https://unpkg.com/lucide@0.274.0/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="../pics/LMCSS.png" alt="LMCS Logo">
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" id="profileLink" class="nav-item">
+                    <i data-lucide="user"></i>
+                    <span>Profil</span>
+                </a>
+                
+                <a href="../page_publications/page_pubs.html" class="nav-item">
+                    <i data-lucide="file-text"></i>
+                    <span>Publications</span>
+                </a>
+    
+                
+                <a href="../stats/public.html" class="nav-item">
+                    <i data-lucide="bar-chart-2"></i>
+                    <span>Statistiques</span>
+                </a>
+                <a href="../liste_chercheurs/index.html" class="nav-item">
+                    <i data-lucide="users"></i>
+                    <span>Chercheurs</span>
+                </a>
+                
+                <div class="nav-bottom">
+                    <a href="../parametres/parametres_dir_adm_assist.html" class="nav-item active">
+                        <i data-lucide="settings"></i>
+                        <span>Paramètres</span>
+                    </a>
+                    <a href="#" id="logoutLink" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>Déconnexion</span>
+                    </a>
+
+                </div>
+            </nav>
+        
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+            
+                <div class="user-profile">
+                    <div class="avatar">
+                        <img id="header-profile-image" src="../../image/profile_default.png" alt="Photo de profil">
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="user-info">
+                        <h4 class="user-name">Nom Utilisateur</h4>
+                        <p class="user-email">utilisateur@lmcs.dz</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Settings Section -->
+            <section class="settings-section">
+                <div class="page-header">
+                    <h1 class="page-title">Paramètres du compte</h1>
+                    <div class="tabs-container">
+                        <button class="tab-button active" data-tab="profile">Profil</button>
+                        <button class="tab-button" data-tab="security">Sécurité</button>
+                        <button class="tab-button" data-tab="task">Historique des taches</button>
+                       
+                    </div>
+                </div>
+
+                <div class="settings-container">
+                    <!-- Profile Tab -->
+                    <div class="tab-content active" id="profile-tab">
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <img src="../../image/profile_default.png" alt="Photo de profil" id="current-profile-image">
+                                <div class="avatar-overlay">
+                                    <i data-lucide="camera"></i>
+                                    <span>Changer</span>
+                                </div>
+                                <input type="file" id="profile-image" accept="image/*" class="avatar-input">
+                            </div>
+                            <div class="profile-info">
+                                <h2 id="display-name">Nom Utilisateur</h2>
+                                <p id="display-role">Chercheur</p>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <h3>Informations personnelles</h3>
+                            <div class="setting-item">
+                                <label for="profile-name">Nom complet:</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="user"></i>
+                                    <input type="text" id="profile-name" value="Nom Utilisateur Actuel">
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label for="profile-title">Titre professionnel:</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="briefcase"></i>
+                                    <input type="text" id="profile-title" value="Chercheur en informatique">
+                                </div>
+                            </div>
+                            
+                        </div>
+
+                        <div class="setting-group">
+                            <h3>Coordonnées</h3>
+                            <div class="setting-item">
+                                <label for="contact-email">Email professionnel:</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="mail"></i>
+                                    <input type="email" id="contact-email" value="utilisateur@lmcs.dz">
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label for="contact-phone">Téléphone:</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="phone"></i>
+                                    <input type="tel" id="contact-phone" value="+213 123 456 789">
+                                </div>
+                            </div>
+                          
+                        </div>
+
+                        <div class="setting-group">
+
+                            <button class="button primary" id="save-profile-btn">
+                                <i data-lucide="save"></i>
+                                <span>Enregistrer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Security Tab -->
+                    <div class="tab-content" id="security-tab">
+                        <div class="setting-group">
+                            <h3>Informations de connexion</h3>
+                            <div class="setting-item">
+                                <label>Nom d'utilisateur:</label>
+                                <div class="readonly-field">
+                                    <span class="readonly-value">mon_utilisateur</span>
+                                    <div class="field-note">Le nom d'utilisateur ne peut pas être modifié</div>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label for="email">Adresse e-mail de connexion:</label>
+                                <div class="input-with-icon">
+                                    <i data-lucide="mail"></i>
+                                    <input type="email" id="email" value="mon_email@example.com" >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <h3>Changer le mot de passe</h3>
+                            <div class="setting-item">
+                                <label for="old-password">Ancien mot de passe:</label>
+                                <div class="input-with-icon password-input">
+                                    <i data-lucide="lock"></i>
+                                    <input type="password" id="old-password" autocomplete="current-password">
+                                    <button type="button" class="toggle-password">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label for="new-password">Nouveau mot de passe:</label>
+                                <div class="input-with-icon password-input">
+                                    <i data-lucide="lock"></i>
+                                    <input type="password" id="new-password">
+                                    <button type="button" class="toggle-password">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label for="confirm-password">Confirmer le mot de passe:</label>
+                                <div class="input-with-icon password-input">
+                                    <i data-lucide="lock"></i>
+                                    <input type="password" id="confirm-password">
+                                    <button type="button" class="toggle-password">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="password-strength" id="password-strength">
+                                <div class="strength-meter">
+                                    <div class="strength-segment"></div>
+                                    <div class="strength-segment"></div>
+                                    <div class="strength-segment"></div>
+                                    <div class="strength-segment"></div>
+                                </div>
+                                <div class="strength-text">Force du mot de passe</div>
+                            </div>
+                            <div class="password-requirements">
+                                <p>Votre mot de passe doit contenir:</p>
+                                <ul>
+                                    <li id="req-length"><i data-lucide="circle"></i> Au moins 8 caractères</li>
+                                    <li id="req-uppercase"><i data-lucide="circle"></i> Au moins une lettre majuscule</li>
+                                    <li id="req-lowercase"><i data-lucide="circle"></i> Au moins une lettre minuscule</li>
+                                    <li id="req-number"><i data-lucide="circle"></i> Au moins un chiffre</li>
+                                    <li id="req-special"><i data-lucide="circle"></i> Au moins un caractère spécial</li>
+                                </ul>
+                            </div>
+                            <button class="button primary" id="change-password-btn">
+                                <i data-lucide="save"></i>
+                                <span>Enregistrer</span>
+                            </button>
+                        </div>
+
+    
+                    </div>
+                    <!--Historique des taches-->
+                    <div class="tab-content" id="task-tab">
+                        <div class="setting-group">
+                            <h3>Historique des tâches</h3>
+                            <div class="task-history">
+                              <table class="task-table">
+                                <thead>
+                                  <tr>
+                                    <th>Tâche</th>
+                                    <th>Assigné à</th>
+                                    <th>Statut</th>
+                                    <th>Échéance</th>
+                                  </tr>
+                                </thead>
+                                <tbody id="task-table-body">
+                                  <tr>
+                                    <td>Préparer le rapport mensuel</td>
+                                    <td>Ali B.</td>
+                                    <td><span class="status completed">Terminée</span></td>
+                                    <td>20/04/2025</td>
+                                  </tr>
+                                  <tr>
+                                    <td>Organiser réunion projet X</td>
+                                    <td>Sara K.</td>
+                                    <td><span class="status in-progress">En cours</span></td>
+                                    <td>28/04/2025</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                          
+                    </div>
+
+        </main>
+    </div>
+
+
+    <script>
+        lucide.createIcons();
+    </script>    
+    <script src="../js_commun/parametres.js"></script>
+    <script src="../js_commun/profil_pic.js"></script>
+    <script src="../js_commun/afficher_compte.js"></script>
+    <script src="parametres_affichage&changements.js"></script>
+    <script src="../js_commun/update_password.js"></script>
+    <script src="redirection_profils.js"></script>
+    <script src="historique_taches.js"></script>
+</body>
+</html>

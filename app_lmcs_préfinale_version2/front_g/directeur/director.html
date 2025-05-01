@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>profil_directeur</title>
+    <link rel="stylesheet" href="director.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="../pics/LMCSS.png" alt="LMCS Logo">
+            </div>
+        
+            <nav class="nav-menu">
+                    <a href="../directeur/director.html" class="nav-item active">
+                        <i data-lucide="user"></i>
+                        <span>Profil</span>
+                    </a>
+                    <a href="../page_publications/page_pubs.html" id="btn-publications" class="nav-item ">
+                        <i data-lucide="file-text"></i>
+                        <span>Publications</span>
+                    </a>
+                    
+                        <a href="#" id="statsLink" class="nav-item ">
+                          <i data-lucide="bar-chart-2"></i>
+                          <span>Statistiques</span>
+                        </a>
+                    
+                      <div id="statsModal" class="modal">
+                        <div class="modal-content">
+                          <h2>Choisissez un type de statistiques</h2>
+                          <div class="modal-buttons">
+                            <button id="statsPublicBtn">Statistiques Publiques</button>
+                            <button id="statsCriteresBtn">Statistiques avec Critères</button>
+                            <button id="closeStatsModal">Annuler</button>
+                          </div>
+                        </div>
+                      </div>
+                    <a href="../liste_chercheurs/index.html" class="nav-item">
+                        <i data-lucide="users"></i>
+                        <span>Chercheurs</span>
+                    </a>
+                    
+                <div class="nav-bottom">
+                    <a href="../parametres/parametres_directeur.html" class="nav-item ">
+                        <i data-lucide="settings"></i>
+                        <span>Paramètres</span>
+                    </a>
+                    <a href="#" id="logoutLink" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>Déconnexion</span>
+                    </a>
+    
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="header">
+
+                <div class="user-profile">
+                    <div class="avatar">
+                    <img id="header-avatar-image" src="../../image/profile_default.png" alt="Photo de profil">
+                     <div class="status-indicator"></div>
+                    </div>
+                    <div class="user-info">
+                        <h4 class="user-name">Rahul Shaw</h4>
+                        <p class="user-email">rahulshaw@gmail.com</p>
+
+                    </div>
+                </div>
+            </header>
+         <div class="dashboard-container">
+
+            <div class="action-buttons">
+                <button class="maj">Mise à jour</button>
+              
+                <div class="dropdown">
+                  <button class="dropdown-btn">Gestion Chercheurs</button>
+                  <div class="dropdown-content">
+                    <button id="addChercheurBtn">Ajouter Chercheur</button>
+                    <button id="removeChercheurBtn">Supprimer Chercheur</button>
+                  </div>
+                </div>
+              
+                <div class="dropdown">
+                  <button class="dropdown-btn">Gestion Assistants</button>
+                  <div class="dropdown-content">
+                    <button id="addAssistantBtn">Ajouter Assistant</button>
+                    <button id="removeAssistantBtn">Supprimer Assistant</button>
+                    <button id="assignTaskBtnOpen">Assigner Tâche</button>
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+            <div class="main-content-flex">                
+                <div class="taches-section">
+                <h3>Liste des tâches</h3>
+                <table class="taches-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Tâche</th>
+                            <th>Assigné à</th>
+                            <th>Statut</th>
+                    
+                        </tr>
+                    </thead>
+                    <tbody id="taches-list">
+                        <!-- Les tâches vont s'afficher ici dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+        
+
+            <div class="right-sections">
+
+
+            <section class="active-researchers-assist">
+                <div class="header-container">
+                    <h2>Chercheurs actifs</h2>
+
+                </div>
+            
+                <div class="researchers-assist-list">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="selection-header" style="display:none;">Sélectionner</th>
+                                <th>Nom</th>
+                                <th>Numéro de téléphone</th>
+                            </tr>
+                        </thead>
+                        <tbody id="chercheurs-list">
+                            <!-- Les chercheurs seront insérés ici dynamiquement via JavaScript -->
+                        </tbody>
+
+                    </table>
+                    <div id="confirmModalchercheur" class="modal">
+                        <div class="modal-content">
+                          <p >Êtes-vous sûr de vouloir supprimer le chercheur ?</p>
+                          <div class="modal-actions">
+                            <button id="confirmYesBtn">Oui</button>
+                            <button id="confirmNoBtn">Non</button>
+                          </div>
+                        </div>
+                      </div>
+                   
+                </div>
+            </section>
+            
+
+                <section class="active-researchers-assist">
+                    <div class="header-container">
+                        <h2>Assistants</h2>
+
+                    </div>
+                
+                    <div class="researchers-assist-list">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="selection-header" style="display:none;">Sélectionner</th>
+                                    <th>Nom</th>
+                                    <th>Niveau d'assistance</th>
+                                    <th id="colonneTache">Tâche</th>
+                                    <div id="popupTache" class="popup-container">
+                                        <div class="popup">
+                                            <span class="close-btn">&times;</span>
+                                            <h3 id="assistantName">Tâche pour ...</h3>
+                                    
+                                            <div class="form-group"><input type="text" id="taskTitle" placeholder="Titre de la tâche" /></div>
+                                            <div class="form-group"><textarea id="taskDescription" placeholder="Description de la tâche"></textarea></div>
+                                            <div class="form-group"><input type="datetime-local" id="taskDeadline" /></div>
+                                    
+                                            <button id="assignTaskBtn">Assigner</button>
+                                        </div>
+                                    </div>
+                                    
+                                </tr>
+                            </thead>
+                            <div id="confirmDeleteModal" class="modal">
+                                <div class="modal-content">
+                                  <p>Êtes-vous sûr de vouloir supprimer cette tâche ?</p>
+                                  <button id="confirmDeleteBtn">Oui</button>
+                                  <button id="cancelDeleteBtn">Annuler</button>
+                                </div>
+                              </div>
+                              
+
+                                <tbody id="assistans-list">
+                                    <!-- Les assistants seront insérés ici dynamiquement via JavaScript -->
+                                </tbody>
+                                <div id="confirmModalassistant" class="modal">
+                                    <div class="modal-content">
+                                      <p >Êtes-vous sûr de vouloir supprimer cet(te) assistant(e) ?</p>
+                                      <div class="modal-actions">
+                                        <button id="confirmYesBtnassist">Oui</button>
+                                        <button id="confirmNoBtnassist">Non</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+
+                        </table>
+                        
+                    </div>
+                </section>
+                
+              </div>
+            </div>
+
+          </main>
+        </div>
+        <script>
+            lucide.createIcons();
+        </script>
+           <script src="../js_commun/afficher_compte.js"></script>
+           <script src="../js_commun/boutons_ajout.js"></script>
+           <script src="../js_commun/boutons_ajouts2.js"></script>
+           <script src="../js_commun/chercheurs_actifs.js"></script>
+           <script src="../js_commun/assistants.js"></script>
+           <!--<script src="../js_commun/page_pubs.js"></script>-->
+           <script src="assigner_tache.js"></script>
+           <script src="afficher_tache.js"></script>
+           <script src="choix_stats.js"></script>
+           <!--<script src="../js_commun/supprimerchercheur.js"></script>-->
+           <script src="mise_a_jour.js"></script>
+           <script src="gestion_assistants.js"></script>
+           <script src="gestion_chercheur.js"></script>
+    </body>
+    </html>

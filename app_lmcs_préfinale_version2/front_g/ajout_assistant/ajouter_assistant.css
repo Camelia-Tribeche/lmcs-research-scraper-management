@@ -1,0 +1,313 @@
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #f0f0f0;
+    overflow-x: hidden;
+  }
+  
+  .container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    background: #e6effa;
+    padding: 30px;
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+  
+  
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #233C9B;
+    padding: 4px 20px; 
+    height: 50px;
+    color: white;
+    
+}
+
+  .logo img {   
+    width: auto;
+    height: 60px;
+    display: flex;
+    align-items: center;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.avatar {
+  position: relative;
+  width: 50px;
+  height: 50px;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%; /* <-- arrondi parfait */
+  display: block;
+}
+
+.status-indicator {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background-color: #10b981;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  top: 0;
+  right: 0;
+}
+
+.user-info h4 {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--black);
+  margin: 0;
+}
+
+.user-info p {
+  font-size: 0.75rem;
+  color: var(--gray);
+  margin: 0;
+}
+  .title-text h1 {
+    font-size: 16px;
+    color: white;
+    margin: 0;
+  }
+  
+  .title-text .subtitle {
+    font-size: 10px;
+    color: white;
+    margin-top: 2px;
+  }
+  
+  .dashboard-link {
+    font-size: 12px;
+    color: white;
+    text-decoration: none;
+  }
+  
+  .form-title {
+    font-style: italic;
+    font-weight: bold;
+    color: #233C9B; 
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); /* ombre douce */
+    font-size: 30px; /* ajuste selon ton design */
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .form-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .form-group {
+    flex: 1 1 300px; 
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .form-group label {
+    font-size: 14px;
+    color: #4caf50;
+    margin-bottom: 4px;
+  }
+  
+.full-width {
+  flex: 1 1 100%;
+}
+.label-champ {
+  font-weight: bold;
+  color: #2e7d32;
+  text-shadow: 1px 1px 2px #ccc;
+  font-size: 16px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+  input[type="text"],
+  input[type="email"],
+  input[type="number"],
+  select {
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: white;
+    
+  }
+  
+  .full-width {
+    width: 100%;
+  }
+  
+
+  
+  .upload-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 2px dashed #3399cc;
+    padding: 20px;
+    border-radius: 12px;
+    background-color: #fff;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .upload-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex: 1;
+  }
+  
+  .upload-icon {
+    width: 70px;
+    height: 70px;
+    background-color: #f0f0f0;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  
+  .upload-icon img {
+    width: 40px;
+    height: 40px;
+    opacity: 0.7;
+  }
+  
+  .upload-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .upload-text {
+    font-size: 12px;
+    font-style: italic;
+    color: #555;
+    font-family: 'Poppins', sans-serif;
+  }
+  
+  .upload-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+  }
+  
+  .choose-btn {
+    background-color: #fff;
+    border: 1px solid #00aa88;
+    color: #00aa88;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .choose-btn:hover {
+    background-color: #00aa88;
+    color: #fff;
+  }
+  
+  .file-name {
+    color: #333;
+  }
+  
+  .upload-done-btn {
+    background-color: #4caf50;
+    border: none;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: background-color 0.3s ease;
+  }
+  
+  .upload-done-btn:hover {
+    background-color: #3d9140;
+  }
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px; /* espace entre la case et le texte */
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    color: #233C9B;
+    margin-top: 20px;
+  }
+  
+  
+  .form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  
+  .btn {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease; /* Douce transition */
+  }
+  
+  .btn.cancel {
+    background-color: #fff;
+    border: 1px solid #ff4d4d;
+    color: #ff4d4d;
+  }
+  
+  .btn.cancel:hover {
+    background-color: #ff4d4d;
+    color: white;
+  }
+  
+  .btn.cancel:active {
+    background-color: #cc0000;
+    color: white;
+    transform: scale(0.97); /* petit effet de clic */
+  }
+  
+  .btn.submit {
+    background-color: #233C9B;
+    color: white;
+  }
+  
+  .btn.submit:hover {
+    background-color: #001f5f;
+  }
+  
+  .btn.submit:active {
+    background-color: #00194c;
+    transform: scale(0.97);
+  }
+  

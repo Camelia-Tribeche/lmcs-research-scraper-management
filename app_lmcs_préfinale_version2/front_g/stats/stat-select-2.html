@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMCS - Statistiques</title>
+    <link rel="stylesheet" href="select.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="../pics/LMCSS.png" alt="LMCS Logo">
+            </div>
+
+            <nav class="nav-menu">
+                <a href="../directeur/director.html" class="nav-item">
+                    <i data-lucide="user"></i>
+                    <span>Profil</span>
+                </a>
+                    <a href="../page_publications/page_pubs.html" class="nav-item">
+                        <i data-lucide="file-text"></i>
+                        <span>Publications</span>
+                    </a>
+
+        
+
+                    <a href="#" class="nav-item active">
+                        <i data-lucide="bar-chart-2"></i>
+                        <span>Statistiques</span>
+                    </a>
+                    <a href="../liste_chercheurs/index.html" class="nav-item">
+                        <i data-lucide="users"></i>
+                        <span>Chercheurs</span>
+                    </a>                
+
+                <div class="nav-bottom">
+                    <a href="../parametres/parametres_directeur.html" class="nav-item">
+                        <i data-lucide="settings"></i>
+                        <span>Paramètres</span>
+                    </a>
+
+                    <a href="#" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+     
+                <div class="user-profile">
+                    <div class="avatar">
+                        <img id="header-avatar-image" src="../../image/profile_default.png" alt="Photo de profil">
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="user-info">
+                        <h4 class="user-name">Rahul Shaw</h4>
+                        <p class="user-email">rahulshaw@gmail.com</p>
+                    </div>
+                </div>
+            </header>
+
+            <section id="statistics-form" class="statistics-section">
+                <div class="statistics-card">
+                    <h1 class="section-title">Statistiques</h1>
+
+                    <div class="form-content">
+                        <div class="form-fields">
+                            <div class="form-group">
+                                <label for="criterion1">Critère 01 :</label>
+                                <div class="custom-select">
+                                    <select id="criterion1" name="criterion1">
+                                        <option value="" disabled selected>Critère 01</option>
+                                        <option value="chercheur">Chercheurs</option>
+                                        <option value="publication">Publications</option>
+                                        <option value="journal/conf">Journaux et Conférences</option>
+                                        <option value="utilisateur">Utilisateurs</option>
+                                        <option value="classement">Classement</option>
+                                    </select>
+                                    <div class="select-arrow">
+                                        <i data-lucide="chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="criterion2">Critère 02 :</label>
+                                <div class="custom-select">
+                                    <select id="criterion2" name="criterion2" disabled>
+                                        <option value="" disabled selected>Critère 02</option>
+                                    </select>
+                                    <div class="select-arrow">
+                                        <i data-lucide="chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="startDate">Date de début :</label>
+                                <input type="text" id="startDate" name="startDate" placeholder="jj/mm/aaaa">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="endDate">Date de fin :</label>
+                                <input type="text" id="endDate" name="endDate" placeholder="jj/mm/aaaa">
+                            </div>
+                        </div>
+
+                        <div class="form-illustration">
+                            <img src="../pics/Data extraction-amico.svg" alt="Statistics Illustration">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="submitBtn" class="btn-primary">Valider</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="select.js"></script>
+    <script src="../js_commun/afficher_compte.js"></script>
+</body>
+</html>
