@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Chercheurs</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <script defer src="liste_chercheurs.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../header/header.css">
+    <script defer src="../header/afficher_compte.js"></script>
+    
+</head>
+<body>
+    
+    <header id="header-compte" class="header"  style="display: none;">
+                
+        <div class="user-profile">
+            <div class="avatar">
+            <img id="header-avatar-image" src="../../image/profile_default.png" alt="Photo de profil">
+             <div class="status-indicator"></div>
+            </div>
+            <div class="user-info">
+                <h4 class="user-name">Rahul Shaw</h4>
+                <p class="user-email">rahulshaw@gmail.com</p>
+
+            </div>
+        </div>
+    </header>
+
+    <header id="header-visiteur" class="header-visiteur" style="display: none;">
+        <div class="container">
+            <div class="logo">
+                <img src="../../image/logo.svg" alt="LMCS Logo">
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="../page_acceuil/acceuil.html" class="nav-link active">Acceuil</a></li>
+                    <li><a href="../page_acceuil/stats_pageacceuil.html" class="nav-link">statistiques</a></li>
+                    <li><a href="../page_publications/page_pubs.html" class="nav-link">Articles</a></li>
+                    <li><a href="../page_acceuil/help/help.html" class="nav-link">Aide</a></li>
+                   <li><a href="../liste_chercheurs/index.html" class="nav-link">chercheurs</a></li>
+                </ul>
+            </nav>
+            <a href="../login/login.html" class="connect-button">connectez vous</a>
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </header>
+    
+    <main>
+        <div class="back-button">
+            <a href="#" class="back-link" id="returnButton">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                <span>Retour</span>
+            </a>
+        </div>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Rechercher un chercheur..." class="search-input">
+           
+            <div class="tooltip" data-tooltip="Filtrer">
+                <img src="../../image/Filter.svg" alt="Filtres" class="filter-icon" id="toggleFiltersBtn">
+                <span class="tooltip-text">Filtrer</span>
+            </div>            
+              <img src="../../image/search.svg" alt="Rechercher" class="search-icon" id="searchIcon">
+        </div>
+       <!-- Boîte de filtres à afficher/masquer -->
+       <div id="filterContainer" class="filters">
+        <input type="text" id="filterEtablissement" placeholder="Établissement (ex: Université A)">
+        <input type="text" id="filterQualite" placeholder="Qualité (ex: Professeur)">
+        <input type="text" id="filterGrade" placeholder="Grade (ex: Directeur)">
+        <input type="number" id="filterHindex" placeholder="H-index">
+        <input type="text" id="filterEquipe" placeholder="Équipe (ex: IA)">
+        <button id="applyFiltersButton">Rechercher</button>
+    </div>
+       <section class="main-container">
+        
+         <div class="header-section">
+            <h2 class="main-title">Chercheurs</h2>
+            <div class="pagination">
+                <span id="pageInfo">1 de 4</span>
+                <button id="prevBtn" class="page-button">&lt;</button>
+                <button id="nextBtn" class="page-button">&gt;</button>
+            </div>
+          </div>
+         <div class="content-container">
+              <div class="chercheur-list" id="chercheurList">
+                 <div class="chercheur-item"> 
+                      <img src="../../image/profile_default.png" alt="Photo de profil" class="chercheur-picture">
+                      <p class="chercheur-name">Nom Prénom</p> 
+                      <p class="chercheur-email">email@exemple.com</p> 
+                      <a href="../info_chercheur/index.html" class="chercheur-more">
+                         Voir plus
+                         <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                      </a> 
+                  </div>
+                  <div class="chercheur-item"> 
+                    <img src="../../image/profile_default.png" alt="Photo de profil" class="chercheur-picture">
+                    <p class="chercheur-name">Nom Prénom</p> 
+                    <p class="chercheur-email">email@exemple.com</p> 
+                    <a href="../info_chercheur/index.html?id=${chercheur.chercheur_id}" class="chercheur-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                    </a> 
+                  </div>
+                  <div class="chercheur-item hidden"> 
+                    <img src="../../image/profile_default.png" alt="Photo de profil" class="chercheur-picture">
+                    <p class="chercheur-name">Nom Prénom</p> 
+                    <p class="chercheur-email">email@exemple.com</p> 
+                    <a href="../info_chercheur/index.html" class="chercheur-more">
+                        Voir plus
+                        <img src="../../image/voirpluspub.svg" alt="Voir plus" class="icon">
+                    </a> 
+                  </div>
+                  <!-- Ajouter d'autres chercheurs ici -->
+              </div>
+          </div>
+            
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="footer-left">
+            <a href="#" class="footer-link">
+                <img src="../../image/contact.svg" alt="Icône Contact" class="footer-icon">
+                Contact
+            </a>
+            <a href="#" class="footer-link">Mentions légales</a>
+        </div>
+        <div class="footer-right">
+            <p>2025 Profil LMCS. Tous droits réservés.</p>
+        </div>
+    </footer>
+    <div id="toastContainer" class="toast-container"></div>
+</body>

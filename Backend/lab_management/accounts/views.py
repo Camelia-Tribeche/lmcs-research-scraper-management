@@ -779,7 +779,7 @@ from django.db.models.functions import Cast
 from .models import Publication, Chercheur
 
 @api_view(['GET'])
-@permission_classes([AllowAny])  # 👈 This makes the endpoint public
+@permission_classes([AllowAny])  
 def get_most_cited_researcher(request):
     top = (
         Publication.objects
@@ -799,3 +799,8 @@ def get_most_cited_researcher(request):
         })
     else:
         return Response({'message': 'No data available'})
+
+
+
+
+

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMCS - Statistiques Globales Publiques</title>
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet" href="public.css">
+    <!-- Poppins Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="../pics/LMCSS.png" alt="LMCS Logo">
+            </div>
+            
+            <nav class="nav-menu">
+
+                <a href="#" id="profileLink" class="nav-item">
+                    <i data-lucide="user"></i>
+                    <span>Profil</span>
+                </a>
+
+                <a href="../page_publications/page_pubs.html" class="nav-item">
+                    <i data-lucide="file-text"></i>
+                    <span>Publications</span>
+                </a>
+                
+                <a href="#" id="statsLink" class="nav-item active">
+                    <i data-lucide="bar-chart-2"></i>
+                    <span>Statistiques</span>
+                </a>
+                <div id="statsModal" class="modal">
+                    <div class="modal-content">
+                      <h2>Choisissez un type de statistiques</h2>
+                      <div class="modal-buttons">
+                        <button id="statsPublicBtn">Statistiques Publiques</button>
+                        <button id="statsCriteresBtn">Statistiques avec Critères</button>
+                        <button id="closeStatsModal">Annuler</button>
+                      </div>
+                    </div>
+                  </div>
+
+                <a href="../liste_chercheurs/index.html" class="nav-item">
+                    <i data-lucide="users"></i>
+                    <span>Chercheurs</span>
+                </a>
+
+                
+                <div class="nav-bottom">
+                    <a href="#" id="parametresLink" class="nav-item">
+                        <i data-lucide="settings"></i>
+                        <span>Paramètres</span>
+                    </a>
+                    <a href="../page_acceuil/acceuil.html" id="logoutLink" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>Déconnexion</span>
+                    </a>
+    
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+
+                <div class="user-profile">
+                    <div class="avatar">
+                        <img id="header-avatar-image" src="../../image/profile_default.png" alt="Photo de profil">
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="user-info">
+                        <h4 class="user-name">Rahul Shaw</h4>
+                        <p class="user-email">rahulshaw@gmail.com</p>
+
+                    </div>
+                </div>
+            </header>
+
+            <!-- Statistics Global -->
+            <section class="statistics-section">
+                <div class="page-header">
+                    <h1 class="page-title">Statistiques globales d'LMCS</h1>
+                    <div class="back-button-container">
+                        <div class="back-button">
+                            <a href="#" class="back-link">
+                                <i data-lucide="arrow-left"></i>
+                                <span>Retour</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="stats-cards">
+                    <div class="stat-card blue">
+                        <div class="stat-icon">
+                            <i data-lucide="file-text"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="total-publications">98</div>
+                            <div class="stat-label">publications</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card green">
+                        <div class="stat-icon">
+                            <i data-lucide="users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="total-researchers">98</div>
+                            <div class="stat-label">chercheurs</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card white">
+                        <div class="stat-icon">
+                            <i data-lucide="book-open"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="total-conferences">XX</div>
+                            <div class="stat-label">conf/jornaux</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <!-- Top Left Chart -->
+                    <div class="chart-container">
+                        <div class="chart-content">
+                            <canvas id="publications-by-year"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Top Right Chart -->
+                    <div class="chart-container">
+                        <div class="chart-content">
+                            <canvas id="researchers-by-quality"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Bottom Left Chart -->
+                    <div class="chart-container">
+                        <div class="chart-content">
+                            <canvas id="publications-by-type"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Bottom Right Chart -->
+                    <div class="chart-container">
+                        <div class="chart-content">
+                            <canvas id="top-researchers"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../js_commun/afficher_compte.js"></script>
+    <script src="public.js"></script>
+    <script src="redirection_parametres.js"></script>
+    <script src="../parametres/redirection_profils.js"></script>
+    <script src="../directeur/choix_stats.js"></script>
+</body>
+</html>

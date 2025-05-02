@@ -1,0 +1,832 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #D8E1F0;
+    margin: 0;
+    padding: 0;
+}
+
+.background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+.background-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+  #refreshasks{
+    font-size: 10px;
+    background-color: #1a2f7a;
+  }
+  
+  /* ===== Sidebar Styles ===== */
+ 
+  :root {
+    --primary-blue: #233c9b;
+    --sidebar-bg: #233c9b;
+    --sidebar-text: #c0c2c9;
+    --sidebar-active: #ffffff;
+    --sidebar-active-bg: rgba(255, 255, 255, 0.1);
+    --white: #ffffff;
+    --black: #000000;
+    --gray: #c0c2c9;
+    --light-gray: #f5f7fa;
+    --border-gray: #e5e7eb;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --border-radius: 24px;
+    --input-radius: 24px;
+    --button-radius: 24px;
+    --accent-green: #55b685;
+}
+
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+  }
+  .main-content {
+    
+    margin-left: calc(240px - 20px); /* Ajuste dynamiquement */
+    width: calc(100% - (240px - 20px)); /* S'assure que tout est bien aligné */
+    overflow-x: hidden;
+
+  }
+  
+
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #EBEEF8;
+    
+}
+ /* ===== Sidebar Styles ===== */
+ .sidebar {
+    width: 208px;
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    padding: 0 1rem;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    z-index: 10;
+    border-top-right-radius: 24px;
+    border-bottom-right-radius: 24px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    overflow: hidden; /* Ajout ici */
+  }
+  
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    margin-bottom: 3rem;
+    margin: 2rem 0;
+  }
+  
+  .logo img {
+    height: 40px;
+    width: auto;
+    transform: scale(2.5);
+    transform-origin: center;
+  }
+  
+  .nav-menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 1rem;
+    margin-top: 1rem;
+    gap:0.2rem;
+  }
+  
+  .nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  
+  .nav-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    color: var(--sidebar-text);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  
+  .nav-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  
+  .nav-item.active {
+    background-color: var(--sidebar-active-bg);
+    color: var(--accent-green);
+    font-weight: 500;
+  }
+  
+  .nav-item i {
+    width: 24px;
+    height: 24px;
+  }
+  @media (max-width: 768px) {
+    .sidebar {
+        width: 80px;
+        padding: 1.5rem 0.5rem;
+    }
+  
+    .logo img {
+        height: 30px;
+    }
+  
+    .nav-item span {
+        display: none;
+    }
+  
+    .nav-item {
+        justify-content: center;
+        padding: 0.75rem;
+    }
+  }
+
+/* ===== Header Styles ===== */
+.header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0.1rem 2rem;
+    
+
+    background-color: var(--white);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    gap: 2rem;
+    
+    /* Positionnement fixe ajusté */
+    position: fixed;
+    top: 0;
+    left: 200px; /* Doit correspondre à la largeur de votre sidebar (200px) */
+    right: 0; /* S'étend jusqu'au bord droit */
+    height: 70px; /* Hauteur explicite */
+    z-index: 4; /* Juste en dessous de la sidebar (1000-1) */
+    
+    /* Suppression de l'ancien width: calc() */
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    background-color: #e2e8f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.status-indicator {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: #10b981;
+    border-radius: 50%;
+    border: 2px solid var(--white);
+    top: 0;
+    right: 0;
+}
+.profile-picture {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 5px;
+}
+
+.user-info h4 {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--black);
+    margin: 0;
+}
+
+.user-info p {
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin: 0;
+}
+/*header*/
+
+/*============MAIN===========*/
+/* ===== Main Content Styles ===== */
+.main-container {
+    
+    margin-left: 250px; /* Same as sidebar width */
+    padding: 90px 0 30px 30px; /* Top padding for header */
+    display: grid;
+    grid-template-columns: minmax(0, 600px) 500px;
+    gap: 30px;
+   
+}
+
+/* Right side - Search and Tasks */
+.right-side {
+    width: 100%;
+    padding-right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-right: 0px;
+}
+
+/* Search Bar */
+.search-bar {
+    width: 80%;
+    border-radius: 10px;
+    border: 1px solid #E8E8E8;
+    background: #233C9B;
+    padding: 10px 11px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+}
+/* Style pour l'icône Lucide */
+.search-bar i[data-lucide="search"] {
+    color: rgba(255, 255, 255, 0.8);
+    width: 20px;
+    height: 20px;
+    transition: all 0.3s ease;
+}
+
+
+.search-bar input {
+    background: transparent;
+    border: none;
+    color: white;
+    width: 100%;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    outline: none;
+    padding: 4px 0;
+
+}
+.search-bar input::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 400;
+}
+
+.search-bar:focus-within {
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3),
+                    0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-1px);
+}
+.search-bar:focus-within i[data-lucide="search"] {
+    color: #FFFFFF;
+    transform: scale(1.1);
+}
+/* Animation de halo */
+.search-bar:focus-within::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: 11px;
+    pointer-events: none;
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.3); }
+    70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+}
+
+/* Pending Tasks Card */
+.tasks-card {
+    border-radius: 20px;
+    background: #FFF;
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    padding: 25px;
+    padding-right: 0;
+    margin-right:0 ;
+    width: 80%;
+}
+
+.tasks-card h2 {
+    color: #233C9B;
+    -webkit-text-stroke-width: 0.5px;
+    -webkit-text-stroke-color: #C0C2C9;
+    font-family: Poppins;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+    padding-left: 15px;
+}
+
+.tasks-card p.subtitle {
+    color: #848995;
+    font-family: Poppins;
+    font-size: 10px;
+    font-weight: 500;
+    margin: 0 0 20px 0;
+    padding-left: 15px;
+}
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-item {
+    width: 85%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid #CDCFD1;
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.task-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.task-circle {
+    width: 10px;
+    height: 10px;
+    background: #3C82F6;
+    border-radius: 50%;
+}
+
+.task-text h4 {
+    color: #000;
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.task-text p {
+    color: #848995;
+    font-family: Poppins;
+    font-size: 10px;
+    
+    margin: 3px 0 0 0;
+}
+
+.task-button {
+    border-radius: 5px;
+    border: 2px solid #233C9B;
+    background: #233C9B;
+    color: white;
+    padding: 5px 13px;
+    font-family: Poppins;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+/* Left side - Small cards and big card */
+.left-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+}
+
+.small-cards-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.small-card-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; /* Espace vertical entre les cartes */
+}
+
+.small-card {
+    width: 100%;
+    height: 70px;
+    border-radius: 20px;
+    background: #FFF;
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    padding-top: 20px;
+}
+.card-title {
+    color: #848995;
+    font-family: Poppins;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    margin-left: 15px;
+    text-align:left;
+}
+
+.card-value {
+    color: #233C9B;
+    font-family: Poppins;
+    font-size: 17px;
+    font-weight: 900;
+    text-align: center;
+    margin-top: 5px;
+}
+/*Carte:Activité recentes*/
+
+.recent-activities {
+    width: 88%;
+    
+    border-radius: 20px;
+    background: #FFF;
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    padding: 25px;
+    margin-top: 30px;
+}
+.recent-activities h2 {
+    color: #233C9B;
+    -webkit-text-stroke-width: 0.5px;
+    -webkit-text-stroke-color: #C0C2C9;
+    font-family: Poppins;
+    font-size: 22px;
+    font-weight: 600;
+   padding-left: 20px;
+    margin: 0 0 5px 0;
+}
+.recent-activities p.subtitle {
+    color: #848995;
+    font-family: Poppins;
+    font-size: 10px;
+    font-weight: 500;
+    padding-left: 20px;
+    margin: 0 0 20px 0;
+}
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.activity-item {
+    width: 88%;
+    height: 30px;
+    border-radius: 12px;
+    
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.activity-item:hover {
+    border-color: #3C82F6;
+}
+.activity-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-grow: 1;
+}
+.activity-circle {
+    width: 10px;
+    height: 10px;
+    background: #3C82F6;
+    border-radius: 50%;
+    position: relative;
+}
+.activity-text h4 {
+    color: #000;
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.activity-text p {
+    color: #848995;
+    font-family: Poppins;
+    font-size: 10px;
+    margin: 3px 0 0 0;
+}
+
+.activity-time {
+    color: #848995;
+    font-family: Poppins;
+    font-size: 10px;
+}
+.activity-item:hover .activity-circle {
+    transform: scale(1.3);
+    box-shadow: 0 0 0 2px rgba(60, 130, 246, 0.3);
+}
+.activity-item:hover h4 {
+    color: #233C9B;
+}
+
+.activity-item:hover .activity-time {
+    color: #3C82F6;
+}
+.activity-item {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+/*survol*/
+.small-card, .recent-activities, .tasks-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.small-card:hover, .recent-activities:hover, .tasks-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Pour les boutons */
+.task-button {
+    transition: all 0.3s ease;
+}
+
+.task-button:hover {
+    background: #1a2f7a;
+    transform: scale(1.02);
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.small-card, .recent-activities, .right-side {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+.small-card:nth-child(1) { animation-delay: 0.1s; }
+.small-card:nth-child(2) { animation-delay: 0.2s; }
+/* ... etc */
+
+
+/*Scroll personnalisé pour la liste de tâches :*/
+/* Ajoute à la fin de style.css */
+.refresh-btn {
+    border-radius: 5px;
+    border: 2px solid #233C9B;
+    background: #233C9B;
+    color: white;
+    padding: 5px 13px;
+    font-family: Poppins;
+    font-size: 10px;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: all 0.3s ease;
+}
+
+.refresh-btn:hover {
+    background: #1a2f7a;
+}
+
+.error-message {
+    color: #c62828;
+    padding: 10px;
+    text-align: center;
+}
+
+.task-circle.en_attente { background-color: #FFA726; }
+.task-circle.en_cours { background-color: #42A5F5; }
+.task-circle.termine { background-color: #66BB6A; }
+
+.tasks-header{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+}
+.refresharea{
+    padding: 4%;
+    padding-right: 10%;
+}
+.refresh-wrapper {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+.refresh-icon {
+    transition: transform 0.2s ease;
+}
+
+.refresh-wrapper:hover .refresh-icon {
+    transform: rotate(90deg);
+}
+.task-list {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+/* Style de la scrollbar */
+.task-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.task-list::-webkit-scrollbar-thumb {
+    background: #233C9B;
+    border-radius: 3px;
+}
+
+.task-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+.small-card:active, .recent-activities:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease;
+}
+
+/*/////////////////////////////////////////////*/
+.haut{
+    display: flex;
+    flex-direction: row;
+}
+.edit-icon {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    margin-right: 20px;
+    vertical-align: middle;
+   
+    transition: transform 0.2s ease;
+}
+.task-item:hover {
+    border-color: #3C82F6;
+}
+.task-item.en_attente {
+    border-left: 4px solid #FFA726;
+}
+
+.task-item.en_cours {
+    border-left: 4px solid #42A5F5;
+}
+
+.task-item.termine {
+    border-left: 4px solid #66BB6A;
+    opacity: 0.8;
+}
+
+.overdue {
+    background: #FFEBEE;
+    color: #C62828;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.8em;
+    margin-left: 8px;
+}
+/* Popup styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+.modal-content {
+    background-color: white;
+    margin: 10% auto;
+    padding: 20px;
+    width: 300px;
+    border-radius: 10px;
+    text-align: center;
+}
+.close-btn {
+    float: right;
+    font-size: 20px;
+    cursor: pointer;
+}
+.submit-btn {
+    margin-top: 10px;
+    padding: 8px 16px;
+    background-color: #55B685;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+/* Status colors */
+.status-pending {
+    color: #ff9800;
+}
+
+.status-in-progress {
+    color: #2196f3;
+}
+
+.status-completed {
+    color: #4caf50;
+}
+
+/*toast*/
+/*toast*/
+.toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+.toast {
+    background-color: #233C9B;
+    color: white;
+    padding: 12px 20px;
+    margin-top: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    font-size: 14px;
+    animation: slideIn 0.3s ease, fadeOut 0.5s ease 2.5s forwards;
+    
+}
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+/*tooltip*/
+.tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip-text {
+    visibility: hidden;
+    opacity: 0;
+    width: max-content;
+    background-color: #7e8b8e;
+    
+    color: #fff;
+    text-align: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    position: absolute;
+    top: -120%; /* position sous l'icône */
+    left: 50%;
+    transform: translateX(-50%);
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.tooltip:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
