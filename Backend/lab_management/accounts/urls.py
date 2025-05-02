@@ -57,6 +57,7 @@ urlpatterns = [
     # statistiques (Conservez)
     path('statistiques/', statistics_labo, name='statistiques'),
     path("chercheur/statistiques/", chercheur_statistics, name="chercheur-statistiques"),
+    path('assistant/statistics/', views.assistant_statistics, name='assistant_statistics'),
     
     # uploading a pub_pdf 
     path('api/publications/<str:pk>/upload-pdf/', PublicationPDFUploadView.as_view(), name='publication_upload_pdf'),
@@ -70,6 +71,8 @@ urlpatterns = [
 
     # checking on the status of the auto sync
     path('sync/status/<str:task_id>/', get_task_status),
+    
+   
 
     
 

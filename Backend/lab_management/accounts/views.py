@@ -587,7 +587,7 @@ def list_tasks(request):
         if status_filter in ['en_attente', 'en_cours', 'termine']:
             tasks = tasks.filter(status=status_filter)
         
-        assistant_filter = data.get('assistant_id')
+        assistant_filter = data.get('utilisateur_id')
         if assistant_filter and (user.is_directeur() or user.is_admin()):
             tasks = tasks.filter(assigned_to__utilisateur_id=assistant_filter)
         
@@ -689,10 +689,10 @@ def modifier_task(request):
         task.status = data.get('status', task.status)
 
        
-        assistant_id = data.get('utilisateur_id')
-        if assistant_id:
+        utilisateur_id = data.get('utilisateur_id')
+        if utilisateur_id:
             try:
-                assistant = Utilisateur.objects.get(utilisateur_id=assistant_id, role='assistant')
+                assistant = Utilisateur.objects.get(utilisateur_id=utilisateur_id, role='assistant')
                 task.assigned_to = assistant
             except Utilisateur.DoesNotExist:
                 return JsonResponse({"erreur": "Assistant introuvable"}, status=404)
@@ -803,4 +803,46 @@ def get_most_cited_researcher(request):
 
 
 
+@csrf_exempt    
+def assistant_statistics(request):
+    if request.method == "POST":
+        try:
+           
+            data = json.loads(request.body)
+            assigned_to_id = data.get("assigned_to_id")
 
+            if not assigned_to_id:
+                return JsonResponse({"error": "L'ID de l'assistant est requis."}, status=400)
+
+        
+            assistant = Utilisateur.objects.filter(utilisateur_id=assigned_to_id).first()
+            if not assistant:
+                return JsonResponse({"error": "Assistant introuvable."}, status=404)
+
+            stats = {}
+            
+            # Nombre total de tâches assignées à cet assistant
+            stats["total_taches"] = Task.objects.filter(assigned_to_id=assigned_to_id).count()
+            
+            # Nombre de tâches par statut
+            stats["taches_par_statut"] = list(
+                Task.objects.filter(assigned_to_id=assigned_to_id)
+                .values("status")
+                .annotate(total=Count("id"))
+            )
+            
+            # Nombre de tâches créées ce mois-ci
+            current_month = datetime.now().month  
+            current_year = datetime.now().year 
+            
+            stats["taches par mois courant"] = Task.objects.filter(
+                assigned_to_id=assigned_to_id,
+                created_at__month=current_month,
+                created_at__year=current_year
+            ).count() 
+            return JsonResponse(stats, safe=False, status=200)
+
+        except Exception as e:
+            return JsonResponse({"error": f"Erreur interne: {str(e)}"}, status=500)
+    else:
+        return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)
