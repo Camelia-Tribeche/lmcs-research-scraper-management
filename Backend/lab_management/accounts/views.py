@@ -801,8 +801,6 @@ def get_most_cited_researcher(request):
         return Response({'message': 'No data available'})
 
 
-
-
 @csrf_exempt    
 def assistant_statistics(request):
     if request.method == "POST":
@@ -828,8 +826,7 @@ def assistant_statistics(request):
             stats["taches_par_statut"] = list(
                 Task.objects.filter(assigned_to_id=assigned_to_id)
                 .values("status")
-                .annotate(total=Count("id"))
-            )
+                .annotate(total=Count("id")))
             
             # Nombre de tâches créées ce mois-ci
             current_month = datetime.now().month  
