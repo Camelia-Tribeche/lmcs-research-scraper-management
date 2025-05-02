@@ -26,7 +26,7 @@ class UtilisateurSerializer(serializers.ModelSerializer):
     class Meta:
         model = Utilisateur
         fields = ('utilisateur_id', 'email', 'first_name', 'last_name', 'num_tel', 'role', 
-                 'chercheur_id', 'chercheur_details', 'password','photo')
+                 'chercheur_id', 'chercheur_details', 'password','photo','is_active')
     
     def validate_role(self, value):
         """Validate that the role is not 'etranger'"""

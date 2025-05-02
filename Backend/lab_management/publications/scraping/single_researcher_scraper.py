@@ -149,9 +149,6 @@ class SingleResearcherScraper:
             # Try to find an existing researcher with this ID
             try:
                 chercheur = Chercheur.objects.get(chercheur_id=self.chercheur_id)
-                # Update the name if found
-                chercheur.nom_complet = self.real_name
-                chercheur.save()
                 logger.info(f"Updated existing researcher with ID {self.chercheur_id} to name {self.real_name}")
             except Chercheur.DoesNotExist:
                 # Create a new researcher if not found

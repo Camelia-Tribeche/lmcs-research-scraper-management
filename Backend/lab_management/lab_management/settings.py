@@ -196,7 +196,8 @@ LOGOUT_REDIRECT_URL = '/'
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
 
-    "http://localhost:8000",  # ou ton front, s'il est lancé depuis un fichier HTML
+    "http://localhost:8000",
+    "http://127.0.0.1:5500",  # ou ton front, s'il est lancé depuis un fichier HTML
 
     "null"  # si tu ouvres ton front comme un fichier HTML local (file:///)
 ]
