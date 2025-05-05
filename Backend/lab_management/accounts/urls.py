@@ -12,7 +12,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from .api_views import PublicationPDFUploadView
 
-from .views import statistics_labo, chercheur_statistics, create_task, update_task_status, list_tasks,delete_task,update_profile_photo, delete_profile_photo,modifier_task
+from .views import statistics_labo, chercheur_statistics, create_task, update_task_status,get_most_cited_researcher, list_tasks,delete_task,update_profile_photo, delete_profile_photo,modifier_task
 from . import views # Importez explicitement votre fichier de vues principal
 
 # Set up API router 
@@ -57,6 +57,7 @@ urlpatterns = [
     # statistiques (Conservez)
     path('statistiques/', statistics_labo, name='statistiques'),
     path("chercheur/statistiques/", chercheur_statistics, name="chercheur-statistiques"),
+    path('assistant/statistics/', views.assistant_statistics, name='assistant_statistics'),
     
     # uploading a pub_pdf 
     path('api/publications/<str:pk>/upload-pdf/', PublicationPDFUploadView.as_view(), name='publication_upload_pdf'),
@@ -66,10 +67,14 @@ urlpatterns = [
     # gestion des photos 
     path('api/photo/', update_profile_photo, name='update_profile_photo'),  # POST ou PUT
     path('api/photo/delete/', delete_profile_photo, name='delete_profile_photo'),  # DELETE
-    path('api/most-cited-researcher/', views.get_most_cited_researcher, name='get_most_cited_researcher'),
+    path('most-cited-researcher/', get_most_cited_researcher, name='get_most_cited_researcher'),
 
     # checking on the status of the auto sync
     path('sync/status/<str:task_id>/', get_task_status),
+    
+   
+
+    
 
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

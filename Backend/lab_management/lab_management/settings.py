@@ -113,10 +113,10 @@ WSGI_APPLICATION = 'lab_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'bdd_lmcs',
-        'USER': 'root',
-        'PASSWORD': 'team@20project2cp',
-        'HOST': 'localhost',
+        'NAME': 'lmcs_bdd', # Nom de la base de données  créée 
+        'USER': 'root', # Utilisateur MySQL créé
+        'PASSWORD': 'sirine.123@', # Mot de passe défini  pour lab_user 
+        'HOST': 'localhost',# Laissez 'localhost' si la  base est sur la même machine 
         'PORT': '3306',
     }
 }
