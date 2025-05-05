@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier le profil</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../header/header.css">
+    <script defer src="../header/afficher_compte.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <script defer src="modifier_info_chercheur.js"></script>
+</head>
+<body>
+    
+    
+    <header id="header-compte" class="header"  style="display: none;">
+                
+        <div class="user-profile">
+            <div class="avatar">
+            <img id="header-avatar-image" src="../../image/profile_default.png" alt="Photo de profil">
+             <div class="status-indicator"></div>
+            </div>
+            <div class="user-info">
+                <h4 class="user-name">Rahul Shaw</h4>
+                <p class="user-email">rahulshaw@gmail.com</p>
+
+            </div>
+        </div>
+    </header>
+
+    <header id="header-visiteur" class="header-visiteur" style="display: none;">
+        <div class="container">
+            <div class="logo">
+                <img src="../../image/logo.svg" alt="LMCS Logo">
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="#" class="nav-link active">Acceuil</a></li>
+                    <li><a href="#" class="nav-link">statistiques</a></li>
+                    <li><a href="#" class="nav-link">Articles</a></li>
+                    <li><a href="#" class="nav-link">Aide</a></li>
+                   <li><a href="#" class="nav-link">chercheurs</a></li>
+                </ul>
+            </nav>
+            <a href="#" class="connect-button">connectez vous</a>
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </header>
+    <!-- Contenu principal -->
+    <div class="back-button">
+        <a href="#" class="back-link" id="returnButton">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span>Retour</span>
+        </a>
+    </div>
+    <main class="edit-publication-container">
+        <!-- Titre de la page -->
+        <h1 class="edit-publication-title">Modifier les informations du Chercheur</h1>
+
+        <!-- Formulaire de modification -->
+        <form action="#" method="post" enctype="multipart/form-data" class="edit-form">
+            <!-- Photo de profil -->
+            <div class="form-group image-upload">
+                <label for="profilePicture" class="image-label">
+                    <img id="photo-custom" src="../../image/profile_default.png" alt="Photo de profil" class="profile-img" >
+                   <!-- <span class="upload-text">Cliquer pour choisir une image</span>-->
+                </label>
+                <!--<input type="file" id="profilePicture" accept="image/*" style="display: none;">-->
+            </div>
+
+            <div class="separator"></div> <!-- Trait de séparation -->
+
+            <!-- Informations personnelles -->
+            <div class="form-group">
+                <label for="name">Nom et prénom :</label>
+                <input type="text" id="name" name="name" value="Nom Prénom">
+            </div>
+            <div class="form-group">
+                <label for="email">Email :</label>
+                <input type="email" id="email" name="email" value="email@exemple.com">
+            </div>
+            <div class="form-group">
+                <label for="phone">Téléphone :</label>
+                <input type="text" id="phone" name="phone" value="+33 6 12 34 56 78">
+            </div>
+
+            <!-- Carrière et recherche -->
+            <div class="form-group">
+                <label for="diploma">Diplôme :</label>
+                <input type="text" id="diploma" name="diploma" value="Doctorat en Informatique">
+            </div>
+            <div class="form-group">
+                <label for="institution">Établissement d'origine :</label>
+                <input type="text" id="institution" name="institution" value="Université Paris-Saclay">
+            </div>
+            <div class="form-group">
+                <label for="qualite">Qualité :</label>
+                <input type="text" id="qualite" name="qualite" value="Professeur">
+            </div>
+            <div class="form-group">
+                <label for="grade">Grade de recherche :</label>
+                <input type="text" id="grade" name="grade" value="Directeur de recherche">
+            </div>
+            <div class="form-group">
+                <label for="statut">Statut :</label>
+                <input type="text" id="statut" name="statut" value="Actif">
+            </div>
+
+            <!-- Indicateurs de recherche -->
+            <div class="form-group">
+                <label for="hindex">H-index :</label>
+                <input type="number" id="hindex" name="hindex" value="25">
+            </div>
+            <div class="form-group">
+                <label for="equipe">Équipe :</label>
+                <input type="text" id="equipe" name="equipe" value="IA & Big Data">
+            </div>
+
+            <!-- Liens de profil -->
+            <div class="form-group">
+                <label for="dblp">URL DBLP :</label>
+                <input type="url" id="dblp" name="dblp" value="https://dblp.org/">
+            </div>
+            <div class="form-group">
+                <label for="scholar">URL Google Scholar :</label>
+                <input type="url" id="scholar" name="scholar" value="https://scholar.google.com/">
+            </div>
+            <div class="form-group">
+                <label for="researchgate">URL ResearchGate :</label>
+                <input type="url" id="researchgate" name="researchgate" value="https://www.researchgate.net/">
+            </div>
+            <div class="form-group">
+                <label for="website">URL Personnel :</label>
+                <input type="url" id="website" name="website" value="https://www.mon-site.com/">
+            </div>
+
+            <!-- Boutons -->
+            <div class="form-buttons">
+                <button type="button" class="cancel-button" onclick="window.location.href='../info_chercheur/index.html'">Annuler</button>
+                <button type="button" class="save-button" id="saveProfile">Enregistrer les modifications</button>
+            </div>
+
+        </form>
+        <!-- Popup de confirmation -->
+        <div id="confirmation-popup" class="popup-overlay hidden">
+            <div class="popup-box">
+              <p>Voulez-vous vraiment enregistrer les modifications ?</p>
+              <div class="popup-buttons">
+                <button id="confirm-no">Non</button>
+                <button id="confirm-yes">Oui</button>
+              </div>
+            </div>
+          </div>
+
+    </main>
+    <div id="toastContainer" class="toast-container"></div>
+</body>
+</html>

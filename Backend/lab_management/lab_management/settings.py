@@ -44,6 +44,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_filters',
     'rest_framework',
+    'corsheaders',
+
     
     # Third-party apps
   
@@ -168,6 +170,8 @@ USE_I18N = True
 USE_TZ = True
 
 
+
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
@@ -207,6 +211,8 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^null$",
 
 ]
+
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

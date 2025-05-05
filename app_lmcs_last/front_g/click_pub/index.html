@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails de la publication</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script defer src="click_pub.js"></script>
+    <script defer src="../header/afficher_compte.js"></script>
+    
+
+    
+</head>
+
+<body>
+    <header id="header-compte" class="header"  style="display: none;">
+        <div class="user-profile">
+            <div class="avatar">
+                <img id="header-avatar-image" src="../../image/profile_default.png" alt="Photo de profil">
+                <div class="status-indicator"></div>
+            </div>
+            <div class="user-info">
+                <h4 class="user-name">Nom Utilisateur</h4>
+                <p class="user-email">utilisateur@lmcs.dz</p>
+            </div>
+        </div>
+    </header>
+    <header id="header-visiteur" class="header-visiteur" style="display: none;">
+        <div class="container">
+            <div class="logo">
+                <img src="../../image/logo.svg" alt="LMCS Logo" id="logo-header">
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="../page_acceuil/acceuil.html" class="nav-link active">Acceuil</a></li>
+                    <li><a href="../page_acceuil/stats_pageacceuil.html" class="nav-link">statistiques</a></li>
+                    <li><a href="../page_publications/page_pubs.html" class="nav-link">Articles</a></li>
+                    <li><a href="../page_acceuil/help/help.html" class="nav-link">Aide</a></li>
+                   <li><a href="../liste_chercheurs/index.html" class="nav-link">chercheurs</a></li>
+                </ul>
+            </nav>
+            <a href="../login/login.html" class="connect-button">connectez vous</a>
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </header>
+    
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar1">
+            <div class="logo">
+                <img src="../pics/LMCSS.png" alt="LMCS Logo">
+            </div>
+            <nav class="nav-menu">
+                <a href="../profil_assistante/index.html" id="profileLink" class="nav-item">
+                    <i data-lucide="user"></i>
+                    <span>Profil</span>
+                </a>
+                <a href="../page_publications/page_pubs.html" class="nav-item active">
+                    <i data-lucide="file-text"></i>
+                    <span>Publications</span>
+                </a>
+                <a href="../stats/public.html" class="nav-item">
+                    <i data-lucide="bar-chart-2"></i>
+                    <span>Statistiques</span>
+                </a>
+                <a href="../liste_chercheurs/index.html" class="nav-item">
+                    <i data-lucide="users"></i>
+                    <span>Chercheurs</span>
+                </a>
+                <div class="nav-bottom">
+                    <a href="../parametres/parametres_dir_adm_assist.html" class="nav-item">
+                        <i data-lucide="settings"></i>
+                        <span>Paramètres</span>
+                    </a>
+                    <a href="../page_acceuil/acceuil.html" id="logoutLink" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+        <aside class="sidebar" id="sidebarchercheur">
+            <div class="logo">
+                <img src="../pics/LMCSS.png" alt="LMCS Logo">
+            </div>
+            <nav class="nav-menu">
+                <a href="../chercheur/index.html" id="profileLink" class="nav-item">
+                    <i data-lucide="user"></i>
+                    <span>Profil</span>
+                </a>
+                <a href="../page_publications/page_pubs.html" class="nav-item active">
+                    <i data-lucide="file-text"></i>
+                    <span>Publications</span>
+                </a>
+                <a href="../Statistiques_chercheur/index.html" class="nav-item">
+                    <i data-lucide="bar-chart-2"></i>
+                    <span>Statistiques</span>
+                </a>
+                <a href="../liste_chercheurs/index.html" class="nav-item">
+                    <i data-lucide="users"></i>
+                    <span>Chercheurs</span>
+                </a>
+                <div class="nav-bottom">
+                    <a href="../parametres/parametres_dir_adm_assist.html" class="nav-item">
+                        <i data-lucide="settings"></i>
+                        <span>Paramètres</span>
+                    </a>
+                    <a href="../page_acceuil/acceuil.html" id="logoutLink" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+        
+        <aside class="sidebar" id="sidebaradmin">
+            <div class="logo">
+                <img src="../pics/LMCSS.png" alt="LMCS Logo">
+            </div>
+        
+            <nav class="nav-menu">
+                    <a href="profil_admin.html" class="nav-item active">
+                        <i data-lucide="user"></i>
+                        <span>Profil</span>
+                    </a>
+                    <a href="../page_publications/page_pubs.html" id="btn-publications" class="nav-item ">
+                        <i data-lucide="file-text"></i>
+                        <span>Publications</span>
+                    </a>
+                    
+                        <a href="../stats/public.html" id="statsLink" class="nav-item ">
+                          <i data-lucide="bar-chart-2"></i>
+                          <span>Statistiques</span>
+                        </a>
+                    
+                    <a href="../liste_chercheurs/index.html" class="nav-item">
+                        <i data-lucide="users"></i>
+                        <span>Chercheurs</span>
+                    </a>
+                    
+                <div class="nav-bottom">
+                    <a href="../parametres/parametres_dir_adm_assist.html" class="nav-item ">
+                        <i data-lucide="settings"></i>
+                        <span>Paramètres</span>
+                    </a>
+                    <a href="../page_acceuil/acceuil.html" id="logoutLink" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>Déconnexion</span>
+                    </a>
+    
+                </div>
+            </nav>
+        </aside>
+        <aside class="sidebar" id="sidebardirecteur">
+            <div class="logo">
+                <img src="../pics/LMCSS.png" alt="LMCS Logo">
+            </div>
+        
+            <nav class="nav-menu">
+                    <a href="../directeur/director.html" class="nav-item active">
+                        <i data-lucide="user"></i>
+                        <span>Profil</span>
+                    </a>
+                    <a href="../page_publications/page_pubs.html" id="btn-publications" class="nav-item ">
+                        <i data-lucide="file-text"></i>
+                        <span>Publications</span>
+                    </a>
+                    
+                        <a href="../stats/public.html" id="statsLink" class="nav-item ">
+                          <i data-lucide="bar-chart-2"></i>
+                          <span>Statistiques</span>
+                        </a>
+                    
+                      <div id="statsModal" class="modal">
+                        <div class="modal-content">
+                          <h2>Choisissez un type de statistiques</h2>
+                          <div class="modal-buttons">
+                            <button id="statsPublicBtn">Statistiques Publiques</button>
+                            <button id="statsCriteresBtn">Statistiques avec Critères</button>
+                            <button id="closeStatsModal">Annuler</button>
+                          </div>
+                        </div>
+                      </div>
+                    <a href="../liste_chercheurs/index.html" class="nav-item">
+                        <i data-lucide="users"></i>
+                        <span>Chercheurs</span>
+                    </a>
+                    
+                <div class="nav-bottom">
+                    <a href="../parametres/parametres_directeur.html" class="nav-item ">
+                        <i data-lucide="settings"></i>
+                        <span>Paramètres</span>
+                    </a>
+                    <a href="../page_acceuil/acceuil.html" id="logoutLink" class="nav-item">
+                        <i data-lucide="log-out"></i>
+                        <span>Déconnexion</span>
+                    </a>
+    
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div id="profileModal" class="modal">
+            
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                        <div class="scrollable-content">  <!-- Ajout d'un conteneur scrollable -->
+                            <h1>Modifier les informations de la publication</h1>
+                            
+                            
+                        
+                              
+                            <div class="separator"></div> <!-- Trait de séparation -->
+                    
+                            <section class="profile-container">
+                                
+                                <form id="profileForm" class="info">
+                                    <div>
+                                        <label>Titre :</label>
+                                        <input type="text" id="title" value="">
+                                    </div>
+                                    <div>
+                                        <label>Année :</label>
+                                        <input type="text" id="year" value="">
+                                    </div>
+                                    <div>
+                                        <label>Co-auteurs :</label>
+                                        <input type="text" id="co-authors" value="">
+                                    </div>
+                                    <div>
+                                        <label>Nombre de pages :</label>
+                                        <input type="text" id="pages" value="">
+                                    </div>
+                                    <div>
+                                        <label>Volume :</label>
+                                        <input type="text" id="volume" value="">
+                                    </div>
+                                    <div>
+                                        <label>Lien :</label>
+                                        <input type="text" id="link" value="">
+                                    </div>
+                                    <div>
+                                        <label>Nombre de citations :</label>
+                                        <input type="text" id="citations" value="">
+                                    </div>
+                                    <div>
+                                        <label>Éditeur :</label>
+                                        <input type="text" id="publisher" value="">
+                                    </div>
+                                    <div>
+                                        <label>Numéro de parution :</label>
+                                        <input type="text" id="issue" value="">
+                                    </div>
+                                    <div>
+                                        <label>Source :</label>
+                                        <input type="text" id="source" value="">
+                                    </div>
+                                    <button type="button" class="save-button" id="saveProfile">Sauvegarder</button>
+                                </form>
+                            </section>
+                        </div> <!-- Fin du scrollable-content -->
+               </div>
+            </div>
+            <!-- Popup de confirmation -->
+            <div id="confirmation-popup" class="popup-overlay hidden">
+                <div class="popup-box">
+                  <p>Voulez-vous vraiment enregistrer les modifications ?</p>
+                  <div class="popup-buttons">
+                    <button id="confirm-no">Non</button>
+                    <button id="confirm-yes">Oui</button>
+                  </div>
+                </div>
+              </div>
+            <div id="upload-modal" class="modal"> <!-- Changé de profileModal à upload-modal -->
+                <div class="modal-content">
+                    <span class="close-upload">&times;</span> <!-- Changé de close à close-upload -->
+                    <div class="scrollable-content">
+                        <h1>Uploader un PDF</h1> 
+                        <div class="pdf-upload">
+                            <label for="pdf-file" class="pdf-label">Choisir un fichier PDF</label>
+                            <input type="file" id="pdf-file" accept="application/pdf" style="display: none;" />
+                            <span id="pdf-file-name" class="file-name">Aucun fichier sélectionné</span>
+                            <button id="submit-pdf" class="validate-btn" disabled>Valider</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Popup de confirmation UPLOAD-->
+            <div id="upload-confirmation-popup" class="popup-overlay hidden"> <!-- Changé de confirmation-popup à upload-confirmation-popup -->
+                <div class="popup-box">
+                    <p>Voulez-vous vraiment enregistrer les modifications ?</p>
+                    <div class="popup-buttons">
+                        <button id="confirm-upload-no">Non</button> <!-- Changé de confirm-no à confirm-upload-no -->
+                        <button id="confirm-upload-yes">Oui</button> <!-- Changé de confirm-yes à confirm-upload-yes -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="publication-container">
+                
+                
+
+                <div class="publication-header">
+                    <h1 class="publication-title-main">Détails sur la Publication</h1>
+                    <div class="header-actions">
+                        <button id="edit-button" class="action-button" title="Modifier" style="display: none;">
+                            <i data-lucide="edit"></i> Modifier
+                        </button>
+                        <button id="upload-button" class="action-button" title="Uploader un PDF" style="display: none;">
+                            <i data-lucide="upload-cloud"></i> Uploader PDF
+                        </button>
+                    </div>
+                </div>
+                
+
+                <div class="publication-details-grid">
+                    <section class="details-section main-info">
+                        <h2 id="publication-title" class="publication-title-detail">Titre de la publication</h2>
+                        <div class="info-item authors-detail">
+                            <i data-lucide="users"></i>
+                            <span class="info-label">Auteurs :</span>
+                            <span id="auteurs" class="info-value">Auteur 1, Auteur 2</span>
+                        </div>
+                        <div class="info-item year-detail">
+                            <i data-lucide="calendar"></i>
+                            <span class="info-label">Année :</span>
+                            <span id="annee" class="info-value">2023</span>
+                        </div>
+                        <div class="info-item type-detail">
+                            <i data-lucide="tag"></i>
+                            <span class="info-label">Type :</span>
+                            <span id="publication-type" class="info-value">Article</span>
+                        </div>
+                        <div class="info-item pages-detail">
+                            <i data-lucide="file-stack"></i>
+                            <span class="info-label">Pages :</span>
+                            <span id="nombre-pages" class="info-value">50</span>
+                        </div>
+                        <div class="info-item volume-detail">
+                            <i data-lucide="layers"></i>
+                            <span class="info-label">Volume :</span>
+                            <span id="volume_display" class="info-value">abc</span>
+                        </div>
+                        <div class="info-item issue-detail">
+                            <i data-lucide="hash"></i>
+                            <span class="info-label">Numéro :</span>
+                            <span id="numero-parution" class="info-value">123</span>
+                        </div>
+                        <div class="info-item citations-detail">
+                            <i data-lucide="quote"></i>
+                            <span class="info-label">Citations :</span>
+                            <span id="nombre-citations" class="info-value">120</span>
+                        </div>
+                    </section>
+
+                    <section class="details-section links-info">
+                        <h3><i data-lucide="link"></i> Liens et Sources</h3>
+                        <div class="info-item source-link-detail">
+                            <span class="info-label">Source :</span>
+                            <a id="source-publication" href="#" class="info-link" target="_blank">Lien vers la source</a>
+                        </div>
+                        <div class="info-item main-link-detail">
+                            <span class="info-label">Lien principal :</span>
+                            <a id="lien-publication" href="#" class="info-link" target="_blank">Lien vers la publication</a>
+                        </div>
+                        <div class="info-item pdf-link-detail" id="pdf-publication-block" style="display: none;">
+                            <span class="info-label">Fichier PDF :</span>
+                            <a id="pdf-publication-link" href="#" class="info-link pdf-button" target="_blank">
+                                <i data-lucide="file-text"></i> Voir le PDF
+                            </a>
+                        </div>
+                        <div class="info-item editor-detail">
+                            <i data-lucide="building"></i>
+                            <span class="info-label">Éditeur :</span>
+                            <span id="editeur" class="info-value">Éditeur XYZ</span>
+                        </div>
+                    </section>
+
+                    <section class="details-section source-details">
+                        <h3><i data-lucide="book-open"></i> Détails de la Source</h3>
+                        <div class="info-item">
+                            <span class="info-label">Nom :</span>
+                            <span id="nomS" class="info-value">Nom de la source</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Type :</span>
+                            <span id="typeS" class="info-value">Type</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Thématique :</span>
+                            <span id="themeS" class="info-value">Thème</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Scope :</span>
+                            <span id="scopeS" class="info-value">Scope</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Lieu :</span>
+                            <span id="lieuS" class="info-value">Lieu</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Période :</span>
+                            <span id="periodeS" class="info-value">Période</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Périodicité :</span>
+                            <span id="periodiciteS" class="info-value">Périodicité</span>
+                        </div>
+                    </section>
+
+                    <section class="details-section rankings-details">
+                        <h3><i data-lucide="trending-up"></i> Classements</h3>
+                        <div id="classements-container">
+                            <p class="loading-rankings">Chargement des classements...</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+    
+</body>
+</html>

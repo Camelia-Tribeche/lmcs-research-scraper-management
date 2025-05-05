@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMCS - Aide et FAQ</title>
+    <!-- Link to CSS files -->
+    <link rel="stylesheet" href="../acceuil.css">
+    <link rel="stylesheet" href="./help.css">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <img src="../acceuil_img/logo-no-bg.png" alt="LMCS Logo">
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="../acceuil.html" class="nav-link active">Acceuil</a></li>
+                    <li><a href="../stats_pageacceuil.html" class="nav-link">statistiques</a></li>
+                    <li><a href="../../page_publications/page_pubs.html" class="nav-link">Articles</a></li>
+                    <li><a href="./help.html" class="nav-link">Aide</a></li>
+                    <!-- contactez-nous kanet hna) -->
+                    <li><a href="../../liste_chercheurs/index.html" class="nav-link">chercheurs</a></li>
+                </ul>
+            </nav>
+            <a href="../../login/login.html" id="connect-button" class="connect-button">connectez vous</a>
+            <!-- Mobile menu toggle button (hidden on desktop) -->
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- FAQ Section -->
+     <!-- FAQ Section -->
+     <section class="faq-section">
+        <div class="container">
+            <h1 class="faq-title">Questions fréquemment posées</h1>
+            
+            <div class="faq-container">
+                <!-- FAQ Item 1 (Open by default) -->
+                <div class="faq-item active">
+                    <div class="faq-question">
+                        <h3>Qui dois-je contacter si j'ai besoin d'aide ou si je rencontre un problème technique ?</h3>
+                        <button class="faq-toggle">
+                            <i data-lucide="x" class="icon-close"></i>
+                            <i data-lucide="plus" class="icon-open"></i>
+                        </button>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Pour toute question ou problème technique, veuillez contacter l'administrateur système via [adresse email 
+                            de support] ou utiliser le formulaire de contact disponible [lien vers le formulaire].</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 2 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>Quel est l'objectif principal de cette plateforme ?</h3>
+                        <button class="faq-toggle">
+                            <i data-lucide="x" class="icon-close"></i>
+                            <i data-lucide="plus" class="icon-open"></i>
+                        </button>
+                    </div>
+                    <div class="faq-answer">
+                        <p> Cette plateforme vise à centraliser et faciliter la gestion des activités de recherche du laboratoire LMCS,
+                             notamment le suivi des publications, la gestion des membres et potentiellement d'autres aspects 
+                             comme les projets et les ressources.</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 3 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>Comment modifier les informations de mon profil (nom, email, etc.) ?</h3>
+                        <button class="faq-toggle">
+                            <i data-lucide="x" class="icon-close"></i>
+                            <i data-lucide="plus" class="icon-open"></i>
+                        </button>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Une fois connecté, accédez à la section "Mon Profil" ou "Paramètres du Compte" (le nom exact peut varier). 
+                            Vous y trouverez des options pour modifier vos informations personnelles. N'oubliez pas de sauvegarder les changements.</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 4 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>Pourquoi la mise à jour des publications prend-elle autant de temps ?</h3>
+                        <button class="faq-toggle">
+                            <i data-lucide="x" class="icon-close"></i>
+                            <i data-lucide="plus" class="icon-open"></i>
+                        </button>
+                    </div>
+                    <div class="faq-answer">
+                        <p>C'est tout à fait normal que la mise à jour des publications prenne du temps. Le processus de scraping (extraction automatique de données)
+                             implique de se connecter à des bases de données externes comme DBLP et Google Scholar, d'extraire les informations de chaque chercheur,
+                              puis de les traiter et de les intégrer à notre système. Ces opérations sont intensives en ressources et doivent respecter les limites 
+                              d'accès imposées par ces plateformes pour éviter d'être bloqué. Selon le nombre de chercheurs et de publications, ce processus peut 
+                              prendre de quelques minutes à plusieurs heures.</p>
+                        
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 5 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3> Comment la mise à jour des publications est-elle déclenchée ?</h3>
+                        <button class="faq-toggle">
+                            <i data-lucide="x" class="icon-close"></i>
+                            <i data-lucide="plus" class="icon-open"></i>
+                        </button>
+                    </div>
+                    <div class="faq-answer">
+                        <p>La mise à jour des publications peut être déclenchée de deux façons :
+                           Automatiquement : Le système est configuré pour exécuter une mise à jour périodique selon un calendrier prédéfini.
+                           Manuellement : Le directeur du laboratoire dispose d'un bouton spécial dans son interface d'administration qui lui permet de 
+                           déclencher manuellement une mise à jour complète des publications. Ce bouton n'est accessible qu'aux utilisateurs ayant le rôle 
+                           de directeur, car le processus consomme des ressources importantes et ne doit pas être lancé trop fréquemment.   </p>
+                          </div>
+                </div>
+                
+                <!-- FAQ Item 6 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>Qui peut déclencher une mise à jour manuelle des publications ?</h3>
+                        <button class="faq-toggle">
+                            <i data-lucide="x" class="icon-close"></i>
+                            <i data-lucide="plus" class="icon-open"></i>
+                        </button>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Seul le directeur du laboratoire  peut déclencher une mise à jour manuelle des publications via un bouton dédié dans l'interface
+                             d'administration. Cette restriction est en place pour éviter les mises à jour trop fréquentes qui pourraient surcharger le 
+                             système ou entraîner des blocages par les sources externes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="logo">
+                        <img src="../acceuil_img/logo-no-bg.png" alt="">
+                    </div>
+                    <p class="footer-desc">
+                        Optimisez votre parcours académique en suivant facilement vos productions 
+                        scientifiques et vos encadrements au sein du laboratoire LMCS de l'ESI.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" aria-label="LinkedIn">
+                            <i data-lucide="linkedin"></i>
+                        </a>
+                        <a href="#" aria-label="Twitter">
+                            <i data-lucide="twitter"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Explorer</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Accueil</a></li>
+                        <li><a href="#">A propos</a></li>
+                        <li><a href="#">Contactez Nous</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>contactez Nous</h3>
+                    <address class="footer-address">
+                        <p>LMCS, École nationale Supérieure d'Informatique, BP M68, Oued Smar, Alger 16309</p>
+                        <p class="footer-phone">00 213 (0) 23-93-91-30</p>
+                        <a href="https://lmcs.esi.dz/" class="footer-website">https://lmcs.esi.dz/</a>
+                    </address>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p class="copyright">Copyright © LMCS 2025</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+  
+     <script src="./help.js"></script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+
+
+/*main*/
+main{
+    min-height: 100vh;
+}
+.main-container {
+    width: 80%;
+    background-color: #E6ECF5;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 20px auto;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    
+}
+/* Conteneur du titre + pagination */
+.back-button {
+    margin-left: auto;
+}
+
+.back-button a {
+    background: none;
+    border: none;
+    color: var(--primary-blue);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    width: fit-content;
+
+}
+
+.back-button a:hover {
+    background-color: rgba(35, 60, 155, 0.05);
+    color: var(--primary-blue-light);
+    transform: translateX(-3px);
+}
+
+.back-button i {
+    width: 16px;
+    height: 16px;
+}
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    width: 100%;
+}
+.main-title {
+    color: #233C9B;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    font-family: 'Poppins', sans-serif;
+    font-size: 24px;
+    font-style: italic;
+    font-weight: 600;
+    margin-bottom:0 ;
+    margin-top: 0;
+    padding-top: 5px;
+    margin-left: 20px; /* Supprime la marge par défaut du h2 */
+    flex-grow: 1; /* Prend tout l'espace disponible */
+}
+.content-container {
+    border-radius: 20px;
+    background: white;
+    padding-top: 0;
+    padding: 15px;
+}
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 5px;
+    margin-right: 20px;
+    margin-left: auto; /* Pousse la pagination à droite */
+}
+.page-button {
+    background: #233C9B;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+.page-button:hover {
+    background: #1a2d7a;
+}
+#pageInfo {
+    font-size: 14px;
+    color: #233C9B;
+    margin-right: 10px;
+}
+.chercheur-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.chercheur-item {
+    background-color: white;
+    padding: 9px 14px;
+    margin-bottom: 4px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
+}
+
+.chercheur-picture {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 15px;
+}
+
+.chercheur-name {
+    font-weight: bold;
+    font-size: 11px;
+    color: black;
+    flex: 2;
+    padding-left: 20px;
+    margin-right: 0px;
+}
+
+.chercheur-email {
+    font-size: 11px;
+    color: gray;
+    flex: 2;
+    text-align: left;
+    padding-left: 20px;
+}
+
+.chercheur-more {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #233C9B;
+    justify-content: flex-end;
+    padding-right: 13px;
+    font-size: 11px;
+}
+
+.chercheur-more .icon {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.3s ease;
+}
+
+.chercheur-more:hover {
+    text-decoration: underline;
+}
+
+/*Footer*/
+.footer {
+    background-color: #D8E1F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1% 1%;
+    font-size: 14px;
+    margin-bottom: 0;
+    
+}
+.footer-left {
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    padding-left:60px; ;
+}
+.footer-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #233C9B;
+    font-weight: bold;
+}
+.footer-icon {
+    width: 20px;
+    height: 20px;
+}
+.footer-link:hover {
+    text-decoration: underline;
+}
+.footer-link:hover .footer-icon {
+    transition: filter 0.3s ease-in-out;
+    filter: brightness(0) saturate(100%) invert(29%) sepia(98%) saturate(746%) hue-rotate(215deg) brightness(89%) contrast(91%);
+    /* Change la couleur de l'icône au survol (si c'est un PNG en noir) */
+}
+.footer-right {
+    color: gray;
+    padding-right: 50px;
+}
+
+
+/*barre de recherche (filtres)*/
+.search-container {
+    position: relative;
+    width: 80%;
+    margin: 20px auto 1px auto; /* centré */
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+
+.search-input {
+    flex: 1;
+    padding: 18px 100px 18px 40px;
+    
+    border: none;
+    border-radius: 25px;
+    outline: none;
+    background-color: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    font-size: 14px;
+    font-weight: 400;
+    font-family: 'Poppins', sans-serif;
+   
+    transition: box-shadow 0.3s;
+}
+.search-input:focus {
+    box-shadow: 0 0 0 2px #233C9B33;
+}
+.search-icon, .filter-icon {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    opacity: 0.6;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.search-icon {
+    position: absolute;
+    right: 67px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+
+.filter-icon {
+    position: absolute;
+    right: 37px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.search-icon:hover, .filter-icon:hover {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.2);
+}
+
+.filters {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transform: scaleY(0.95);
+    transition: all 0.4s ease;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    background-color: #ffffff;
+    padding: 0 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    margin-top: 0; 
+    width: 80%;
+    margin-left: auto;
+    margin-right: auto;
+    justify-content: space-between;
+}
+
+
+.filters.active {
+    opacity: 1;
+    max-height: 500px;
+    padding: 20px;
+    transform: scaleY(1);
+    margin-top: 15px;
+}
+
+.filters input {
+    flex: 1 1 200px;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 400;
+    
+    font-family: 'Poppins', sans-serif;
+    background-color: #F8F9FF;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.filters input:focus {
+    border-color: #233C9B;
+    box-shadow: 0 0 0 2px #233C9B33;
+    outline: none;
+}
+
+#applyFiltersButton {
+    background-color: #233C9B;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    font-size: 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    margin-top: auto;
+}
+
+#applyFiltersButton:hover {
+    background-color: #1a2d7a;
+    transform: scale(1.02);
+}
+
+/*animations*/
+.fade-out {
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+}
+
+.fade-in {
+    opacity: 1;
+    transition: opacity 0.3s ease-in;
+}
+/*toast*/
+.toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+.toast {
+    background-color: #233C9B;
+    color: white;
+    padding: 12px 20px;
+    margin-top: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    font-size: 14px;
+    animation: slideIn 0.3s ease, fadeOut 0.5s ease 2.5s forwards;
+    opacity: 1;
+}
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+/*tooltip*/
+.tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip-text {
+    visibility: hidden;
+    opacity: 0;
+    width: max-content;
+    background-color: #233C9B;
+    color: #fff;
+    text-align: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    position: absolute;
+    top: 120%; /* position sous l'icône */
+    left: 50%;
+    transform: translateX(-50%);
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.tooltip:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+
+
+/* ===== Added Sidebar Styles (from parametres.css) ===== */
+:root {
+    /* Define variables if not already present, or ensure consistency */
+    --primary-blue: #233c9b;
+    --accent-green: #55b685;
+    --sidebar-bg: #233c9b;
+    --sidebar-text: #c0c2c9;
+    --sidebar-active: #ffffff;
+    --sidebar-active-bg: rgba(255, 255, 255, 0.1);
+    --white: #ffffff;
+    --light-blue: #f5f7fa; /* Adjusted for consistency if needed */
+    --border-gray: #e5e7eb;
+}
+
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  top: 0; /* Ensure it starts from the top */
+  left: 0; /* Ensure it's on the left */
+  z-index: 101;
+  border-top-right-radius: 24px;
+  border-bottom-right-radius: 24px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.sidebar .logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 3rem;
+}
+
+.sidebar .logo img {
+  height: 40px;
+  width: auto;
+  transform: scale(2.5);
+  transform-origin: center;
+}
+
+.sidebar .nav-menu {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-grow: 1; /* Allow menu to fill space */
+}
+
+.sidebar .nav-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sidebar .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  color: var(--sidebar-text);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.sidebar .nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar .nav-item.active {
+  background-color: var(--sidebar-active-bg);
+  color: var(--accent-green);
+  font-weight: 500;
+}
+
+.sidebar .nav-item i {
+  width: 24px;
+  height: 24px;
+}
+
+/* Adjust main content and header for fixed sidebar */
+.main-content {
+  flex: 1;
+  margin-left: 240px; /* Space for the sidebar */
+  background-color: var(--light-blue);
+  min-height: 100vh;
+  /* max-width: calc(100% - 240px); Remove or adjust if causing issues */
+  overflow-x: hidden;
+  box-sizing: border-box;
+  padding-top: 80px; /* Add padding for fixed header height */
+}
+
+/* Adjust fixed header position */
+.header {
+  /* Assuming .header is the class for the top bar */
+  left: 240px; /* Start after the sidebar */
+  width: calc(100% - 240px); /* Adjust width */
+  position: fixed; /* Ensure it's fixed */
+  top: 0;
+  z-index: 100;
+  background-color: var(--white); /* Ensure background */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Optional: consistent shadow */
+  /* Add padding/height if needed */
+  padding: 10px 20px; /* Example padding */
+  display: flex; /* Ensure flex properties */
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Adjust visitor header if it needs to coexist or be hidden */
+.header-visiteur {
+    /* Styles to ensure it doesn't overlap or is hidden when sidebar is shown */
+    /* This might be handled by JS (display: none) */
+}
+
+/* Adjust footer position if needed */
+.footer {
+    margin-left: 240px; /* Match main content margin */
+    width: calc(100% - 240px);
+    /* Add other footer styles as needed */
+}
+
+/* Wrapper for content inside main-content */
+.content-wrapper {
+    padding: 1rem 2rem; /* Add padding around the actual content */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .sidebar {
+      width: 80px;
+      padding: 1.5rem 0.5rem;
+  }
+
+  .sidebar .logo img {
+      height: 30px;
+      transform: scale(1.5);
+  }
+
+  .sidebar .nav-item span {
+      display: none;
+  }
+
+  .sidebar .nav-item {
+      justify-content: center;
+      padding: 0.75rem;
+  }
+
+  .main-content {
+      margin-left: 80px;
+      padding-top: 60px; /* Adjust padding for potentially smaller header */
+  }
+
+  .header {
+      left: 80px;
+      width: calc(100% - 80px);
+      padding: 5px 10px; /* Adjust padding */
+  }
+
+  .footer {
+      margin-left: 80px;
+      width: calc(100% - 80px);
+  }
+}
+
+/* ===== End Added Sidebar Styles ===== */
+
+
+
+/* ===== Pop-up Styles ===== */
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s 0.3s linear;
+}
+
+.popup-overlay:not(.hidden) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease;
+}
+
+.popup-box {
+    background-color: var(--white);
+    padding: 1.5rem 2rem 2rem; /* More padding at bottom for buttons */
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    position: relative;
+    width: 90%;
+    max-width: 500px; /* Default max width */
+    max-height: 90vh; /* Limit height */
+    display: flex;
+    flex-direction: column;
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+}
+
+.popup-overlay:not(.hidden) .popup-box {
+    transform: scale(1);
+}
+
+.popup-box.large {
+    max-width: 700px; /* Wider popup for forms */
+}
+
+.close-popup-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--gray);
+    cursor: pointer;
+    padding: 0.25rem;
+}
+
+.close-popup-btn:hover {
+    color: var(--black);
+}
+
+.popup-box h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary-blue);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-gray);
+    text-align: center;
+}
+
+.popup-form {
+    overflow-y: auto; /* Make form scrollable if content overflows */
+    padding-right: 10px; /* Space for scrollbar */
+    margin-right: -10px; /* Counteract padding */
+    flex-grow: 1;
+}
+
+/* Form group styling within popup */
+.popup-form .form-group {
+    display: flex;
+    flex-direction: column; /* Stack label and input */
+    margin-bottom: 1rem;
+}
+
+.popup-form .form-group label {
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+    color: var(--black);
+    font-size: 0.9rem;
+}
+
+.popup-form .form-group input[type="text"],
+.popup-form .form-group input[type="email"],
+.popup-form .form-group input[type="url"],
+.popup-form .form-group input[type="tel"],
+.popup-form .form-group input[type="number"],
+.popup-form .form-group textarea {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border-gray);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    box-sizing: border-box; /* Include padding in width */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.popup-form .form-group input:focus,
+.popup-form .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 2px rgba(35, 60, 155, 0.1);
+}
+
+.popup-form .form-group small {
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-top: 0.3rem;
+}
+
+.popup-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-gray);
+}
+
+.popup-buttons .cancel-button,
+.popup-buttons .save-button {
+    padding: 0.7rem 1.4rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    border: 1px solid var(--border-gray);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.popup-buttons .cancel-button {
+    background-color: var(--light-gray);
+    color: var(--black);
+}
+
+.popup-buttons .cancel-button:hover {
+    background-color: var(--border-gray);
+}
+
+.popup-buttons .save-button {
+    background-color: var(--primary-blue);
+    color: white;
+    border-color: var(--primary-blue);
+}
+
+.popup-buttons .save-button:hover {
+    background-color: var(--primary-blue-dark);
+    border-color: var(--primary-blue-dark);
+}
+
+/* ===== End Pop-up Styles ===== */
+
