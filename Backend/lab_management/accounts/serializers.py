@@ -41,6 +41,7 @@ class UtilisateurSerializer(serializers.ModelSerializer):
         return data
 class PublicationSerializer(serializers.ModelSerializer):
     pub_pdf = serializers.FileField(required=False)
+    chercheur_nom = serializers.CharField(source='chercheur_id.nom_complet', read_only=True)
     class Meta:
         model = Publication
         fields = '__all__'
