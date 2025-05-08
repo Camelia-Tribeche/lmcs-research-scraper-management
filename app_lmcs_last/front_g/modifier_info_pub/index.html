@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier la publication</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../header/header.css">
+    <script defer src="../header/afficher_compte.js"></script>
+    <script defer src="modifier_info_pub.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header id="header-compte" class="header"  style="display: none;">
+                
+        <div class="user-profile">
+            <div class="avatar">
+            <img id="header-avatar-image" src="../../image/profile_default.png" alt="Photo de profil">
+             <div class="status-indicator"></div>
+            </div>
+            <div class="user-info">
+                <h4 class="user-name">Rahul Shaw</h4>
+                <p class="user-email">rahulshaw@gmail.com</p>
+
+            </div>
+        </div>
+    </header>
+
+    <header id="header-visiteur" class="header-visiteur" style="display: none;">
+        <div class="container">
+            <div class="logo">
+                <img src="../../image/logo.svg" alt="LMCS Logo">
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="#" class="nav-link active">Acceuil</a></li>
+                    <li><a href="#" class="nav-link">statistiques</a></li>
+                    <li><a href="#" class="nav-link">Articles</a></li>
+                    <li><a href="#" class="nav-link">Aide</a></li>
+                   <li><a href="#" class="nav-link">chercheurs</a></li>
+                </ul>
+            </nav>
+            <a href="#" class="connect-button">connectez vous</a>
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </header>
+    <div class="back-button">
+        <a href="#" class="back-link" id="returnButton">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span>Retour</span>
+        </a>
+    </div>
+    <!-- Contenu principal -->
+    <main class="edit-publication-container">
+        <!-- Titre de la page -->
+        <h1 class="edit-publication-title">Modifier les informations de la publication</h1>
+
+        <!-- Formulaire de modification -->
+        <form action="#" method="post" class="edit-form">
+            <!-- Champ : Titre de la publication -->
+            
+
+            <!-- Champ : Nombre de pages -->
+            <div class="form-group">
+                <label for="pages">Nombre de pages :</label>
+                <input type="text" id="pages" name="pages" value="50">
+            </div>
+
+            <!-- Champ : Volume -->
+            <div class="form-group">
+                <label for="volume">Volume :</label>
+                <input type="text" id="volume" name="volume" value="12">
+            </div>
+
+            <!-- Champ : Lien -->
+            <div class="form-group">
+                <label for="link">Lien :</label>
+                <input type="text" id="link" name="link" value="https://exemple.com/publication">
+            </div>
+
+            <!-- Champ : Année -->
+            <div class="form-group">
+                <label for="year">Année :</label>
+                <input type="text" id="year" name="year" value="2023">
+            </div>
+
+            <!-- Champ : Co-auteurs -->
+            <div class="form-group">
+                <label for="co-authors">Co-auteurs :</label>
+                <input type="text" id="co-authors" name="co-authors" value="Auteur 1, Auteur 2">
+            </div>
+
+            <!-- Champ : Nombre de citations -->
+            <div class="form-group">
+                <label for="citations">Nombre de citations :</label>
+                <input type="text" id="citations" name="citations" value="120">
+            </div>
+
+            <!-- Champ : Éditeur -->
+            <div class="form-group">
+                <label for="publisher">Éditeur :</label>
+                <input type="text" id="publisher" name="publisher" value="Éditeur XYZ">
+            </div>
+
+            <!-- Champ : Numéro de parution -->
+            <div class="form-group">
+                <label for="issue">Numéro de parution :</label>
+                <input type="text" id="issue" name="issue" value="123">
+            </div>
+
+            <!-- Champ : Source -->
+            <div class="form-group">
+                <label for="source">Source :</label>
+                <input type="text" id="source" name="source" value="https://exemple.com/source">
+            </div>
+
+             <!-- Boutons -->
+             <div class="form-buttons">
+                <button type="button" class="cancel-button" onclick="window.location.href='../info_chercheur/index.html'">Annuler</button>
+                <button type="button" class="save-button" id="saveProfile">Enregistrer les modifications</button>
+            </div>
+        </form>
+        <!-- Popup de confirmation -->
+        <div id="confirmation-popup" class="popup-overlay hidden">
+            <div class="popup-box">
+              <p>Voulez-vous vraiment enregistrer les modifications ?</p>
+              <div class="popup-buttons">
+                <button id="confirm-no">Non</button>
+                <button id="confirm-yes">Oui</button>
+              </div>
+            </div>
+          </div>
+    </main>
+    <div id="toastContainer" class="toast-container"></div>
+</body>
+</html>

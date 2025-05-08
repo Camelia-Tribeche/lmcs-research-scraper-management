@@ -13,7 +13,10 @@ from django.shortcuts import get_object_or_404
 from django.http import HttpResponse
 from io import BytesIO
 import pandas as pd
-
+from django.core.mail import send_mail
+from django.conf import settings 
+import logging
+logger = logging.getLogger(__name__)
 
 # Import your models and serializers
 from .models import Publication, Conf_journal, Classement, Pub_classement
@@ -93,12 +96,13 @@ class UserCreateView(generics.CreateAPIView):
     
     def perform_create(self, serializer):
         with transaction.atomic():
+            # Get the raw password before saving the serializer
+            raw_password = self.request.data.get('password')
             user = serializer.save()
             
-            # Set password if provided
-            password = self.request.data.get('password')
-            if password:
-                user.set_password(password)
+            # Set password if provided (it should be, for a new user)
+            if raw_password:
+                user.set_password(raw_password)
                 user.save()
             
             # Handle chercheur_id if provided
@@ -107,11 +111,35 @@ class UserCreateView(generics.CreateAPIView):
                 try:
                     chercheur = Chercheur.objects.get(chercheur_id=chercheur_id)
                     user.chercheur = chercheur
-                    if not user.role:
-                        user.role = 'chercheur'
+                    # if not user.role: # Role should be set by serializer or request data
+                    #     user.role = 'chercheur'
                     user.save()
                 except Chercheur.DoesNotExist:
+                    # Optionally, handle this case, e.g., by raising an error or logging
+                    logger.warning(f"Chercheur ID {chercheur_id} not found for user {user.email}. User created without link.")
                     pass
+
+            # Send email with login credentials
+            if raw_password: # Only send email if a password was provided to send
+                subject = 'Vos informations de connexion pour LMCS'
+                message_body = f"""Bonjour {user.first_name} {user.last_name},\n\nVotre compte a été créé avec succès. Voici vos informations de connexion :\nEmail : {user.email}\nMot de passe : {raw_password}\n\nVeuillez conserver ces informations en lieu sûr. Il est recommandé de changer votre mot de passe après votre première connexion.\n\nCordialement,\nL'équipe LMCS\n"""
+                try:
+                    send_mail(
+                        subject,
+                        message_body,
+                        settings.DEFAULT_FROM_EMAIL,
+                        [user.email],
+                        fail_silently=False,
+                    )
+                    # Optionally, add a success message or log, though API responses are primary
+                    logger.info(f"Login credentials email sent to {user.email}.")
+                except Exception as e:
+                    logger.error(f"Erreur lors de l'envoi de l'e-mail à {user.email}: {str(e)}")
+                    # Decide if this failure should prevent user creation or just be logged
+                    # For now, we'll let user creation succeed but log the email error.
+                    # Consider raising an exception or returning an error response if email is critical.
+            else:
+                logger.warning(f"User {user.email} created without a password provided in the request. No email sent.")
 
 class UserDetailView(generics.RetrieveAPIView):
     queryset = Utilisateur.objects.all()
