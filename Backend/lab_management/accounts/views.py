@@ -20,6 +20,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.db.models import Sum, IntegerField
 from django.db.models.functions import Cast
+from django.core.mail import send_mail
+from django.conf import settings
 
 
 
@@ -72,35 +74,54 @@ def user_list(request):
     """
     users = Utilisateur.objects.all()
     return render(request, 'accounts/user_list.html', {'users': users})
-
 @login_required
 @role_required(['administrateur', 'directeur'])
 def user_create(request):
     """
     Create a new user - restricted to admin and director.
+    Sends an email with login credentials upon successful creation.
     """
     if request.method == 'POST':
-        form = UserRegistrationForm(request.POST,request.FILES, is_admin_or_director=True)
+        form = UserRegistrationForm(request.POST, request.FILES, is_admin_or_director=True)
         if form.is_valid():
-            user = form.save(commit=False)
-            chercheur_id = form.cleaned_data.get('chercheur_id')
-            if chercheur_id:
+            raw_password = form.cleaned_data.get('password2') # Get the raw password
+            
+            user = form.save(commit=False) # Don't save to DB yet
+            
+            # Link to Chercheur if ID is provided
+            chercheur_id_from_form = form.cleaned_data.get('chercheur_id') # Use a different variable name
+            if chercheur_id_from_form:
                 try:
-                    chercheur = Chercheur.objects.get(chercheur_id=chercheur_id)
-                    user.chercheur = chercheur
-                    if user.role != 'chercheur':
+                    chercheur_instance = Chercheur.objects.get(chercheur_id=chercheur_id_from_form) # Use a different variable name
+                    user.chercheur = chercheur_instance # Use a different variable name
+                    if user.role != 'chercheur': # Ensure role is not overridden if already chercheur
                         messages.info(request, "Liaison avec un chercheur établie. Le rôle a été conservé.")
-                except Chercheur.DoesNotExist:
+                except Chercheur.DoesNotExist: # Handle case where Chercheur is not found
                     messages.warning(request, "ID chercheur non trouvé. Compte créé sans lien chercheur.")
             
-            user.save()
-            messages.success(request, "Utilisateur créé avec succès!")
+            user.save() # Save the user to the database
+            
+            # Send email with login credentials
+            subject = 'Vos informations de connexion pour Lab Management'
+            message_body = f"""Bonjour {user.first_name} {user.last_name},\n\nVotre compte a été créé avec succès. Voici vos informations de connexion :\nEmail : {user.email}\nMot de passe : {raw_password}\n\nVeuillez conserver ces informations en lieu sûr. Il est recommandé de changer votre mot de passe après votre première connexion.\n\nCordialement,\nL'équipe Lab Management\n"""
+            try:
+                send_mail(
+                    subject,
+                    message_body,
+                    settings.DEFAULT_FROM_EMAIL,
+                    [user.email],
+                    fail_silently=False,
+                )
+                messages.success(request, f"Utilisateur {user.email} créé avec succès ! Un e-mail avec les informations de connexion a été envoyé.")
+            except Exception as e:
+                logger.error(f"Erreur lors de l'envoi de l'e-mail à {user.email}: {str(e)}")
+                messages.warning(request, f"Utilisateur {user.email} créé avec succès, mais l'envoi de l'e-mail de bienvenue a échoué. Veuillez vérifier la configuration SMTP et les logs. Erreur: {str(e)}")
+
             return redirect('user_list')
     else:
         form = UserRegistrationForm(is_admin_or_director=True)
     
     return render(request, 'accounts/user_form.html', {'form': form})
-
 @login_required
 def user_detail(request, user_id):
     """

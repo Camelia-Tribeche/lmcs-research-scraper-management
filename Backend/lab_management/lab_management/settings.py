@@ -113,9 +113,9 @@ WSGI_APPLICATION = 'lab_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'lmcs_bdd', # Nom de la base de données  créée 
+        'NAME': 'bdd_lmcs', # Nom de la base de données  créée 
         'USER': 'root', # Utilisateur MySQL créé
-        'PASSWORD': 'sirine.123@', # Mot de passe défini  pour lab_user 
+        'PASSWORD': 'team@20project2cp', # Mot de passe défini  pour lab_user 
         'HOST': 'localhost',# Laissez 'localhost' si la  base est sur la même machine 
         'PORT': '3306',
     }
@@ -257,3 +257,11 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(),  # <== means every minute
     },
 }
+# Email Configuration (Gmail)
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = ''  # À remplacer par votre adresse Gmail
+EMAIL_HOST_PASSWORD = ''  # À remplacer par votre mot de passe
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
