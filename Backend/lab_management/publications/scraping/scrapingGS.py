@@ -299,17 +299,6 @@ for author_name in author_names:
                 # Ajouter l'entrée conf_journal
                 dfs['conf_journal'] = pd.concat([dfs['conf_journal'], pd.DataFrame([conf_journal_data])], ignore_index=True)
                 
-                # PARTIE 3: Remplir la table pub_classement avec le pub_id
-                # Par défaut, créer une entrée de base dans pub_classement
-                pub_classement_data = {
-                    "pub_id": publication_id + "_" +venue_id ,
-                    "class_id": "non_disponible",
-                    "classement": "non_disponible",
-                    "lien_classement": "non_disponible"
-                }
-                
-                # Ajouter l'entrée à la table pub_classement
-                dfs['pub_classement'] = pd.concat([dfs['pub_classement'], pd.DataFrame([pub_classement_data])], ignore_index=True)
                 
                 print(f"Publication extraite: {title[:50]}... (ID: {publication_id + venue_id })")
             
@@ -320,6 +309,19 @@ for author_name in author_names:
     except Exception as e:
         print(f"Erreur lors du traitement des publications de {author_name}: {str(e)}")
         continue
+
+if dfs['classement'].empty:
+    dfs['classement'] = pd.DataFrame(columns=tables['classement'])
+
+
+
+if dfs['utilisateur'].empty:
+    dfs['utilisateur'] = pd.DataFrame(columns=tables['utilisateur'])
+
+
+if dfs['pub_classement'].empty:
+    dfs['pub_classement'] = pd.DataFrame(columns=tables['pub_classement'])
+
 
 # Remplacer les valeurs NaN et les chaînes vides par "non disponible"
 for table_name, df in dfs.items():

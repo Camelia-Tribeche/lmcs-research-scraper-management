@@ -363,21 +363,11 @@ def main():
             df_conf_journal = df_conf_journal.astype(str)
             df_researchers = pd.DataFrame(all_researchers_data)
 
-            df_utilisateur = pd.DataFrame({
-                'utilisateur_id': [str(uuid.uuid4()) for _ in range(len(researchers))],
-                'email': 'non_disponible',
-                'password': 'non_disponible',
-                'num_tel': 'non_disponible',
-                'chercheur_id': [researcher['chercheur_id'] for researcher in all_researchers_data],
-                'role': 'non_disponible',
-            })
 
-            df_pub_classement = pd.DataFrame({
-                'pub_id': df_publications['publication_id'],
-                'class_id': 'non_disponible',
-                'classement': 'non_disponible',
-                'lien_classement': 'non_disponible',
-            })
+            df_classement = pd.DataFrame(columns=['class_id', 'nom', 'type' ])
+            df_utilisateur = pd.DataFrame(columns=['utilisateur_id', 'email', 'password',  'num_tel', 'chercheur_id', 'role'])
+            df_pub_classement = pd.DataFrame(columns=[  'pub_id', 'class_id', 'classement', 'lien_classement' ])
+
 
             with pd.ExcelWriter("publications_DBLP.xlsx", engine='openpyxl') as writer:
                 df_publications.to_excel(writer, sheet_name='Publications', index=False)

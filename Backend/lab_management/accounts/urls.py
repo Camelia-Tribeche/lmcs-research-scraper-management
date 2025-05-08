@@ -60,6 +60,7 @@ urlpatterns = [
     path('statistiques/', statistics_labo, name='statistiques'),
     path("chercheur/statistiques/", chercheur_statistics, name="chercheur-statistiques"),
     path('assistant/statistics/', views.assistant_statistics, name='assistant_statistics'),
+    path("statistiques/plusieurs_critères",views.statistics_labo_plusieurs_critères, name="statistics_labo_plusieurs_critères"),
     
     # uploading a pub_pdf 
     path('api/publications/<str:pk>/upload-pdf/', PublicationPDFUploadView.as_view(), name='publication_upload_pdf'),

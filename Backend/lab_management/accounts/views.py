@@ -411,6 +411,7 @@ def statistics_labo(request):
                 stats["inactifs"] = Chercheur.objects.filter(statut="inactif").count()
                 stats["par_qualite"] = list(Chercheur.objects.exclude(qualite="non_disponible").values("qualite").annotate(total=Count("chercheur_id")))
                 stats["par_grade"] = list(Chercheur.objects.exclude(grade_recherche="non_disponible").values("grade_recherche").annotate(total=Count("chercheur_id")))
+                stats["par_équipe_de_recherche"] = list(Chercheur.objects.exclude(grade_recherche="non_disponible").values("equipe").annotate(total=Count("chercheur_id")))
                 stats["top_hindex"] = list(Chercheur.objects.exclude(hindex="non_disponible").order_by("-hindex").values("nom_complet", "hindex")[:5])
                 stats["top_publications"] = list(Chercheur.objects.annotate(nb_pub=Count("publication")).order_by("-nb_pub").values("nom_complet", "nb_pub")[:5])
                 stats["chercheurs_internes"] = Chercheur.objects.filter( Q(etablissement_origine__iexact='ESI') | Q(etablissement_origine__iexact='esi') | Q(etablissement_origine__iexact='Ecole Nationale Supérieure d\'Informatique')).count(),
@@ -419,7 +420,7 @@ def statistics_labo(request):
                   format_date = "%Y"
                   publications = Publication.objects.all()
 
-                   # Si les deux dates sont fournies, on filtre
+                  
                   if date_debut and date_fin:
                     try:
                         date_debut_obj = datetime.strptime(date_debut, format_date)
@@ -496,7 +497,7 @@ def chercheur_statistics(request):
             # Nombre total de publications
             stats["total_publications"] = Publication.objects.filter(chercheur_id=chercheur_id).count()
             # Nombre de publications par année
-            stats["publications_par_annee"] = list(Publication.objects.filter(chercheur_id=chercheur_id).values("annee").annotate(total=Count("publication_id")) )
+            stats["publications_par_annee"] = list(Publication.objects.filter(chercheur_id=chercheur_id).values("annee").annotate(total=Count("publication_id")).order_by("annee") )
             # Nombre de publications en conférence vs journal
             stats["publications_par_type"] = list(Conf_journal.objects.filter(pub_id__chercheur_id=chercheur_id).values("type").annotate(total=Count("pub_id")))
             # H-index du chercheur
@@ -833,13 +834,7 @@ from .models import Publication, Chercheur
 @permission_classes([AllowAny])  
 def get_most_cited_researcher(request):
     top = (
-        Publication.objects
-        .exclude(nombre_citations__isnull=True)
-        .annotate(nombre_citations_int=Cast('nombre_citations', IntegerField()))
-        .values('chercheur_id')
-        .annotate(total_citations=Sum('nombre_citations_int'))
-        .order_by('-total_citations')
-        .first()
+        Publication.objects.exclude(nombre_citations__isnull=True).annotate(nombre_citations_int=Cast('nombre_citations', IntegerField())).values('chercheur_id').annotate(total_citations=Sum('nombre_citations_int')).order_by('-total_citations').first()
     )
 
     if top:
@@ -894,3 +889,103 @@ def assistant_statistics(request):
             return JsonResponse({"error": f"Erreur interne: {str(e)}"}, status=500)
     else:
         return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)
+
+
+
+@csrf_exempt
+def statistics_labo_plusieurs_critères(request):
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            criteres = data.get("critere")  # Liste des critères demandés
+
+            
+           
+            stats = {}
+
+            # Statistiques chercheurs
+            if "statut_chercheurs" in criteres:stats["statut_chercheurs"] = list(Chercheur.objects.exclude(qualite="non_disponible").exclude(statut__isnull=True).values("statut").annotate(total=Count("chercheur_id")))
+
+            if "par_qualite" in criteres:stats["par_qualite"] = list(Chercheur.objects.exclude(qualite="non_disponible").exclude(statut__isnull=True).values("qualite").annotate(total=Count("chercheur_id")))
+
+            if "par_grade" in criteres:
+                stats["par_grade"] = list(Chercheur.objects.exclude(grade_recherche="non_disponible").values("grade_recherche").annotate(total=Count("chercheur_id")))
+
+            if "par_équipe_de_recherche" in criteres:
+                stats["par_équipe_de_recherche"] = list(Chercheur.objects.exclude(grade_recherche="non_disponible").values("equipe").annotate(total=Count("chercheur_id")))
+
+            if "top_hindex" in criteres:
+                stats["top_hindex"] = list(Chercheur.objects.exclude(hindex="non_disponible").order_by("-hindex").values("nom_complet", "hindex")[:5])
+
+            if "top_publications" in criteres:
+                stats["top_publications"] = list(Chercheur.objects.annotate(nb_pub=Count("publication")).order_by("-nb_pub").values("nom_complet", "nb_pub")[:5])
+            
+            if "origine_chercheurs" in criteres:
+
+               esi_variants = ['ESI','esi','Ecole Nationale Supérieure d\'Informatique' ]
+               q_filter = Q()
+               for variant in esi_variants:
+                 q_filter |= Q(etablissement_origine__iexact=variant)
+                 stats["origine_chercheurs"] = {"internes": Chercheur.objects.filter(q_filter).count(), "externes": Chercheur.objects.exclude(q_filter).count()}
+
+
+            # Statistiques publications
+           
+            if "par_annee" in criteres:
+                stats["par_annee"] = list(Publication.objects.values("annee").annotate(total=Count("publication_id")).order_by("annee"))
+
+            if "top_editeurs" in criteres:
+                stats["top_editeurs"] = list(Publication.objects.exclude(editeur="non_disponible").values("editeur").annotate(total=Count("publication_id")).order_by("-total")[:5])
+
+            if "top_citations" in criteres:
+                stats["top_citations"] = list(Publication.objects.exclude(nombre_citations="non_disponible").order_by("-nombre_citations").values("titre_publication", "nombre_citations")[:5])
+
+            if "top_numero_parution" in criteres:
+                stats["top_numero_parution"] = list(Publication.objects.exclude(numero_parution="non_disponible").values("numero_parution").annotate(total=Count("publication_id")).order_by("-total")[:5])
+
+            if "top_volumes" in criteres:
+                stats["top_volumes"] = list(Publication.objects.exclude(volume="non_disponible").values("volume").annotate(total=Count("publication_id")).order_by("-total")[:5])
+
+            # Statistiques conférences/journaux
+        
+            if "par_type" in criteres:
+                stats["par_type"] = list(Conf_journal.objects.values("type").annotate(total=Count("pub_id")))
+
+            if "top_conf_journaux" in criteres:
+                stats["top_conf_journaux"] = list(Conf_journal.objects.values("nom").annotate(total=Count("pub_id")).order_by("-total")[:5])
+
+            if "par_periodicite" in criteres:
+                stats["par_periodicite"] = list(Conf_journal.objects.values("periodicite").annotate(total=Count("pub_id")))
+    
+            if "localisation_conf_journal" in criteres:
+             algeria_variants = ["Algeria", "Algérie","algeria","algérie"]
+             q_filter = Q()
+             for variant in algeria_variants:
+                q_filter |= Q(lieu__iexact=variant) | Q(lieu__icontains=variant)
+    
+                stats["localisation_conf_journal"] = {"internes": Conf_journal.objects.filter(q_filter).count(),"externes": Conf_journal.objects.exclude(q_filter).count()}
+
+            # Statistiques utilisateurs
+         
+            if "par_role" in criteres:
+                stats["par_role"] = list(Utilisateur.objects.values("role").annotate(total=Count("utilisateur_id")))
+
+            if "statut_utilisateurs" in criteres:
+               counts = Utilisateur.objects.aggregate(actifs=Count('pk', filter=Q(is_active=True)), inactifs=Count('pk', filter=Q(is_active=False)))
+               stats["statut_utilisateurs"] = counts
+
+            if "top_connexions" in criteres:
+                stats["top_connexions"] = list(Utilisateur.objects.order_by("-last_login").values("first_name", "last_name", "last_login")[:5])
+
+            # Statistiques classements
+            if "source_classements" in criteres:
+                stats["source_classements"] = list(Classement.objects.values("nom").annotate(total=Count("class_id")).order_by("nom"))
+            if "classements" in criteres:
+                stats["classements"] = list(Pub_classement.objects.values("classement").annotate(total=Count("class_id")).order_by("classement"))
+
+            return JsonResponse(stats, safe=False, status=200)
+
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Format JSON invalide."}, status=400)
+    
+    return JsonResponse({"error": "Méthode non autorisée. Utilisez POST."}, status=405)

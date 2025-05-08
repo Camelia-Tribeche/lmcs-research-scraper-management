@@ -258,67 +258,18 @@ def creer_classement(fichier_sortie):
 
     print("📁 Feuille 'classement' créée.")
 
-def fusionner_pub_classement(fichier_gs, fichier_dblp, fichier_sortie):
-    """Fusionne les informations de la feuille pub_classement depuis DBLP et Google Scholar."""
-    print("🔄 Fusion de la feuille pub_classement...")
-
-    # Charger les fichiers avec toutes les colonnes en texte
-    df_gs = pd.read_excel(fichier_gs, sheet_name="pub_classement", dtype=str)
-    df_dblp = pd.read_excel(fichier_dblp, sheet_name="Pub_Classement", dtype=str)
-
-    # Corriger les espaces dans les noms de colonnes
-    df_dblp.columns = df_dblp.columns.str.strip()
-
-    # Définition des colonnes finales
-    colonnes_finales = ["pub_id", "class_id", "classement", "lien_classement"]
-
-    # Vérifier que toutes les colonnes existent dans les deux fichiers
-    for col in colonnes_finales:
-        if col not in df_gs.columns:
-            df_gs[col] = "non_disponible"
-        if col not in df_dblp.columns:
-            df_dblp[col] = "non_disponible"
-
-    # Réorganiser les colonnes pour correspondre au format final
-    df_gs = df_gs[colonnes_finales]
-    df_dblp = df_dblp[colonnes_finales]
-
-    # Clé de fusion : basé sur pub_id
-    df_gs["fusion_key"] = df_gs["pub_id"].fillna("").str.strip()
-    df_dblp["fusion_key"] = df_dblp["pub_id"].fillna("").str.strip()
-
-    # Dictionnaire pour stocker les données fusionnées
-    merged_dict = {}
-
-    # Ajouter les entrées de DBLP
-    for _, row in df_dblp.iterrows():
-        key = row["fusion_key"]
-        if key:  # Vérifier que l'ID n'est pas vide
-            merged_dict[key] = row.to_dict()
-
-    # Ajouter ou fusionner les entrées de Google Scholar
-    for _, row in df_gs.iterrows():
-        key = row["fusion_key"]
-        if key in merged_dict:
-            # Fusion des champs
-            for col in colonnes_finales:
-                if col == "fusion_key":
-                    continue
-                elif col in ["classement", "lien_classement"]:  # Garder la version la plus longue
-                    merged_dict[key][col] = merge_longest_value(merged_dict[key][col], row[col])
-                else:  # Concaténer les valeurs différentes
-                    merged_dict[key][col] = merge_fields(merged_dict[key][col], row[col])
-        else:
-            merged_dict[key] = row.to_dict()
-
-    # Création du DataFrame final
-    df_final = pd.DataFrame(list(merged_dict.values()))
-    df_final.drop(columns=["fusion_key"], inplace=True)
-
-    # Sauvegarde des résultats
+def creer_pub_classement(fichier_sortie):
+    """Créer une feuille 'pub_classement' vide dans le fichier de sortie."""
+    print("🔄 Création de la feuille 'pub_classement' vide...")
+    # Ouvrir le fichier de sortie existant
     with pd.ExcelWriter(fichier_sortie, mode="a", engine="openpyxl", if_sheet_exists="replace") as writer:
-        df_final.to_excel(writer, sheet_name="pub_classement", index=False)
-    print("✅ Fusion de pub_classement terminée !")
+        # Créer un DataFrame vide avec les colonnes spécifiées
+        df_classement = pd.DataFrame(columns=["pub_id","class_id", "classement", "lien_classement"])
+        # Écrire le DataFrame dans la nouvelle feuille 'classement'
+        df_classement.to_excel(writer, sheet_name="pub_classement", index=False)
+
+    print("📁 Feuille 'pub_classement' créée.")
+
 
 def creer_utilisateur(fichier_sortie):
     """Créer une feuille 'utilisateur' vide dans le fichier de sortie."""
@@ -354,5 +305,5 @@ if __name__ == "__main__":
     fusionner_conf_journal(fichier_gs, fichier_dblp, fichier_sortie)
     #Ajouter la feuille pub_classement après les autres fusions
     creer_classement(fichier_sortie)
-    fusionner_pub_classement(fichier_gs, fichier_dblp, fichier_sortie)
+    creer_pub_classement(fichier_sortie)
     creer_utilisateur(fichier_sortie)
