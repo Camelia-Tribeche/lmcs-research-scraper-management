@@ -10,6 +10,9 @@ from rest_framework import generics, filters
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from django.shortcuts import get_object_or_404
+from django.http import HttpResponse
+from io import BytesIO
+import pandas as pd
 
 
 # Import your models and serializers
@@ -490,25 +493,61 @@ class PublicationViewSet(viewsets.ModelViewSet):
     serializer_class = PublicationSerializer
 
     def get_queryset(self):
-        queryset = Publication.objects.all()
+        queryset = Publication.objects.all().order_by('titre_publication')
+
+        # Direct fields from Publication
         titre = self.request.query_params.get('titre_publication')
         annee = self.request.query_params.get('annee')
         editeur = self.request.query_params.get('editeur')
         chercheur_nom = self.request.query_params.get('chercheur_nom')
         chercheur_id = self.request.query_params.get('chercheur_id')
+        volume = self.request.query_params.get('volume')
+        nbr_citations = self.request.query_params.get('nombre_citations')
 
+        # From Conf_journal (reverse relation: conf_journal_set)
+        conf_nom = self.request.query_params.get('conf_journal_nom')
+        conf_type = self.request.query_params.get('type')
+        thematique = self.request.query_params.get('thematique')
+        lieu = self.request.query_params.get('lieu')
+
+        # From Classement (via Pub_classement → Classement)
+        classement_nom = self.request.query_params.get('classement_nom')  # e.g., Scimago, DGRSDT
+        classement_val = self.request.query_params.get('classement')      # e.g., Q1, A, B...
+
+        # Filters on Publication
         if titre:
-            queryset = queryset.filter(titre_publication__icontains=titre)
+           queryset = queryset.filter(titre_publication__icontains=titre)
         if annee:
-            queryset = queryset.filter(annee=annee)
+           queryset = queryset.filter(annee=annee)
         if editeur:
-            queryset = queryset.filter(editeur__icontains=editeur)
+           queryset = queryset.filter(editeur__icontains=editeur)
         if chercheur_id:
-            queryset = queryset.filter(chercheur_id__chercheur_id=chercheur_id)
+           queryset = queryset.filter(chercheur_id__chercheur_id=chercheur_id)
         if chercheur_nom:
-            queryset = queryset.filter(chercheur_id__nom_complet__icontains=chercheur_nom)
+           queryset = queryset.filter(chercheur_id__nom_complet__icontains=chercheur_nom)
+        if volume:
+           queryset = queryset.filter(volume__icontains=volume)
+        if nbr_citations:
+           queryset = queryset.filter(nombre_citations=nbr_citations)
+
+        # Filters on Conf_journal (pub_id FK → publication_id)
+        if conf_nom:
+           queryset = queryset.filter(conf_journal__nom__icontains=conf_nom)
+        if conf_type:
+           queryset = queryset.filter(conf_journal__type__icontains=conf_type)
+        if thematique:
+           queryset = queryset.filter(conf_journal__thematique__icontains=thematique)
+        if lieu:
+           queryset = queryset.filter(conf_journal__lieu__icontains=lieu)
+
+        # Filters on Classement via Pub_classement
+        if classement_nom:
+           queryset = queryset.filter(pub_classement__class_id__nom__icontains=classement_nom)
+        if classement_val:
+           queryset = queryset.filter(pub_classement__classement__iexact=classement_val)
 
         return queryset
+
 
     def get_permissions(self):
         """
@@ -529,7 +568,7 @@ class PublicationViewSet(viewsets.ModelViewSet):
 
 class PublicationPDFUploadView(APIView):
     parser_classes = (MultiPartParser, FormParser)
-    permission_classes = [IsAuthenticated & CanModifyPublications]  # Adjust if needed
+    permission_classes = [IsAuthenticated & CanModifyPublications] 
     
     def post(self, request, pk, format=None):
         try:
@@ -537,7 +576,7 @@ class PublicationPDFUploadView(APIView):
         except Publication.DoesNotExist:
             return Response({"error": "Publication not found"}, status=status.HTTP_404_NOT_FOUND)
 
-        # 🔐 This is the line that enforces object-level permission manually
+    
         self.check_object_permissions(request, publication)
 
         pub_pdf = request.FILES.get('pub_pdf')
@@ -623,3 +662,31 @@ class PubClassementViewSet(viewsets.ModelViewSet):
         else:
             permission_classes = [IsAuthenticated & (IsDirector | IsAssistantNiveau2)]  # Replace with actual permissions
         return [permission() for permission in permission_classes]
+    
+
+class ExportDatabaseView(APIView):
+    permission_classes = [IsAuthenticated & IsDirector]
+
+    def get(self, request):
+        output = BytesIO()
+        with pd.ExcelWriter(output, engine='openpyxl') as writer:
+            tables = {
+                "Publications": Publication.objects.all().values(),
+                "Chercheurs": Chercheur.objects.all().values(),
+                "Conf_Journal": Conf_journal.objects.all().values(),
+                "Classement": Classement.objects.all().values(),
+                "Pub_Classement": Pub_classement.objects.all().values(),
+            }
+
+            for name, data in tables.items():
+                df = pd.DataFrame(list(data))
+                df.to_excel(writer, sheet_name=name, index=False)
+
+        output.seek(0)
+        response = HttpResponse(
+            output,
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        response['Content-Disposition'] = 'attachment; filename=lab_database_export.xlsx'
+        return response
+

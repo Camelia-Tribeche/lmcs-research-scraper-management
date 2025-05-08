@@ -70,7 +70,11 @@ urlpatterns = [
     path('most-cited-researcher/', get_most_cited_researcher, name='get_most_cited_researcher'),
 
     # checking on the status of the auto sync
-    path('sync/status/<str:task_id>/', get_task_status),
+    path('sync/status/<str:task_id>/', get_task_status), 
+
+    # The export of teh data base url 
+    path('export-database/', api_views.ExportDatabaseView.as_view(), name='export-database'),
+
     
    
 
