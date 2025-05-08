@@ -3,7 +3,15 @@ from django.contrib.auth.forms import UserCreationForm
 from .models import Utilisateur, Chercheur
 from django import forms
 from .models import Publication
+from django.views.decorators.csrf import csrf_exempt
 
+
+@csrf_exempt
+class ContactForm(forms.Form):
+    fullname = forms.CharField(max_length=100, label="Nom complet")
+    email = forms.EmailField(label="Email")
+    subject = forms.CharField(max_length=100, label="Sujet") # Correspond à 'subject' dans votre HTML
+    message = forms.CharField(widget=forms.Textarea, label="Message")
 class PublicationForm(forms.ModelForm):
     pub_pdf = forms.FileField(required=True, help_text="Please upload the publication PDF.")
     

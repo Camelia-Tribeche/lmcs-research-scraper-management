@@ -25,6 +25,8 @@ router.register(r'classements', api_views.ClassementViewSet) # Assurez-vous que 
 router.register(r'pubclassement', api_views.PubClassementViewSet) #Add this line
 
 urlpatterns = [
+    path('contact-us/', views.contact_us_view, name='contact_us'),
+
     # 🔑 Authentication (Using JWT)
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),  #  Login
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),  #  Refresh token

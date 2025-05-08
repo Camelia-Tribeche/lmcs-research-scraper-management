@@ -22,29 +22,59 @@ from django.db.models import Sum, IntegerField
 from django.db.models.functions import Cast
 from django.core.mail import send_mail
 from django.conf import settings
-
+from .forms import ContactForm
+from django.views.decorators.csrf import csrf_exempt
 
 
 logger = logging.getLogger(__name__)
-
-def login_view(request):
+@csrf_exempt
+def contact_us_view(request):
     if request.method == 'POST':
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        user = authenticate(request, email=email, password=password)
-        
-        if user is not None:
-            # Allow login for director, admin, researchers, and assistants
-            if user.role in ['directeur', 'administrateur', 'chercheur', 'assistant_niveau_1','assistant_niveau_2']:
-                login(request, user)
-                messages.info(request, f"Vous êtes connecté comme {email}")
-                return redirect('dashboard')
-            else:
-                messages.error(request, "Seuls les utilisateurs autorisés peuvent se connecter.")
+        # Si le frontend envoie du JSON dans le corps de la requête :
+        # try:
+        #     data = json.loads(request.body)
+        #     form = ContactForm(data)
+        # except json.JSONDecodeError:
+        #     return JsonResponse({'status': 'error', 'message': 'Invalid JSON.'}, status=400)
+        # Si le frontend envoie des données de formulaire (form-data ou x-www-form-urlencoded)
+        form = ContactForm(request.POST) 
+
+        if form.is_valid():
+            fullname = form.cleaned_data['fullname']
+            sender_email = form.cleaned_data['email']
+            subject_user = form.cleaned_data['subject']
+            message_body = form.cleaned_data['message']
+
+            email_subject_to_admin = f"Message de contact de {fullname}: {subject_user}"
+            email_content_to_admin = f"""Vous avez reçu un nouveau message de contact :\n
+Nom: {fullname}\nEmail de l'expéditeur: {sender_email}\nSujet: {subject_user}\n
+Message:\n{message_body}\n"""
+            # ... (autres imports et code de la vue)
+            try:
+                send_mail(
+                    email_subject_to_admin,
+                    email_content_to_admin,
+                    settings.DEFAULT_FROM_EMAIL, 
+                    [settings.EMAIL_HOST_USER],
+                    fail_silently=False
+                    # reply_to=[sender_email]  # <--- LIGNE SUPPRIMÉE OU COMMENTÉE
+                )
+                return JsonResponse({'status': 'success', 'message': 'Votre message a été envoyé avec succès ! Nous vous répondrons bientôt.'})
+            except Exception as e:
+                logger.error(f"Erreur lors de l'envoi de l'e-mail de contact de {sender_email}: {str(e)}")
+                return JsonResponse({'status': 'error', 'message': 'Une erreur est survenue lors de l\'envoi de votre message. Veuillez réessayer.'}, status=500)
+# ... (reste du code de la vue)
+
         else:
-            messages.error(request, "Email ou mot de passe invalide.")
+            # Retourner les erreurs de validation du formulaire en JSON
+            return JsonResponse({'status': 'error', 'errors': form.errors.as_json()}, status=400)
     
-    return render(request, "accounts/login.html")
+    # Si ce n'est pas une requête POST, retourner une erreur ou un message approprié
+    return JsonResponse({'status': 'error', 'message': 'Méthode non autorisée. Seules les requêtes POST sont acceptées.'}, status=405)
+
+# N'oubliez pas de définir accueil_view si vous l'aviez ajoutée, ou de la retirer si non utilisée.
+# def accueil_view(request):
+#     return render(request, 'accounts/acceuil.html')
 
 def logout_view(request):
     """
