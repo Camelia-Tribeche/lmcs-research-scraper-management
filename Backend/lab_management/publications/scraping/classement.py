@@ -15,10 +15,8 @@ import urllib.parse
 
 # Configuration
 INPUT_FILE = r'media/publications_fusionnées.xlsx'
-
-
 OUTPUT_FILE = r'media/publications_fusionnées_updated.xlsx'
-OUTPUT_FILE = r'media/publications_fusionnées_updated.xlsx'
+
 
 def generate_class_id(source, ranking, pub_id):
     last_part = pub_id.split("_")[-1]
@@ -228,39 +226,43 @@ def process_scimago(df_conf_journal, df_pub_classement, df_classement):
         pub_id, source_name, source_type = row['pub_id'], row['nom'], row['type'].lower()
 
         if source_type == 'journal':
-            data = get_scimago_data(source_name, pub_id) 
-
-            if data and data[1].lower() not in ["non_disponible", "classement: non trouvé"]:
-                df_conf_journal.at[index, 'thematique'] = data[5]
-                df_conf_journal.at[index, 'scope'] = data[6]
-                df_conf_journal.at[index, 'periode'] = data[7]
-
-                # Update or add pub_classement entry
-                if pub_id in df_pub_classement['pub_id'].values:
-                    df_pub_classement.loc[df_pub_classement['pub_id'] == pub_id,
-                                        ['class_id', 'classement', 'lien_classement']] = data[0], data[1], data[2]
+            data = get_scimago_data(source_name, pub_id)
+            
+            if data and data['ranking'].lower() not in ["non_disponible", "classement: non trouvé"]:
+                # Mettre à jour les informations dans df_conf_journal
+                df_conf_journal.at[index, 'thematique'] = data['thematique']
+                df_conf_journal.at[index, 'scope'] = data['scope']
+                df_conf_journal.at[index, 'periode'] = data['periode']
+                
+                # Vérifier si ce pub_id existe déjà dans pub_classement
+                mask = df_pub_classement['pub_id'] == pub_id
+                
+                if mask.any():
+                    # Mise à jour de l'entrée existante
+                    df_pub_classement.loc[mask, [
+                        'class_id', 
+                        'classement', 
+                        'lien_classement'
+                    ]] = data['class_id'], data['ranking'], data['link']
                 else:
-                    df_pub_classement = pd.concat([
-                        df_pub_classement,
-                        pd.DataFrame([{
-                            'pub_id': pub_id,
-                            'class_id': data[0],
-                            'classement': data[1],
-                            'lien_classement': data[2]
-                        }])
-                    ], ignore_index=True)
+                    # Ajout d'une nouvelle entrée
+                    new_entry = pd.DataFrame([{
+                        'pub_id': pub_id,
+                        'class_id': data['class_id'],
+                        'classement': data['ranking'],
+                        'lien_classement': data['link']
+                    }])
+                    df_pub_classement = pd.concat([df_pub_classement, new_entry], ignore_index=True)
+                
+                # Gestion de la table classement
+                if not (df_classement['class_id'] == data['class_id']).any():
+                    new_classement = pd.DataFrame([{
+                        'class_id': data['class_id'],
+                        'nom': data['source'],
+                        'type': 'journal'
+                    }])
+                    df_classement = pd.concat([df_classement, new_classement], ignore_index=True)
 
-                # Add to classement if not exists
-                if not (df_classement['class_id'] == data[0]).any():
-                    df_classement = pd.concat([
-                        df_classement,
-                        pd.DataFrame([{
-                            'class_id': data[0],
-                            'nom': data[4],
-                            'type': data[3]
-                        }])
-                    ], ignore_index=True)
-    
     return df_conf_journal, df_pub_classement, df_classement
 # ------------------------------- DGRSDT ---------------------------------
 download_folder = 'downloaded_pdfs'
@@ -361,7 +363,6 @@ def process_dgrsdt(df_conf_journal, df_pub_classement, df_classement):
             else:
                 classement = "non_disponible"
             
-
             if classement.lower() not in ["non_disponible", "non trouvé"]:
                 df_conf_journal.at[index, 'classement'] = classement
                 
@@ -381,14 +382,13 @@ def process_dgrsdt(df_conf_journal, df_pub_classement, df_classement):
                         }])
                     ], ignore_index=True)
                 
-  
                 if not (df_classement['class_id'] == class_id).any():
                     df_classement = pd.concat([
                         df_classement,
                         pd.DataFrame([{
                             'class_id': class_id,
                             'nom': "DGRSDT",
-                            'type': "journal"
+                            'type': "journal"  
                         }])
                     ], ignore_index=True)
     
@@ -454,17 +454,35 @@ def process_core(df_conf_journal, df_pub_classement, df_classement):
         pub_id, source_name, source_type = row['pub_id'], row['nom'], row['type'].lower()
         if source_type == 'conference':
             data = get_core_data(source_name, pub_id)
-            if data:
+            if data and data[1].lower() not in ["non_disponible", "classement: non trouvé"]:
                 df_conf_journal.at[index, 'thematique'] = data[5]
                 df_conf_journal.at[index, 'scope'] = data[6]
                 df_conf_journal.at[index, 'periode'] = data[7]
 
-                df_pub_classement.loc[df_pub_classement['pub_id'] == pub_id,
-                                    ['class_id', 'classement', 'lien_classement']] = data[0], data[1], data[2]
+                if pub_id in df_pub_classement['pub_id'].values:
+                    df_pub_classement.loc[df_pub_classement['pub_id'] == pub_id,
+                                        ['class_id', 'classement', 'lien_classement']] = data[0], data[1], data[2]
+                else:
+                    df_pub_classement = pd.concat([
+                        df_pub_classement,
+                        pd.DataFrame([{
+                            'pub_id': pub_id,
+                            'class_id': data[0],
+                            'classement': data[1],
+                            'lien_classement': data[2]
+                        }])
+                    ], ignore_index=True)
 
+                # Modifié ici: 'conference' au lieu de data[3]
                 if not (df_classement['class_id'] == data[0]).any():
-                    new_row = pd.DataFrame([[data[0], data[4], data[3]]], columns=['class_id', 'nom', 'type'])
-                    df_classement = pd.concat([df_classement, new_row], ignore_index=True)
+                    df_classement = pd.concat([
+                        df_classement,
+                        pd.DataFrame([{
+                            'class_id': data[0],
+                            'nom': data[4],
+                            'type': 'conference'
+                        }])
+                    ], ignore_index=True)
     
     return df_conf_journal, df_pub_classement, df_classement
 

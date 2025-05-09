@@ -353,7 +353,8 @@ class ChercheurViewSet(viewsets.ModelViewSet):
         else:
             # Normal update if ID isn't being changed
             self.perform_update(serializer)
-            return Response(serializer.data)       
+            return Response(serializer.data) 
+              
 class ChercheurCreateView(generics.CreateAPIView):
     queryset = Chercheur.objects.all()
     serializer_class = ChercheurSerializer
