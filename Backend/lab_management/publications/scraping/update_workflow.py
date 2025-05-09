@@ -427,7 +427,6 @@ class UpdateWorkflow:
             merging.fusionner_publications(self.gs_file, self.dblp_file, self.merged_file)
             merging.fusionner_conf_journal(self.gs_file, self.dblp_file, self.merged_file)
             merging.creer_classement(self.merged_file)
-            merging.fusionner_pub_classement(self.gs_file, self.dblp_file, self.merged_file)
             merging.creer_utilisateur(self.merged_file)
             
             logger.info(f"[STEP 3] Fusion des données terminée. Fichier sauvegardé: {self.merged_file}")
