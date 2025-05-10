@@ -251,14 +251,21 @@ class ChercheurListView(generics.ListAPIView):
         'grade_recherche', 
         'equipe',
         '^nom_complet',
-        'mail'
+        'mail',
+        'statut',
+        'diplome'
     ]
     
     # Allow ordering by various fields
     ordering_fields = [
         'nom_complet', 
         'etablissement_origine', 
-        'hindex'
+        'hindex',
+        'diplome',
+        'grade_recherche',
+        'mail',
+        'equipe',
+        'qualite'
     ]
 
 class ChercheurViewSet(viewsets.ModelViewSet):
@@ -287,14 +294,21 @@ class ChercheurViewSet(viewsets.ModelViewSet):
         'grade_recherche', 
         'equipe',
         '^nom_complet',
-        'mail'
+        'mail',
+        'diplome',
+        'statut'
     ]
     
     # Allow ordering by various fields
     ordering_fields = [
         'nom_complet', 
         'etablissement_origine', 
-        'hindex'
+        'hindex',
+        'grade_recherche',
+        'diplome',
+        'mail',
+        'qualite',
+        'equipe'
     ]
     
     # Le reste de la classe reste inchangé

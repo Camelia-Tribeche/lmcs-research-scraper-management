@@ -226,6 +226,7 @@ def chercheur_list(request):
     grade = request.GET.get('grade_recherche')
     hindex = request.GET.get('hindex')
     equipe = request.GET.get('equipe')
+    diplome = request.GET.get('diplome')
     
     # Apply general search if provided
     if search_query:
@@ -238,11 +239,14 @@ def chercheur_list(request):
             Q(grade_recherche__icontains=search_query) |
             Q(equipe__icontains=search_query) |
             Q(diplome__icontains=search_query) |
+            Q(diplome__icontains=search_query) |  
             Q(statut__icontains=search_query) |
             Q(mail__icontains=search_query)
         )
 
     # Apply filters if provided
+    if diplome:
+        chercheurs = chercheurs.filter(diplome__icontains=diplome)
     if etablissement:
         chercheurs = chercheurs.filter(etablissement_origine__icontains=etablissement)
     if qualite:
@@ -265,6 +269,7 @@ def chercheur_list(request):
         'qualites': Chercheur.objects.values_list('qualite', flat=True).distinct(),
         'grades': Chercheur.objects.values_list('grade_recherche', flat=True).distinct(),
         'equipes': Chercheur.objects.values_list('equipe', flat=True).distinct(),
+        'diplomes': Chercheur.objects.values_list('diplome', flat=True).distinct(),
     }
     
     context = {
@@ -277,6 +282,7 @@ def chercheur_list(request):
             'grade': grade,
             'hindex': hindex,
             'equipe': equipe,
+            'diplome': diplome,
         }
     }
     

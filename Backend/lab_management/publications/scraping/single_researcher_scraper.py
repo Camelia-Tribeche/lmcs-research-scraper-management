@@ -11,7 +11,8 @@ class SingleResearcherScraper:
     """
     Class that handles scraping and updating data for a single researcher.
     This is a modified version of the UpdateWorkflow class that works with just one researcher
-    and modifies the Excel file to use the correct chercheur_id before updating the database.
+    and modifies the Excel file to use the correct chercheur_id and preserves the user-provided name
+    instead of using the name found during scraping.
     """
     
     def __init__(self, chercheur_id=None, chercheur_name=None):
@@ -20,8 +21,8 @@ class SingleResearcherScraper:
             raise ValueError("Either chercheur_id or chercheur_name must be provided")
         
         self.chercheur_id = chercheur_id
-        self.chercheur_name = chercheur_name  # Approximate name used for searching
-        self.real_name = None  # Will be extracted from scraping results
+        self.chercheur_name = chercheur_name  # Name used for creating the researcher
+        self.scraped_name = None  # Name found during scraping (will be ignored)
         self.chercheur = None
         self.workflow = UpdateWorkflow()
         
@@ -47,15 +48,16 @@ class SingleResearcherScraper:
         except Exception as e:
             logger.error(f"Error checking researcher: {str(e)}")
     
-    def extract_real_name_from_excel(self, excel_file):
+    def extract_scraped_name_from_excel(self, excel_file):
         """
-        Extract the real researcher name from the Excel file after scraping.
+        Extract the name found during scraping from the Excel file.
+        This name will be recorded for reference but not used.
         
         Args:
             excel_file: Path to the Excel file with scraping results
             
         Returns:
-            The real name of the researcher or None if not found
+            The scraped name of the researcher or None if not found
         """
         try:
             # Read the chercheur sheet
@@ -64,20 +66,22 @@ class SingleResearcherScraper:
             if 'nom_complet' in df.columns and not df.empty:
                 # For simplicity, we'll take the first name found
                 # This assumes that the Excel file contains data for only one researcher
-                self.real_name = df['nom_complet'].iloc[0]
-                logger.info(f"Extracted real name from Excel: {self.real_name}")
-                return self.real_name
+                self.scraped_name = df['nom_complet'].iloc[0]
+                logger.info(f"Extracted scraped name from Excel: {self.scraped_name}")
+                logger.info(f"Will override with user-provided name: {self.chercheur_name}")
+                return self.scraped_name
             else:
-                logger.warning("Could not find real name in Excel file")
+                logger.warning("Could not find scraped name in Excel file")
                 return None
         except Exception as e:
-            logger.error(f"Error extracting real name from Excel: {str(e)}")
+            logger.error(f"Error extracting scraped name from Excel: {str(e)}")
             return None
     
-    def modify_excel_chercheur_id(self, excel_file):
+    def modify_excel_file(self, excel_file):
         """
-        Modifies the Excel file to update chercheur_id in both chercheur and publication sheets
-        to match the ID provided during initialization, and extracts the real name.
+        Modifies the Excel file to:
+        1. Update chercheur_id in both chercheur and publication sheets
+        2. Replace the scraped name with the user-provided name
         
         Args:
             excel_file: Path to the Excel file to modify
@@ -85,15 +89,10 @@ class SingleResearcherScraper:
         Returns:
             Path to the modified Excel file
         """
-        logger.info(f"Modifying Excel file to use chercheur_id: {self.chercheur_id}")
+        logger.info(f"Modifying Excel file to use chercheur_id: {self.chercheur_id} and name: {self.chercheur_name}")
         
-        # First, extract the real name from the Excel file
-        self.extract_real_name_from_excel(excel_file)
-        
-        # If we couldn't extract a real name, use the approximate name as fallback
-        if not self.real_name:
-            self.real_name = self.chercheur_name
-            logger.warning(f"Using approximate name as real name: {self.real_name}")
+        # First, extract the scraped name from the Excel file (just for logging purposes)
+        self.extract_scraped_name_from_excel(excel_file)
         
         # Create a new filename for the modified Excel file
         file_dir = os.path.dirname(excel_file)
@@ -116,6 +115,12 @@ class SingleResearcherScraper:
             if sheet_name == "chercheur":
                 # Update all chercheur_id values to our provided ID
                 df['chercheur_id'] = self.chercheur_id
+                
+                # Replace the scraped name with our provided name
+                if 'nom_complet' in df.columns:
+                    df['nom_complet'] = self.chercheur_name
+                    logger.info(f"Replaced scraped name with user-provided name: {self.chercheur_name}")
+                
                 logger.info(f"Updated chercheur_id in chercheur sheet to {self.chercheur_id}")
             
             # Modify publication sheet
@@ -126,6 +131,9 @@ class SingleResearcherScraper:
                     logger.info(f"Updated all publications to use chercheur_id: {self.chercheur_id}")
                 else:
                     logger.warning("No chercheur_id column found in publication sheet")
+                
+                # If there's an author column that might contain the researcher name, we don't modify it
+                # as it should reflect the actual publication attribution
             
             # Save the modified dataframe to the new Excel file
             df.to_excel(excel_writer, sheet_name=sheet_name, index=False)
@@ -138,25 +146,24 @@ class SingleResearcherScraper:
     
     def create_or_update_researcher(self):
         """
-        Create or update the researcher in the database using the real name
-        extracted from scraping results and the provided chercheur_id.
+        Create or update the researcher in the database using the user-provided name
+        and the provided chercheur_id.
         """
-        if not self.real_name:
-            logger.error("Cannot create/update researcher: real name not extracted yet")
-            return False
-        
         try:
             # Try to find an existing researcher with this ID
             try:
                 chercheur = Chercheur.objects.get(chercheur_id=self.chercheur_id)
-                logger.info(f"Updated existing researcher with ID {self.chercheur_id} to name {self.real_name}")
+                # Update the name to match our provided name
+                chercheur.nom_complet = self.chercheur_name
+                chercheur.save()
+                logger.info(f"Updated existing researcher with ID {self.chercheur_id} to name {self.chercheur_name}")
             except Chercheur.DoesNotExist:
                 # Create a new researcher if not found
                 chercheur = Chercheur.objects.create(
                     chercheur_id=self.chercheur_id,
-                    nom_complet=self.real_name
+                    nom_complet=self.chercheur_name
                 )
-                logger.info(f"Created new researcher with ID {self.chercheur_id} and name {self.real_name}")
+                logger.info(f"Created new researcher with ID {self.chercheur_id} and name {self.chercheur_name}")
             
             self.chercheur = chercheur
             return True
@@ -165,12 +172,12 @@ class SingleResearcherScraper:
             return False
     
     def run_scraping(self):
-        """Run the scraping process for a single researcher using the approximate name."""
+        """Run the scraping process for a single researcher using the user-provided name."""
         try:
-            # Create a list with just this researcher's approximate name
+            # Create a list with just this researcher's name
             researcher_names = [self.chercheur_name]
             
-            logger.info(f"Starting scraping for researcher with approximate name: {self.chercheur_name}")
+            logger.info(f"Starting scraping for researcher with name: {self.chercheur_name}")
             
             # Run the Google Scholar scraping
             self.workflow.run_scraping_gs(researcher_names)
@@ -190,26 +197,24 @@ class SingleResearcherScraper:
             merged_file = self.workflow.merged_file
             classified_file = self.workflow.classified_file
             
-            # Modify the Excel file to update chercheur_id before database update
-            # This will also extract the real name
-            modified_file = self.modify_excel_chercheur_id(classified_file)
+            # Modify the Excel file to update chercheur_id and override name
+            modified_file = self.modify_excel_file(classified_file)
             
-            # Create or update the researcher in the database with the real name
+            # Create or update the researcher in the database with the user-provided name
             if not self.create_or_update_researcher():
                 return {
                     'status': 'error',
                     'message': 'Failed to create or update researcher in database'
                 }
             
+            # Now update the database with the modified Excel file
             # Update the workflow's classified_file to use the modified file
             self.workflow.classified_file = modified_file
-            
-            # Now update the database with the modified Excel file
             self.workflow.update_database()
             
             return {
                 'status': 'success',
-                'message': f'Successfully scraped and updated data for researcher: {self.real_name} (ID: {self.chercheur_id})',
+                'message': f'Successfully scraped and updated data for researcher: {self.chercheur_name} (ID: {self.chercheur_id})',
                 'files': {
                     'gs_file': gs_file,
                     'dblp_file': dblp_file,
@@ -219,8 +224,8 @@ class SingleResearcherScraper:
                 },
                 'researcher': {
                     'id': self.chercheur_id,
-                    'name': self.real_name,
-                    'approximate_name': self.chercheur_name
+                    'name': self.chercheur_name,
+                    'scraped_name': self.scraped_name
                 }
             }
             
@@ -236,10 +241,11 @@ def scrape_researcher(chercheur_id=None, chercheur_name=None):
     """
     Convenience function to scrape a single researcher by ID or name.
     Returns a dictionary with the status and message.
+    The user-provided name will be used in the database, not the name found during scraping.
     
     Args:
         chercheur_id: The ID to use for the researcher in the database
-        chercheur_name: The approximate name to use for searching/scraping
+        chercheur_name: The name to use for both searching/scraping and database storage
     """
     try:
         scraper = SingleResearcherScraper(chercheur_id=chercheur_id, chercheur_name=chercheur_name)
