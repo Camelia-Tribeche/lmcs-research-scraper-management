@@ -453,6 +453,41 @@ class UpdateWorkflow:
         except Exception as e:
             logger.error(f"[ERROR] Erreur lors du classement des publications: {str(e)}")
             raise
+    def override_excel_names_with_db_names(self):
+        """
+        Écrase les noms des chercheurs dans le fichier Excel avec les noms
+        originaux récupérés de la base de données avant la mise à jour.
+        """
+        logger.info("[MODIF EXCEL] Écrasement des noms dans le fichier Excel avec les noms de la BDD...")
+        try:
+            # Récupérer les chercheurs de la base de données
+            db_researchers = Chercheur.objects.all()
+            chercheur_dict = {str(c.chercheur_id): c.nom_complet for c in db_researchers}
+
+            # Lire le fichier Excel
+            df_chercheur = pd.read_excel(self.classified_file, sheet_name="chercheur")
+            df_publication = pd.read_excel(self.classified_file, sheet_name="publication")
+
+            # Créer un writer pour sauvegarder les modifications
+            with pd.ExcelWriter(self.classified_file, engine='openpyxl', mode='a',
+                                if_sheet_exists='replace') as writer:
+
+                # Écraser les noms dans la feuille chercheur
+                for index, row in df_chercheur.iterrows():
+                    chercheur_id = str(row['chercheur_id'])
+                    if chercheur_id in chercheur_dict:
+                        df_chercheur.at[index, 'nom_complet'] = chercheur_dict[chercheur_id]
+                        logger.info(f"Écrasé le nom pour chercheur_id {chercheur_id} avec {chercheur_dict[chercheur_id]}")
+
+                # Sauvegarder les modifications
+                df_chercheur.to_excel(writer, sheet_name="chercheur", index=False)
+                df_publication.to_excel(writer, sheet_name="publication", index=False)
+
+            logger.info("[MODIF EXCEL] Noms écrasés avec succès dans le fichier Excel")
+
+        except Exception as e:
+            logger.error(f"[ERROR] Erreur lors de l'écrasement des noms: {str(e)}")
+    
     def update_database(self):
         
         """Met à jour la base de données avec les données du fichier Excel final."""
@@ -556,26 +591,27 @@ class UpdateWorkflow:
                    update_publication(classement, new_classement_data)
 
         # For Publications-Classements:
-
         logger.info("[DB SYNC] Synchronisation des publications-classements...")
         df_pub_classement = pd.read_excel(self.classified_file, sheet_name="pub_classement")
+
         for _, row in df_pub_classement.iterrows():
            if row['class_id'] != 'non_disponible':
               pub_classement, created = Pub_classement.objects.get_or_create(
-                  pub_id_id=row['pub_id'],
-                  defaults={
-                     'class_id_id': row['class_id'],
-                     'classement': row['classement'],
-                     'lien_classement': row['lien_classement']
-                   }
-               )
-              if not created:
-                 new_pub_class_data = {
-                      'class_id_id': row['class_id'],
-                      'classement': row['classement'],
-                      'lien_classement': row['lien_classement']
+                 class_id_id=row['class_id'],
+                 defaults={
+                       'pub_id_id': row['pub_id'],
+                       'classement': row['classement'],
+                       'lien_classement': row['lien_classement']
                     }
-                 update_publication(pub_classement, new_pub_class_data)
+                )
+              if not created:
+                  new_pub_class_data = {
+                       'pub_id_id': row['pub_id'],  # optional: you may or may not want to update pub_id
+                       'classement': row['classement'],
+                       'lien_classement': row['lien_classement']
+                    }
+                  update_publication(pub_classement, new_pub_class_data)  
+
 
       # Finally, update the researchers table (only overwrite hindex, url_scholar, url_dblp directly):
         logger.info("[DB SYNC] Synchronisation des chercheurs (mise à jour des 3 champs via nom_complet)...")
@@ -625,7 +661,7 @@ class UpdateWorkflow:
             
             """# 6. Exécuter le calcul du h-index
             self.run_hindex()"""
-            
+            #self.override_excel_names_with_db_names()
             # 7. Mettre à jour la base de données
             self.update_database()
             

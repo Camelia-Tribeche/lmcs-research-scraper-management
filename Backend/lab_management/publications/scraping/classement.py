@@ -17,7 +17,6 @@ import urllib.parse
 INPUT_FILE = r'media/publications_fusionnées.xlsx'
 OUTPUT_FILE = r'media/publications_fusionnées_updated.xlsx'
 
-
 def generate_class_id(source, ranking, pub_id):
     last_part = pub_id.split("_")[-1]
     rank_abbr = ranking if ranking != "non_disponible" else "X"
@@ -118,18 +117,16 @@ def process_qualis(df_conf_journal, df_pub_classement, df_classement):
                 ranking, lien = scrape_qualis_manually(venue_nom, venue_type)
             classements_cache[venue_nom] = (ranking, lien)
         
-        # Skip if ranking is not available
         if ranking and ranking.lower() not in ["non_disponible", "classement: non trouvé", "non trouvé"]:
             class_id = f"QUALIS_{ranking}_{venue_id.split('_')[-1]}"
             
-            # Always add to classement (will be deduplicated later)
+            # Modifié ici: utiliser venue_type au lieu de 'classement'
             new_classement_entries.append({
                 'class_id': class_id,
                 'nom': 'Qualis',
-                'type': 'classement'
+                'type': venue_type.lower()  # 'journal' ou 'conference'
             })
             
-            # Always add pub_classement entry (will update existing if needed)
             new_pub_classement_entries.append({
                 'pub_id': pub_id,
                 'class_id': class_id,
@@ -141,20 +138,14 @@ def process_qualis(df_conf_journal, df_pub_classement, df_classement):
     
     driver.quit()
     
-    # Add new classement entries (with deduplication)
     if new_classement_entries:
         temp_df = pd.DataFrame(new_classement_entries)
         df_classement = pd.concat([df_classement, temp_df]).drop_duplicates(subset=['class_id'], keep='first')
         
-    # Update pub_classement (merge new entries with existing)
     if new_pub_classement_entries:
         temp_pub_df = pd.DataFrame(new_pub_classement_entries)
-        
-        # For existing entries, update them
         mask = df_pub_classement['pub_id'].isin(temp_pub_df['pub_id'])
-        df_pub_classement = df_pub_classement[~mask]  # Remove existing to be updated
-        
-        # Concatenate with new entries
+        df_pub_classement = df_pub_classement[~mask]
         df_pub_classement = pd.concat([df_pub_classement, temp_pub_df], ignore_index=True)
     
     return df_conf_journal, df_pub_classement, df_classement
@@ -183,7 +174,7 @@ def get_scimago_data(journal_title, pub_id):
         return None
 
     soup = BeautifulSoup(response.text, 'html.parser')
- 
+
     scope = "non_disponible"
     scope_section = soup.find("div", class_="fullwidth")
     if scope_section:
@@ -219,7 +210,15 @@ def get_scimago_data(journal_title, pub_id):
 
     class_id = generate_class_id("SM", best_ranking, pub_id)
 
-    return [class_id, best_ranking, journal_link, "journal", "Scimago", thematique, scope, periode]
+    return {
+        'class_id': class_id,
+        'ranking': best_ranking,
+        'link': journal_link,
+        'source': 'Scimago',
+        'thematique': thematique,
+        'scope': scope,
+        'periode': periode
+    }
 
 def process_scimago(df_conf_journal, df_pub_classement, df_classement):
     for index, row in df_conf_journal.iterrows():
@@ -271,7 +270,7 @@ os.makedirs(download_folder, exist_ok=True)
 revue_sources = [
     {"url": "https://dgrsdt.dz/fr/revues_A", "label": "A"},
     {"url": "https://dgrsdt.dz/fr/revues_B?revue=ABDC", "label": "B: ABDC"},
-   
+
 ]
 
 def sanitize_filename(path: str) -> str:
@@ -348,6 +347,7 @@ def classify_multiple_venues(venue_titles: list[str]) -> dict:
     
     return results
 
+# ------------------------------- DGRSDT ---------------------------------
 def process_dgrsdt(df_conf_journal, df_pub_classement, df_classement):
     journal_titles = df_conf_journal[df_conf_journal['type'].str.lower() == 'journal']['nom'].unique().tolist()
     classification_results = classify_multiple_venues(journal_titles)
@@ -368,19 +368,17 @@ def process_dgrsdt(df_conf_journal, df_pub_classement, df_classement):
                 
                 class_id = generate_class_id("DGRSDT", classement, pub_id)
  
-                if pub_id in df_pub_classement['pub_id'].values:
-                    df_pub_classement.loc[df_pub_classement['pub_id'] == pub_id,
-                                        ['class_id', 'classement', 'lien_classement']] = class_id, classement, "non_disponible"
-                else:
-                    df_pub_classement = pd.concat([
-                        df_pub_classement,
-                        pd.DataFrame([{
-                            'pub_id': pub_id,
-                            'class_id': class_id,
-                            'classement': classement,
-                            'lien_classement': "non_disponible"
-                        }])
-                    ], ignore_index=True)
+                # Important: Do not overwrite existing entries for this pub_id,
+                # instead add a new row for this specific classification
+                new_entry = pd.DataFrame([{
+                    'pub_id': pub_id,
+                    'class_id': class_id,
+                    'classement': classement,
+                    'lien_classement': "non_disponible"
+                }])
+                
+                # Concat the new entry instead of overwriting existing ones
+                df_pub_classement = pd.concat([df_pub_classement, new_entry], ignore_index=True)
                 
                 if not (df_classement['class_id'] == class_id).any():
                     df_classement = pd.concat([
@@ -393,8 +391,6 @@ def process_dgrsdt(df_conf_journal, df_pub_classement, df_classement):
                     ], ignore_index=True)
     
     return df_conf_journal, df_pub_classement, df_classement
-
-
 # ------------------------------- CORE ---------------------------------
 def get_core_data(conf_name, pub_id):
     search_url = "https://portal.core.edu.au/conf-ranks/?search=" + urllib.parse.quote(conf_name)
@@ -448,7 +444,7 @@ def get_core_data(conf_name, pub_id):
     
     except requests.RequestException:
         return None
-
+    
 def process_core(df_conf_journal, df_pub_classement, df_classement):
     for index, row in df_conf_journal.iterrows():
         pub_id, source_name, source_type = row['pub_id'], row['nom'], row['type'].lower()
@@ -459,26 +455,26 @@ def process_core(df_conf_journal, df_pub_classement, df_classement):
                 df_conf_journal.at[index, 'scope'] = data[6]
                 df_conf_journal.at[index, 'periode'] = data[7]
 
-                if pub_id in df_pub_classement['pub_id'].values:
-                    df_pub_classement.loc[df_pub_classement['pub_id'] == pub_id,
-                                        ['class_id', 'classement', 'lien_classement']] = data[0], data[1], data[2]
-                else:
-                    df_pub_classement = pd.concat([
-                        df_pub_classement,
-                        pd.DataFrame([{
-                            'pub_id': pub_id,
-                            'class_id': data[0],
-                            'classement': data[1],
-                            'lien_classement': data[2]
-                        }])
-                    ], ignore_index=True)
+                class_id = data[0]
 
-                # Modifié ici: 'conference' au lieu de data[3]
-                if not (df_classement['class_id'] == data[0]).any():
+                # 👇 Check if the (pub_id, class_id) already exists
+                exists = ((df_pub_classement['pub_id'] == pub_id) & (df_pub_classement['class_id'] == class_id)).any()
+
+                if not exists:
+                    new_entry = pd.DataFrame([{
+                        'pub_id': pub_id,
+                        'class_id': class_id,
+                        'classement': data[1],
+                        'lien_classement': data[2]
+                    }])
+                    df_pub_classement = pd.concat([df_pub_classement, new_entry], ignore_index=True)
+
+                # 👇 Add to classement sheet if class_id not already present
+                if not (df_classement['class_id'] == class_id).any():
                     df_classement = pd.concat([
                         df_classement,
                         pd.DataFrame([{
-                            'class_id': data[0],
+                            'class_id': class_id,
                             'nom': data[4],
                             'type': 'conference'
                         }])
@@ -488,6 +484,7 @@ def process_core(df_conf_journal, df_pub_classement, df_classement):
 
 # ------------------------------- MAIN ---------------------------------
 def process_publications():
+    # Vérifier que le fichier d'entrée existe
     if not os.path.isfile(INPUT_FILE):
         print(f"Erreur: Le fichier {INPUT_FILE} n'existe pas.")
         return
