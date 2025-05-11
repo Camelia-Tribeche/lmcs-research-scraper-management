@@ -661,7 +661,7 @@ class UpdateWorkflow:
             
             """# 6. Exécuter le calcul du h-index
             self.run_hindex()"""
-            #self.override_excel_names_with_db_names()
+            self.override_excel_names_with_db_names()
             # 7. Mettre à jour la base de données
             self.update_database()
             
