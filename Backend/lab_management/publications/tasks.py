@@ -11,11 +11,11 @@ def trigger_publication_sync():
     now = timezone.now().astimezone(local_tz)
 
     # --- Settings ---
-    target_month = 1  # January
+    target_month = 6  # Juin
     target_day = 1    # 1st
-    target_hour = 00   # 11 AM
+    target_hour = 00   # 12 AM
     target_minute = 00
-    allowed_minute_diff = 60  # allow up to 5 minutes late
+    allowed_minute_diff = 60  # allow up to 60 minutes late
 
     # --- Checking ---
     if now.month == target_month and now.day == target_day:
