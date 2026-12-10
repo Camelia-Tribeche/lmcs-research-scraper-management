@@ -1,206 +1,67 @@
 # LMCS Research Analytics
 
-A web-based platform developed for the LMCS (Laboratory of Methods for System Design) at ESI to automate the collection, management, and analysis of researchers' scientific publications.
+A web-based platform developed as part of an academic team project at the **École Nationale Supérieure d'Informatique (ESI), Algeria**, to centralise, manage and analyse scientific publications associated with the LMCS research laboratory.
 
-The application eliminates the need to manually inspect every researcher's online profiles by automatically gathering publication data from multiple academic sources, organizing it into a centralized database, and generating bibliometric analyses and statistical reports.
+The platform aims to simplify the management of researchers' publications by automating data collection from academic sources and providing tools to organise, update and explore bibliographic information.
 
----
+## Key Features
 
-## Features
-
-- Automatic collection of researchers' publications
-- Multi-source academic data aggregation
-- Bibliometric analysis
-- Research productivity statistics
-- Publication quality analysis
-- Research collaboration analysis
-- Thematic classification of publications
-- Centralized researcher database
-- Report generation
-- Search and filtering interface
-- User authentication and administration
-
----
+- **Researcher and publication management:** Create, retrieve, update and delete researcher and publication records.
+- **Automated data collection:** Retrieve bibliographic information from multiple academic sources.
+- **Data processing:** Clean, merge and deduplicate collected publication records.
+- **Search and filtering:** Find and organise publications using relevant criteria.
+- **Data synchronisation:** Trigger manual synchronisation and schedule automatic updates.
+- **Publication documents:** Upload and manage PDF files associated with publications.
+- **Data export:** Export publication data to Excel.
+- **Authentication and access control:** Secure API access using JWT authentication.
 
 ## Data Sources
 
-The platform collects information from several academic databases, including:
+The project integrates bibliographic information from several sources, including:
 
 - Google Scholar
 - DBLP
-- SCImago Journal Rank (SJR)
-- H-index related sources
-- Additional public academic repositories
+- SCImago
+- CORE
+- DGRSDT
+- Qualis
 
----
+## Technology Stack
 
-## Tech Stack
+| Area | Technologies |
+|---|---|
+| Programming language | Python |
+| Backend framework | Django, Django REST Framework |
+| Database | MySQL |
+| Data collection | BeautifulSoup, Selenium, Requests |
+| Background tasks | Celery, Redis |
+| Authentication | JWT |
+| Data processing and export | Pandas, Excel |
+| Development tools | Git, GitHub, Postman |
 
-### Backend
+## Backend Overview
 
-- Django
-- Python
+The backend is built with Django and Django REST Framework, providing REST APIs for managing researchers and scientific publications.
 
-### Frontend
+It includes:
+- CRUD operations for publication records.
+- API endpoints for searching and filtering publications.
+- JWT-based authentication.
+- PDF document upload and management.
+- Publication synchronisation through a dedicated API endpoint.
+- Background task scheduling for automated data updates.
+- Excel export functionality.
 
-- HTML5
-- CSS3
-- JavaScript
+### Publication Synchronisation
 
-### Database
+The platform provides an endpoint to trigger publication synchronisation:
 
-- SQLite (or PostgreSQL/MySQL depending on your deployment)
+`POST /api/publications/synchronize/`
 
----
+This functionality supports the collection and updating of publication data from the integrated sources.
 
-## Web Scraping Technologies
+## Project Context
 
-The data collection pipeline uses several scraping and automation tools:
+This project was developed collaboratively as part of our computer science studies at ESI.
 
-- BeautifulSoup
-- Selenium
-- Requests
-- lxml
-- Regular Expressions
-- JSON APIs (when available)
-
-The scraper automatically extracts:
-
-- Publications
-- Authors
-- Publication years
-- Journals
-- Conferences
-- Citation counts
-- H-index information
-- Research areas
-- Publication types
-
----
-
-## Main Functionalities
-
-### Researcher Management
-
-- Add researchers
-- Edit researcher profiles
-- Search researchers
-- Manage laboratory members
-
-### Publication Management
-
-- Automatic publication retrieval
-- Duplicate detection
-- Publication categorization
-- Publication history
-
-### Bibliometric Analysis
-
-- Publication count
-- Citation analysis
-- H-index monitoring
-- Publication trends
-- Research productivity
-
-### Analytics Dashboard
-
-- Global laboratory statistics
-- Publication evolution over time
-- Research domain distribution
-- Collaboration network insights
-
----
-
-## Project Structure
-
-```
-LMCS-Research-Analytics
-│
-├── backend/
-│   ├── Django
-│   └── APIs
-│
-├── frontend/
-│   ├── HTML
-│   ├── CSS
-│   └── JavaScript
-│
-├── scraper/
-│   ├── Google Scholar
-│   ├── DBLP
-│   ├── SCImago
-│   └── Data Processing
-│
-├── database/
-│
-└── documentation/
-```
-
----
-
-## Installation
-
-Clone the repository
-
-```bash
-git clone https://github.com/yourusername/lmcs-research-analytics.git
-```
-
-Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-Activate it
-
-Windows
-
-```bash
-venv\Scripts\activate
-```
-
-Linux/macOS
-
-```bash
-source venv/bin/activate
-```
-
-Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-Run migrations
-
-```bash
-python manage.py migrate
-```
-
-Start the server
-
-```bash
-python manage.py runserver
-```
-
----
-
-## Objectives
-
-The project aims to:
-
-- Automate scientific publication collection
-- Reduce manual data gathering
-- Centralize research information
-- Support bibliometric analysis
-- Monitor laboratory productivity
-- Generate decision-support statistics
-- Improve reporting efficiency
-
----
-
-## Team
-
-Developed as a multidisciplinary academic project at the
-École Nationale Supérieure d'Informatique (ESI), Algeria.
+The team worked on the design and implementation of a platform combining backend development, data collection, database management and scientific publication analysis.
